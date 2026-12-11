@@ -1,0 +1,179 @@
+/** Live TV, Movies and Series: categories on the side, three rows of titles next to them. */
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { t, type Word } from '../i18n';
+import { focusDefault, focusedByPointer } from '../nav/focus';
+import { openItem, useRouter } from '../router';
+import { ALL, FAVORITES, LATEST, isFavorite, itemsInCategory, sidebarCategories, togglePin, type CategoryEntry } from '../store/data';
+import { removeLatest, sourceData, updateSourceData, useData } from '../store/store';
+import type { Item, Kind } from '../types';
+import { ChannelCard, PosterCard } from '../ui/Cards';
+import { Loading, Problem, activeLibrary, useAsync, useAutoFocus } from '../ui/common';
+import { Focusable } from '../ui/Focusable';
+import { ClockIcon, HeartIcon, PinIcon } from '../ui/icons';
+import { toast } from '../ui/toast';
+import { VirtualGrid } from '../ui/VirtualGrid';
+
+const COUNT: Record<Kind, Word> = { live: 'countLive', movie: 'countMovie', series: 'countSeries' };
+const LOADING: Record<Kind, Word> = { live: 'loadingLive', movie: 'loadingMovie', series: 'loadingSeries' };
+const BUILT_IN: Record<string, Word> = { [ALL]: 'all', [FAVORITES]: 'favorites', [LATEST]: 'latest' };
+
+const nameOf = (c: CategoryEntry) => (c.builtIn ? t(BUILT_IN[c.id]) : c.name);
+
+export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
+  const router = useRouter();
+  const saved = sourceData(useData());
+  const catalog = useAsync(() => activeLibrary().catalog(kind), [kind]);
+  const [chosen, setChosen] = useState<string>(() => saved.pinned[kind][0] ?? ALL);
+  const [focusRequest, setFocusRequest] = useState<{ key: string; at: number } | null>(null);
+  const [titleRequest, setTitleRequest] = useState<{ key: string; at: number } | null>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLDivElement>(null);
+  const hover = useRef(0);
+  useAutoFocus(screen, active, !!catalog.data);
+  useEffect(() => () => clearTimeout(hover.current), []);
+
+  const categories = useMemo(
+    () => sidebarCategories(catalog.data?.categories ?? [], saved.pinned[kind]),
+    [catalog.data, saved.pinned[kind]],
+  );
+  const counts = useMemo(() => {
+    const map = new Map<string, number>();
+    catalog.data?.items.forEach((i) => map.set(i.categoryId, (map.get(i.categoryId) ?? 0) + 1));
+    return map;
+  }, [catalog.data]);
+  const items = useMemo(
+    () => itemsInCategory(saved, kind, catalog.data?.items ?? [], chosen),
+    [catalog.data, chosen, saved.favorites, saved.latest[kind]],
+  );
+
+  if (catalog.loading) return <Loading text={t(LOADING[kind])} />;
+  if (catalog.error) {
+    return <Problem message={catalog.error} onRetry={catalog.retry} onSettings={() => router.tab({ name: 'settings' })} />;
+  }
+
+  const countOf = (c: CategoryEntry) =>
+    c.id === FAVORITES ? saved.favorites.filter((f) => f.kind === kind).length
+    : c.id === LATEST ? saved.latest[kind].length
+    : c.id === ALL ? catalog.data!.items.length
+    : (counts.get(c.id) ?? 0);
+
+  const choose = (id: string) => {
+    clearTimeout(hover.current);
+    setChosen(id);
+  };
+
+  const pin = (category: CategoryEntry) => {
+    updateSourceData((s) => togglePin(s, kind, category.id));
+    toast(t(category.pinned ? 'unpinned' : 'pinned', { name: category.name }));
+    setFocusRequest({ key: category.id, at: Date.now() });
+  };
+
+  const current = categories.find((c) => c.id === chosen) ?? categories[0];
+
+  const remove = (item: Item) => {
+    const index = items.findIndex((i) => i.id === item.id);
+    const neighbour = items[index + 1] ?? items[index - 1];
+    removeLatest(item);
+    toast(t('removedLatest', { name: item.name }));
+    // Keep the focus where the removed card was.
+    if (neighbour) setTitleRequest({ key: neighbour.id, at: Date.now() });
+    else setTimeout(() => focusDefault(screen.current), 60);
+  };
+  const removable = chosen === LATEST;
+
+  return (
+    <div ref={screen}>
+      <div class="sidebar">
+        <VirtualGrid
+          zone="categories"
+          items={categories}
+          keyOf={(c) => c.id}
+          columns={1}
+          cellWidth={360}
+          cellHeight={70}
+          gapY={10}
+          rows={11}
+          focusRequest={focusRequest}
+          render={(c) => (
+            <Focusable
+              class={c.id === chosen ? 'category chosen' : 'category'}
+              current={c.id === chosen}
+              onFocus={() => {
+                clearTimeout(hover.current);
+                // The remote previews a category as it moves; the pointer only picks one by clicking.
+                if (!focusedByPointer()) hover.current = window.setTimeout(() => choose(c.id), 350);
+              }}
+              onClick={() => {
+                choose(c.id);
+                setTimeout(() => focusDefault(main.current), 60);
+              }}
+              onHold={c.builtIn ? undefined : () => pin(c)}
+            >
+              {c.id === FAVORITES && <HeartIcon />}
+              {c.id === LATEST && <ClockIcon />}
+              {c.pinned && <PinIcon />}
+              <span>{nameOf(c)}</span>
+              <small>{countOf(c)}</small>
+            </Focusable>
+          )}
+        />
+      </div>
+
+      <div class="main" ref={main}>
+        <div class="main-head">
+          <h2>{nameOf(current)}</h2>
+          <small>{t(COUNT[kind], { n: items.length })}</small>
+          {!current.builtIn && (
+            <Focusable class={current.pinned ? 'chip icon-only chosen' : 'chip icon-only'} onClick={() => pin(current)}>
+              <PinIcon filled={current.pinned} />
+            </Focusable>
+          )}
+          <span class="head-hint">{t(removable ? 'latestHint' : 'holdHint')}</span>
+        </div>
+
+        {items.length === 0 ? (
+          <p class="empty">
+            {t(chosen === FAVORITES ? 'noFavorites' : chosen === LATEST ? 'noLatest' : 'emptyCategory')}
+          </p>
+        ) : kind === 'live' ? (
+          <VirtualGrid
+            key={chosen}
+            zone="titles"
+            items={items}
+            keyOf={(i) => i.id}
+            columns={4}
+            cellWidth={308}
+            cellHeight={248}
+            gapY={20}
+            rows={3}
+            height={824}
+            focusRequest={titleRequest}
+            render={(item, index) => (
+              <ChannelCard item={item} isFavorite={isFavorite(saved, item)} autoFocus={index === 0}
+                onRemove={removable ? () => remove(item) : undefined} onOpen={() => openItem(router, item, items)} />
+            )}
+          />
+        ) : (
+          <VirtualGrid
+            key={chosen}
+            zone="titles"
+            items={items}
+            keyOf={(i) => i.id}
+            columns={5}
+            cellWidth={248}
+            cellHeight={256}
+            gapX={22}
+            gapY={18}
+            rows={3}
+            height={824}
+            focusRequest={titleRequest}
+            render={(item, index) => (
+              <PosterCard item={item} isFavorite={isFavorite(saved, item)} autoFocus={index === 0}
+                onRemove={removable ? () => remove(item) : undefined} onOpen={() => openItem(router, item)} />
+            )}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

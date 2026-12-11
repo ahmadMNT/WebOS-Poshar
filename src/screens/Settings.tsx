@@ -1,0 +1,245 @@
+/** Sections on the side: General, Player, Subtitles and Playlists. */
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { t, type Word } from '../i18n';
+import { focusedByPointer } from '../nav/focus';
+import { clearImageCache, imageCacheSize } from '../platform/imageCache';
+import {
+  COLOR_VALUES, CUE_PIXELS, SUBTITLE_ALIGNMENTS, SUBTITLE_COLORS, SUBTITLE_POSITIONS, TEXT_SIZES,
+  type SubtitlePosition, type SubtitleStyle,
+} from '../player/subtitleStyle';
+import { formatStep } from '../player/time';
+import { useRouter } from '../router';
+import { forgetLibrary } from '../sources/library';
+import { SKIP_CHOICES } from '../store/data';
+import { getData, removeSource, setData, useData } from '../store/store';
+import { useAutoFocus } from '../ui/common';
+import { Focusable } from '../ui/Focusable';
+import { LanguageChips } from '../ui/LanguageChips';
+import { THEMES } from '../ui/theme';
+import { toast } from '../ui/toast';
+
+type Section = 'general' | 'player' | 'subtitles' | 'playlists';
+const SECTIONS: Section[] = ['general', 'player', 'subtitles', 'playlists'];
+
+/** Where the sample text sits in the preview, from the bottom. */
+const PREVIEW_HEIGHT: Record<SubtitlePosition, string> = { low: '3%', normal: '12%', high: '42%', highest: '72%' };
+const POSITION_NAME: Record<SubtitlePosition, Word> = { low: 'low', normal: 'normal', high: 'high', highest: 'highest' };
+
+/** A row of choices with one picked. */
+function Choices<T extends string | number>({ zone, options, value, label, onPick, swatch }: {
+  zone: string;
+  options: readonly T[];
+  value: T;
+  label: (option: T) => string;
+  onPick: (option: T) => void;
+  /** A color dot shown before the label. */
+  swatch?: (option: T) => string;
+}) {
+  return (
+    <div class="chips" data-zone={zone}>
+      {options.map((option) => (
+        <Focusable key={option} class={option === value ? 'chip chosen' : 'chip'} current={option === value}
+          onClick={() => onPick(option)}>
+          {swatch && <span class="swatch" style={{ background: swatch(option) }} />}
+          {label(option)}
+        </Focusable>
+      ))}
+    </div>
+  );
+}
+
+/** How much room the saved pictures take, and a button to delete them. */
+function ImageCache() {
+  const [size, setSize] = useState<{ count: number; bytes: number }>();
+  useEffect(() => {
+    imageCacheSize().then(setSize);
+  }, []);
+  const clear = async () => {
+    await clearImageCache();
+    setSize(await imageCacheSize());
+    toast(t('cacheCleared'));
+  };
+  return (
+    <>
+      <h3>
+        {t('imageCache')}
+        {size && <small>{t('cacheSize', { count: size.count, size: (size.bytes / 1048576).toFixed(1) })}</small>}
+      </h3>
+      <div class="chips" data-zone="cache">
+        <Focusable class="chip" onClick={clear}>{t('clearCache')}</Focusable>
+      </div>
+    </>
+  );
+}
+
+function General() {
+  const data = useData();
+  return (
+    <>
+      {/* First, and named in both languages, so it can be found whichever one is showing. */}
+      <h3>Language · اللغة</h3>
+      <LanguageChips />
+
+      <h3>{t('color')}</h3>
+      <Choices zone="theme" options={THEMES.map((theme) => theme.id)} value={data.theme as (typeof THEMES)[number]['id']}
+        label={(id) => t(id)}
+        swatch={(id) => {
+          const theme = THEMES.find((x) => x.id === id)!;
+          return `linear-gradient(135deg, ${theme.colors[0]}, ${theme.colors[2]})`;
+        }}
+        onPick={(theme) => setData({ ...getData(), theme })} />
+
+      <h3>{t('keyboardSize')}</h3>
+      <Choices zone="keyboard-size" options={TEXT_SIZES} value={data.keyboardSize} label={(size) => t(size)}
+        onPick={(keyboardSize) => setData({ ...getData(), keyboardSize })} />
+      <div class={`keys-${data.keyboardSize}`}>
+        {['A', 'B', 'C', 'ا', 'ب'].map((letter) => <span key={letter} class="key-sample key">{letter}</span>)}
+      </div>
+
+      <ImageCache />
+    </>
+  );
+}
+
+/** Everything about watching. */
+function PlayerSettings() {
+  const data = useData();
+  return (
+    <>
+      <h3>{t('skipTime')} <small>{t('skipHelp')}</small></h3>
+      <Choices zone="skip" options={SKIP_CHOICES} value={data.skipSeconds} label={formatStep}
+        onPick={(skipSeconds) => setData({ ...getData(), skipSeconds })} />
+
+      <h3>{t('timeSize')}</h3>
+      <div class={`times-${data.timeSize}`}>
+        <Choices zone="time-size" options={TEXT_SIZES} value={data.timeSize} label={(size) => t(size)}
+          onPick={(timeSize) => setData({ ...getData(), timeSize })} />
+        <div class="timeline time-sample" dir="ltr"><span>12:34</span><div class="bar"><i style={{ width: '30%' }} /></div><span>1:45:00</span></div>
+      </div>
+
+      <h3>{t('menuSide')}</h3>
+      <Choices zone="menu-side" options={['right', 'left'] as const} value={data.menuSide} label={(side) => t(side)}
+        onPick={(menuSide) => setData({ ...getData(), menuSide })} />
+
+      <h3>{t('menuBackground')}</h3>
+      <Choices zone="menu-background" options={['shadow', 'blur'] as const} value={data.menuBackground}
+        label={(background) => t(background)} onPick={(menuBackground) => setData({ ...getData(), menuBackground })} />
+    </>
+  );
+}
+
+function Subtitles() {
+  const style = useData().subtitleStyle;
+  const change = (part: Partial<SubtitleStyle>) => setData({ ...getData(), subtitleStyle: { ...style, ...part } });
+  return (
+    <>
+      <h3>{t('textSize')}</h3>
+      <Choices zone="subtitle-size" options={TEXT_SIZES} value={style.size} label={(size) => t(size)}
+        onPick={(size) => change({ size })} />
+
+      <h3>{t('textColor')}</h3>
+      <Choices zone="subtitle-color" options={SUBTITLE_COLORS} value={style.color} label={(color) => t(color)}
+        swatch={(color) => COLOR_VALUES[color]} onPick={(color) => change({ color })} />
+
+      <h3>{t('position')}</h3>
+      <Choices zone="subtitle-position" options={SUBTITLE_POSITIONS} value={style.position}
+        label={(position) => t(POSITION_NAME[position])} onPick={(position) => change({ position })} />
+
+      <h3>{t('alignment')} <small>{t('alignmentNote')}</small></h3>
+      <Choices zone="subtitle-align" options={SUBTITLE_ALIGNMENTS} value={style.align} label={(align) => t(align)}
+        onPick={(align) => change({ align })} />
+
+      <div class="subtitle-preview">
+        <span style={{
+          color: COLOR_VALUES[style.color],
+          fontSize: `${Math.round(CUE_PIXELS[style.size] * 0.75)}px`,
+          bottom: PREVIEW_HEIGHT[style.position],
+          textAlign: style.align,
+        }}>
+          {t('subtitlePreview')}
+        </span>
+      </div>
+    </>
+  );
+}
+
+function Playlists() {
+  const router = useRouter();
+  const data = useData();
+  const [confirming, setConfirming] = useState<string>();
+
+  const use = (id: string) => {
+    setData({ ...data, activeId: id });
+    router.restart();
+  };
+  const reload = () => {
+    if (data.activeId) forgetLibrary(data.activeId);
+    router.restart();
+    toast(t('reloading'));
+  };
+  const remove = (id: string) => {
+    if (confirming !== id) return setConfirming(id);
+    forgetLibrary(id);
+    const wasActive = id === data.activeId;
+    removeSource(id);
+    setConfirming(undefined);
+    if (wasActive) router.restart();
+  };
+
+  return (
+    <>
+      <h3>{t('playlists')}</h3>
+      <div class="options" data-zone="playlists">
+        {data.sources.slice(0, 4).map((source) => (
+          <div class="source" key={source.id}>
+            <Focusable class={source.id === data.activeId ? 'option chosen' : 'option'} current={source.id === data.activeId}
+              onClick={() => use(source.id)}>
+              {source.name}
+              <small>
+                {t(source.type === 'm3u' ? 'm3uLink' : 'xtreamLogin')}
+                {source.id === data.activeId ? ` · ${t('inUse')}` : ''}
+              </small>
+            </Focusable>
+            <Focusable class="chip" onClick={() => remove(source.id)}>
+              {t(confirming === source.id ? 'confirmRemove' : 'remove')}
+            </Focusable>
+          </div>
+        ))}
+      </div>
+      <div class="chips" data-zone="add">
+        <Focusable class="chip" onClick={() => router.push({ name: 'add', type: 'm3u' })}>{t('addM3u')}</Focusable>
+        <Focusable class="chip" onClick={() => router.push({ name: 'add', type: 'xtream' })}>{t('addXtream')}</Focusable>
+        <Focusable class="chip" onClick={reload}>{t('reload')}</Focusable>
+      </div>
+    </>
+  );
+}
+
+export function Settings({ active }: { active: boolean }) {
+  useData();
+  const [section, setSection] = useState<Section>('general');
+  const screen = useRef<HTMLDivElement>(null);
+  useAutoFocus(screen, active, true);
+
+  return (
+    <div ref={screen} class="page settings">
+      <div class="settings-menu" data-zone="sections" data-column>
+        {SECTIONS.map((name) => (
+          <Focusable key={name} class={name === section ? 'category chosen' : 'category'} current={name === section}
+            autoFocus={name === section}
+            // The remote opens a section as it moves onto it; the pointer has to click.
+            onFocus={() => !focusedByPointer() && setSection(name)}
+            onClick={() => setSection(name)}>
+            <span>{t(name)}</span>
+          </Focusable>
+        ))}
+      </div>
+      <div class="settings-panel" data-column>
+        {section === 'general' ? <General />
+        : section === 'player' ? <PlayerSettings />
+        : section === 'subtitles' ? <Subtitles />
+        : <Playlists />}
+      </div>
+    </div>
+  );
+}

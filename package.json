@@ -1,0 +1,29 @@
+{
+  "name": "zoooz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "package": "npm run build && ares-package dist --no-minify -o out",
+    "tv:install": "ares-install out/*.ipk",
+    "tv:launch": "ares-launch com.lumotv.player",
+    "tv:inspect": "ares-inspect --app com.lumotv.player --open"
+  },
+  "dependencies": {
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/tajawal": "^5.3.1",
+    "hls.js": "^1.7.5",
+    "mpegts.js": "^1.8.2",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@webos-tools/cli": "^3.2.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
