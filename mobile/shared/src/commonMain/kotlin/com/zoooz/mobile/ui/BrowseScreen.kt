@@ -1,0 +1,222 @@
+/** Movies, Series and Live TV: categories across the top, their titles below. */
+package com.zoooz.mobile.ui
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zoooz.mobile.data.ALL
+import com.zoooz.mobile.data.CategoryEntry
+import com.zoooz.mobile.data.FAVORITES
+import com.zoooz.mobile.data.Item
+import com.zoooz.mobile.data.Kind
+import com.zoooz.mobile.data.LATEST
+import com.zoooz.mobile.data.categoryList
+import com.zoooz.mobile.data.isFavorite
+import com.zoooz.mobile.data.itemsInCategory
+import com.zoooz.mobile.data.pinnedOf
+import com.zoooz.mobile.data.toggleFavorite
+import com.zoooz.mobile.data.togglePin
+import com.zoooz.mobile.text.Word
+
+private fun wordFor(kind: Kind) = when (kind) {
+    Kind.LIVE -> Word.LIVE_TV
+    Kind.MOVIE -> Word.MOVIES
+    Kind.SERIES -> Word.SERIES
+}
+
+@Composable
+fun BrowseScreen(app: AppState, kind: Kind) {
+    val loader = rememberLoad(app.data.active?.id, app.generation, kind) { app.library().catalog(kind) }
+    var selected by rememberSaveable { mutableStateOf(ALL) }
+    Column(Modifier.fillMaxSize()) {
+        TopBar(app, kind) { Heading(t(wordFor(kind))) }
+        when (val state = loader.state) {
+            Load.Busy -> Loading(t(Word.LOADING))
+            is Load.Failed -> Problem(errorText(state.error), loader.retry) { app.push(Screen.Settings) }
+            is Load.Done -> {
+                val catalog = state.value
+                val saved = app.saved
+                val categories = remember(catalog, saved.pinned) { categoryList(catalog.categories, saved.pinnedOf(kind)) }
+                Categories(app, kind, categories, selected) { selected = it }
+                val items = remember(catalog, selected, saved.favorites, saved.latest) {
+                    saved.itemsInCategory(kind, catalog.items, selected)
+                }
+                val menu = itemMenu(app, inLatest = selected == LATEST)
+                when {
+                    items.isEmpty() -> Message(
+                        t(
+                            when (selected) {
+                                FAVORITES -> Word.NO_FAVORITES
+                                LATEST -> Word.NO_LATEST
+                                else -> Word.EMPTY_CATEGORY
+                            },
+                        ),
+                    )
+                    kind == Kind.LIVE -> {
+                        val names = remember(catalog) { catalog.categories.associate { it.id to it.name } }
+                        LazyColumn(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(items, key = { it.key }) { item ->
+                                Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) })
+                            }
+                        }
+                    }
+                    else -> Posters(app, items, menu) { app.open(it) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Categories(app: AppState, kind: Kind, categories: List<CategoryEntry>, selected: String, onSelect: (String) -> Unit) {
+    val language = LocalLanguage.current
+    LazyRow(
+        Modifier.padding(top = 2.dp, bottom = 12.dp),
+        contentPadding = PaddingValues(horizontal = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(categories, key = { it.id }) { category ->
+            val name = when (category.id) {
+                ALL -> t(Word.ALL)
+                FAVORITES -> t(Word.FAVORITES)
+                LATEST -> t(Word.LATEST)
+                else -> category.name
+            }
+            Chip(
+                name,
+                selected = category.id == selected,
+                onClick = { onSelect(category.id) },
+                icon = when {
+                    category.id == FAVORITES -> Icons.heart
+                    category.pinned -> Icons.pin
+                    else -> null
+                },
+                onLongClick = if (category.builtIn) null else {
+                    {
+                        app.menu = Menu(
+                            category.name,
+                            listOf(
+                                MenuChoice((if (category.pinned) Word.UNPIN else Word.PIN).text(language), Icons.pin) {
+                                    app.store.updateSaved { togglePin(kind, category.id) }
+                                },
+                            ),
+                        )
+                    }
+                },
+            )
+        }
+    }
+}
+
+/** Three posters across on a phone, more on a bigger screen. */
+@Composable
+fun Posters(app: AppState, items: List<Item>, onHold: (Item) -> Unit, header: String? = null, onOpen: (Item) -> Unit) {
+    LazyVerticalGrid(
+        GridCells.Adaptive(104.dp),
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (header != null) {
+            item(span = { GridItemSpan(maxLineSpan) }) { Text(header, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+        }
+        items(items, key = { it.key }) { item ->
+            Card(item, app.saved, { onOpen(item) }, { onHold(item) }, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Channel(app: AppState, item: Item, category: String, onClick: () -> Unit, onHold: () -> Unit) {
+    val colors = LocalPalette.current
+    val favorite = app.saved.isFavorite(item)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.panel)
+            .combinedClickable(onClick = onClick, onLongClick = onHold)
+            .padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Picture(item.image, item.name, Modifier.size(54.dp, 42.dp).clip(RoundedCornerShape(9.dp)), contain = true)
+        Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
+            Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (category.isNotEmpty()) Text(category, color = colors.muted, fontSize = 12.sp, maxLines = 1)
+        }
+        IconButton({ app.store.updateSaved { toggleFavorite(item) } }) {
+            Icon(
+                if (favorite) Icons.heartFull else Icons.heart,
+                t(if (favorite) Word.REMOVE_FAVORITE else Word.ADD_FAVORITE),
+                Modifier.size(22.dp),
+                tint = if (favorite) colors.light else colors.muted,
+            )
+        }
+    }
+}
+
+@Composable
+fun FavoritesScreen(app: AppState) {
+    val favorites = app.saved.favorites
+    val menu = itemMenu(app)
+    Column(Modifier.fillMaxSize()) {
+        TopBar(app, null) { Heading(t(Word.FAVORITES)) }
+        if (favorites.isEmpty()) {
+            Message(t(Word.NO_FAVORITES))
+            return@Column
+        }
+        LazyVerticalGrid(
+            GridCells.Adaptive(104.dp),
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            listOf(Kind.MOVIE, Kind.SERIES, Kind.LIVE).forEach { kind ->
+                val items = favorites.filter { it.kind == kind }
+                if (items.isEmpty()) return@forEach
+                item(key = "header $kind", span = { GridItemSpan(maxLineSpan) }) {
+                    Text(t(wordFor(kind)), Modifier.padding(top = 6.dp), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
+                items(items, key = { it.key }) { item ->
+                    Card(
+                        item, app.saved, { app.open(item, items) }, { menu(item) },
+                        Modifier.fillMaxWidth().aspectRatio(if (kind == Kind.LIVE) 4f / 3f else 2f / 3f),
+                    )
+                }
+            }
+        }
+    }
+}

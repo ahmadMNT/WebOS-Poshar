@@ -1,0 +1,231 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ZOoOZ mobile design</title>
+<style>
+@font-face { font-family: Playfair; src: url(../node_modules/@fontsource/playfair-display/files/playfair-display-latin-500-normal.woff2); }
+:root { --g1:#f7de92; --g2:#cfa64a; --g3:#8d6626; --bg:#0b0906; --panel:#1a150c; --hi:#2a2212; --text:#fbf6ea; --muted:#b5ab97; --ink:#1b1204; --line:rgba(255,236,190,.14); --soft:rgba(255,236,190,.08); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1760px; padding: 36px 40px 40px; background: #26231f; color: var(--text); font-family: "Avenir Next", -apple-system, sans-serif; }
+header { font: 38px Playfair, serif; margin-bottom: 6px; }
+header + p { color: #cfc7b6; font-size: 20px; margin-bottom: 30px; }
+.row { display: flex; gap: 40px; align-items: flex-start; margin-bottom: 40px; }
+figcaption { text-align: center; font-size: 21px; font-weight: 600; color: #e9e1cf; margin-top: 14px; }
+.phone { width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); border: 7px solid #000; border-radius: 52px; box-shadow: 0 0 0 2px #55504a, 0 20px 50px rgba(0,0,0,.45); }
+.island { position: absolute; top: 10px; left: 50%; width: 110px; height: 31px; margin-left: -55px; border-radius: 20px; background: #000; z-index: 9; }
+.status { position: absolute; top: 15px; left: 30px; right: 26px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; z-index: 8; }
+.battery { width: 24px; height: 12px; border: 1px solid var(--text); border-radius: 3px; margin-top: 4px; background: linear-gradient(90deg, var(--text) 70%, transparent 70%); }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.fill { fill: currentColor; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 56px 18px 12px; position: relative; z-index: 2; }
+.logo { display: flex; align-items: center; gap: 13px; font-size: 20px; font-weight: 800; letter-spacing: 4px; }
+.logo i { width: 18px; height: 18px; border-radius: 5px; transform: rotate(45deg); background: linear-gradient(135deg, var(--g1), var(--g3)); }
+.icons { display: flex; gap: 10px; }
+.round { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(24,19,10,.75); border: 1px solid var(--line); }
+h1 { font: 30px Playfair, serif; background: linear-gradient(#fbf6ea 20%, var(--g1)); -webkit-background-clip: text; color: transparent; }
+h2 { font-size: 16px; font-weight: 700; margin: 18px 18px 10px; }
+.art { position: relative; overflow: hidden; border-radius: 14px; background: linear-gradient(var(--a), var(--b) 55%, #120d08); }
+.art::before { content: ""; position: absolute; width: 42%; aspect-ratio: 1; border-radius: 50%; right: 14%; top: 14%; background: var(--sun); }
+.art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48%; background: rgba(8,6,4,.62); clip-path: polygon(0 70%, 28% 18%, 48% 58%, 74% 5%, 100% 52%, 100% 100%, 0 100%); }
+.art b { position: absolute; left: 9px; right: 8px; bottom: 8px; z-index: 2; font-size: 12.5px; line-height: 1.2; }
+.art .heart { position: absolute; top: 7px; right: 7px; z-index: 2; color: var(--g1); width: 17px; height: 17px; }
+.art .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; z-index: 3; background: rgba(255,255,255,.22); }
+.art .bar u { display: block; height: 100%; background: var(--g2); }
+.red { --a:#4a1212; --b:#6d1c1c; --sun:#f9d4a0; } .teal { --a:#0f353b; --b:#16535d; --sun:#9fb8fa; } .plum { --a:#3b0f24; --b:#5f173b; --sun:#faa7a0; }
+.olive { --a:#3a300d; --b:#554715; --sun:#d8f59a; } .navy { --a:#12163f; --b:#1b2266; --sun:#caa0fa; } .green { --a:#0f3320; --b:#175033; --sun:#f6e58f; }
+.shelf { display: flex; gap: 10px; padding: 0 18px; }
+.hero { margin: 0 14px; height: 330px; border-radius: 24px; }
+.hero::before { width: 52%; right: 10%; top: 8%; }
+.hero .words { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 16px; }
+.meta { color: var(--muted); font-size: 13px; margin: 3px 0 12px; }
+.actions { display: flex; gap: 10px; }
+.btn { height: 46px; flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 30px; font-size: 15px; font-weight: 700; background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--ink); }
+.btn.quiet { flex: 0 0 46px; background: rgba(60,50,30,.85); color: var(--text); border: 1px solid var(--line); }
+.nav { position: absolute; left: 0; right: 0; bottom: 0; height: 82px; display: flex; padding: 10px 6px 0; background: #141008; border-top: 1px solid var(--line); z-index: 6; }
+.nav div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.nav div.on { color: var(--g1); font-weight: 700; }
+.chips { display: flex; gap: 8px; padding: 0 18px; white-space: nowrap; overflow: hidden; margin: 12px 0 14px; }
+.chip { height: 36px; padding: 0 15px; display: flex; align-items: center; gap: 6px; border-radius: 30px; font-size: 14px; background: var(--soft); border: 1px solid var(--line); flex: none; }
+.chip.on { background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--ink); font-weight: 700; border-color: transparent; }
+.chip svg { width: 15px; height: 15px; }
+.title { padding: 0 18px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 18px; }
+.grid .art { height: 158px; }
+.channel { display: flex; align-items: center; gap: 13px; margin: 0 14px 8px; padding: 10px 12px; border-radius: 16px; background: var(--panel); }
+.channel i { width: 54px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: 14px; background: var(--hi); color: var(--g1); }
+.channel p { flex: 1; font-size: 15px; font-weight: 600; } .channel small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.gold { color: var(--g1); } .dim { color: var(--muted); }
+.episode { display: flex; align-items: center; gap: 12px; margin: 0 18px 12px; }
+.episode .art { width: 118px; height: 68px; border-radius: 10px; flex: none; }
+.episode p { font-size: 14.5px; font-weight: 600; } .episode small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+.field { margin: 60px 18px 0; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-radius: 30px; background: var(--panel); border: 1.5px solid var(--g2); font-size: 15px; color: var(--muted); }
+.keys { position: absolute; left: 0; right: 0; bottom: 0; height: 290px; background: #2c2c2e; padding: 10px 4px; display: flex; flex-direction: column; gap: 11px; }
+.keys div { display: flex; justify-content: center; gap: 6px; } .keys span { width: 31px; height: 42px; border-radius: 6px; background: #6b6b6e; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.set { margin: 0 14px 10px; padding: 12px 14px; border-radius: 16px; background: var(--panel); }
+.set label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 9px; }
+.set .opts { display: flex; gap: 8px; align-items: center; }
+.dot { width: 32px; height: 32px; border-radius: 50%; } .dot.on { outline: 2px solid var(--text); outline-offset: 2px; }
+.line { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.player { width: 844px; height: 390px; margin-top: 200px; }
+.player > .art { position: absolute; inset: 0; border-radius: 0; background: linear-gradient(#14301c, #2d5a24 60%, #17260c); --sun: radial-gradient(#e9d98a, rgba(233,217,138,0) 70%); }
+.shade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.6), transparent 30%, transparent 45%, rgba(0,0,0,.85)); z-index: 3; }
+.player .head { position: absolute; top: 20px; left: 48px; right: 48px; z-index: 4; display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: 700; }
+.player .head small { color: var(--muted); font-weight: 400; display: block; font-size: 13px; }
+.time { position: absolute; z-index: 4; left: 48px; right: 48px; bottom: 92px; display: flex; align-items: center; gap: 16px; font-size: 15px; font-weight: 700; }
+.seek { flex: 1; height: 5px; border-radius: 4px; background: rgba(255,255,255,.25); position: relative; }
+.seek u { position: absolute; inset: 0 66% 0 0; background: var(--g2); border-radius: 4px; }
+.seek s { position: absolute; left: 34%; top: -5px; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: var(--g1); }
+.controls { position: absolute; z-index: 4; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 24px; }
+.controls .round { width: 46px; height: 46px; } .controls .play { width: 60px; height: 60px; background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--ink); }
+.controls .off { opacity: .35; }
+.section { font: 30px Playfair, serif; margin: 10px 0 22px; }
+.player.gesture { width: 820px; height: 380px; margin-top: 0; }
+.finger { position: absolute; z-index: 5; width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.32); border: 2px solid #fff; box-shadow: 0 0 0 12px rgba(255,255,255,.14); }
+.pill { position: absolute; z-index: 5; top: 24px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 22px; border-radius: 30px; background: rgba(0,0,0,.68); font-size: 18px; font-weight: 700; white-space: nowrap; }
+.pill svg { color: var(--g1); }
+.ripple { position: absolute; z-index: 4; top: -60px; bottom: -60px; width: 340px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,.17); font-size: 22px; font-weight: 700; }
+.ripple.right { right: -50px; border-radius: 50% 0 0 50%; }
+.ripple svg { width: 34px; height: 34px; }
+.level { position: absolute; z-index: 5; left: 62px; top: 86px; bottom: 76px; width: 10px; border-radius: 8px; background: rgba(255,255,255,.25); }
+.level u { position: absolute; left: 0; right: 0; bottom: 0; height: 72%; border-radius: 8px; background: var(--g1); }
+.sun { position: absolute; z-index: 5; left: 51px; top: 42px; color: var(--g1); }
+.sun svg { width: 32px; height: 32px; }
+.swipe { position: absolute; z-index: 5; left: 200px; top: 90px; bottom: 90px; width: 4px; background: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,0)); }
+.swipe::before { content: ""; position: absolute; top: -2px; left: -9px; width: 18px; height: 18px; border: solid #fff; border-width: 4px 0 0 4px; transform: rotate(45deg); }
+.wallpaper { position: absolute; inset: 0; background: linear-gradient(135deg, #2c4066, #55386a 60%, #7a4a52); }
+.apps { position: absolute; left: 52px; top: 34px; display: grid; grid-template-columns: repeat(6, 62px); gap: 28px 40px; }
+.apps span { height: 62px; border-radius: 16px; background: rgba(255,255,255,.22); }
+.mini { position: absolute; z-index: 5; right: 30px; bottom: 28px; width: 330px; height: 186px; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 34px rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.3); }
+.mini .art { position: absolute; inset: 0; border-radius: 0; background: linear-gradient(#14301c, #2d5a24 60%, #17260c); }
+.mini .buttons { position: absolute; z-index: 3; inset: 0; display: flex; align-items: center; justify-content: center; gap: 22px; background: rgba(0,0,0,.25); }
+.mini .round { background: rgba(0,0,0,.55); }
+</style>
+<header>ZOoOZ for phones</header>
+<p>The same black-and-gold look, rearranged for touch. Android and iPhone share these screens.</p>
+
+<div class="row">
+  <figure><div class="phone" data-nav="0">
+    <div class="top"><span class="logo"><i></i>ZOoOZ</span><span class="icons"><span class="round" data-i="search"></span><span class="round" data-i="cog"></span></span></div>
+    <div class="art hero red"><div class="words"><h1>Desert Crown</h1><div class="meta">2024 · Adventure · ★ 7.8</div><div class="actions"><span class="btn"><span data-i="play"></span>Resume</span><span class="btn quiet" data-i="heart"></span></div></div></div>
+    <h2>Recently opened</h2>
+    <div class="shelf" data-wide="Northern Line:plum:62,Wild Atlas:teal:30,Arena Sports 1:green:0"></div>
+    <h2>Latest in Adventure · Movies</h2>
+    <div class="shelf" data-wide="Desert Crown:red:0,Wild Atlas:teal:0,Salt Road:olive:0"></div>
+  </div><figcaption>Home</figcaption></figure>
+
+  <figure><div class="phone" data-nav="1">
+    <div class="top"><h1>Movies</h1><span class="icons"><span class="round" data-i="search"></span><span class="round" data-i="cog"></span></span></div>
+    <div class="chips"><span class="chip on">All</span><span class="chip"><span data-i="heart"></span>Favorites</span><span class="chip">Latest</span><span class="chip"><span data-i="pin"></span>Action</span><span class="chip">Drama</span></div>
+    <div class="grid" data-posters="Desert Crown:red:1,Wild Atlas:teal:0,Salt Road:olive:0,Night Harbor:navy:1,Paper Moon:plum:0,Green Mile Run:green:0,The Last Signal:teal:0,Ember Coast:red:0,Quiet Orbit:navy:0,Gold Hour:olive:0,Low Tide:green:0,Red Winter:plum:0"></div>
+  </div><figcaption>Movies and Series</figcaption></figure>
+
+  <figure><div class="phone" data-nav="3">
+    <div class="top"><h1>Live TV</h1><span class="icons"><span class="round" data-i="search"></span><span class="round" data-i="cog"></span></span></div>
+    <div class="chips"><span class="chip on">All</span><span class="chip"><span data-i="heart"></span>Favorites</span><span class="chip">Latest</span><span class="chip"><span data-i="pin"></span>Sports</span><span class="chip">News</span></div>
+    <div data-channels="AS:Arena Sports 1:Sports:1,A2:Arena Sports 2:Sports:0,WN:World News:News:1,CN:City News 24:News:0,KT:Kids Time:Kids:0,CM:Cinema Max:Movies:0,NT:Nature TV:Documentary:0,MH:Music Hits:Music:0"></div>
+  </div><figcaption>Live TV</figcaption></figure>
+
+  <figure><div class="phone">
+    <div class="art hero plum" style="margin:0;height:300px;border-radius:0"><span class="round" data-i="back" style="position:absolute;top:54px;left:16px;z-index:3"></span></div>
+    <div class="title" style="margin-top:-34px;position:relative;z-index:3"><h1>Northern Line</h1><div class="meta">2025 · Drama · 2 seasons · ★ 8.1</div>
+      <div class="actions"><span class="btn"><span data-i="play"></span>Resume S1 · E3</span><span class="btn quiet gold" data-i="heartfull"></span></div></div>
+    <div class="chips" style="margin-top:18px"><span class="chip on">Season 1</span><span class="chip">Season 2</span></div>
+    <div data-episodes="1 · First Light:teal:100:48 min,2 · The Crossing:navy:100:51 min,3 · Cold Signal:plum:45:27 min left,4 · Night Shift:olive:0:50 min,5 · Terminus:red:0:55 min"></div>
+  </div><figcaption>Series</figcaption></figure>
+</div>
+
+<div class="row">
+  <figure><div class="phone">
+    <div class="field"><span data-i="search"></span>Search series…</div>
+    <h2>Recently searched</h2>
+    <div class="grid" data-posters="Northern Line:plum:1,Harbor Lights:navy:0,The Long Field:green:0"></div>
+    <div class="keys" data-keys="qwertyuiop,asdfghjkl,zxcvbnm"></div>
+  </div><figcaption>Search (your phone's keyboard)</figcaption></figure>
+
+  <figure><div class="phone">
+    <div class="top" style="justify-content:flex-start;gap:12px"><span class="round" data-i="back"></span><h1>Settings</h1></div>
+    <div class="set"><label>Language</label><div class="opts"><span class="chip on">English</span><span class="chip">العربية</span></div></div>
+    <div class="set"><label>Color</label><div class="opts" style="gap:16px"><span class="dot on" style="background:#cfa64a"></span><span class="dot" style="background:#e0524f"></span><span class="dot" style="background:#34b37e"></span><span class="dot" style="background:#4f8ae6"></span></div></div>
+    <div class="set"><label>Skip time</label><div class="opts"><span class="chip">5s</span><span class="chip on">10s</span><span class="chip">15s</span><span class="chip">30s</span><span class="chip">1m</span></div></div>
+    <div class="set"><label>Subtitle size</label><div class="opts"><span class="chip">Small</span><span class="chip on">Medium</span><span class="chip">Large</span></div></div>
+    <div class="set line"><span>Playlists<br><small class="dim">My provider · active</small></span><span class="gold">Add</span></div>
+    <div class="set line"><span>Image cache<br><small class="dim">24 MB</small></span><span class="gold">Clear</span></div>
+  </div><figcaption>Settings</figcaption></figure>
+
+  <figure><div class="phone player">
+    <div class="art"></div><div class="shade"></div>
+    <div class="head"><span data-i="back"></span><span>Northern Line<small>Season 1 · Episode 3 · Cold Signal</small></span></div>
+    <div class="time"><span>17:04</span><span class="seek"><u></u><s></s></span><span>50:12</span></div>
+    <div class="controls"><span class="round" data-i="list"></span><span class="round" data-i="restart"></span><span class="round" data-i="prev"></span><span class="round play" data-i="pause"></span><span class="round" data-i="next"></span><span class="round" data-i="subs"></span><span class="round off" data-i="sound"></span></div>
+  </div><figcaption>Player: turn the phone sideways</figcaption></figure>
+</div>
+
+<h3 class="section">Player gestures and picture in picture</h3>
+<div class="row">
+  <figure><div class="phone player gesture">
+    <div class="art"></div>
+    <span class="pill"><span data-i="forward"></span>2× speed</span>
+    <span class="finger" style="left:520px;top:180px"></span>
+  </div><figcaption>Press and hold: plays at 2×, back to normal when you let go</figcaption></figure>
+
+  <figure><div class="phone player gesture">
+    <div class="art"></div>
+    <div class="ripple right"><span data-i="forward"></span>+10 sec</div>
+    <span class="finger" style="right:130px;top:230px"></span>
+  </div><figcaption>Double-tap right to skip forward, left to go back</figcaption></figure>
+</div>
+<div class="row">
+  <figure><div class="phone player gesture">
+    <div class="art"></div>
+    <span class="sun" data-i="sun"></span><span class="level"><u></u></span>
+    <span class="swipe"></span><span class="finger" style="left:173px;top:76px"></span>
+    <span class="pill">Brightness 72%</span>
+  </div><figcaption>Slide up for brighter, slide down for darker</figcaption></figure>
+
+  <figure><div class="phone player gesture">
+    <div class="wallpaper"></div>
+    <div class="apps"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="mini"><div class="art"></div><div class="buttons"><span class="round" data-i="restart"></span><span class="round" data-i="pause"></span><span class="round" data-i="forward"></span></div></div>
+  </div><figcaption>Picture in picture: keeps playing while you use other apps</figcaption></figure>
+</div>
+
+<script>
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',
+  cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5l1.6 2.7 3.1-.5.5 3.1 2.8 1.6-1.4 2.6 1.4 2.6-2.8 1.6-.5 3.1-3.1-.5L12 21.5l-1.6-2.7-3.1.5-.5-3.1L4 14.6 5.400 12 4 9.4l2.8-1.6.5-3.1 3.1.5z"/>',
+  heart: '<path d="M12 20s-8-4.9-8-11a4.4 4.4 0 018-2.6A4.4 4.4 0 0120 9c0 6.100-8 11-8 11z"/>',
+  heartfull: '<path class="fill" d="M12 20s-8-4.9-8-11a4.4 4.4 0 018-2.6A4.4 4.4 0 0120 9c0 6.100-8 11-8 11z"/>',
+  play: '<path class="fill" d="M7 4.5v15l12-7.500z"/>',
+  pause: '<path class="fill" d="M7 5h3.5v14H7zM13.500 5H17v14h-3.5z"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
+  restart: '<path d="M5 5v5h5M5.500 10a7 7 0 111 6"/>',
+  prev: '<path class="fill" d="M18 5v14L8 12z"/><path d="M6 5v14"/>',
+  next: '<path class="fill" d="M6 5v14l10-7z"/><path d="M18 5v14"/>',
+  subs: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h4M14 11h3M7 15h7"/>',
+  sound: '<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/>',
+  forward: '<path class="fill" d="M3 5.500v13l9-6.500zM12 5.500v13l9-6.500z"/>',
+  sun: '<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M19.100 4.900l-1.800 1.800M6.700 17.300l-1.800 1.800"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/>',
+  series: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M6 5h12M8 2.500h8"/>',
+  tv: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 3l4 3 4-3"/>',
+};
+const svg = (n) => `<svg viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+const all = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+const list = (el, key) => el.dataset[key].split(',').map((x) => x.split(':'));
+all('[data-wide]', (el) => el.innerHTML = list(el, 'wide').map(([n, c, p]) =>
+  `<div class="art ${c}" style="width:138px;height:92px;flex:none"><b>${n}</b>${+p ? `<span class="bar"><u style="width:${p}%"></u></span>` : ''}</div>`).join(''));
+all('[data-posters]', (el) => el.innerHTML = list(el, 'posters').map(([n, c, f]) =>
+  `<div class="art ${c}">${+f ? `<span class="heart">${svg('heartfull')}</span>` : ''}<b>${n}</b></div>`).join(''));
+all('[data-channels]', (el) => el.innerHTML = list(el, 'channels').map(([l, n, g, f]) =>
+  `<div class="channel"><i>${l}</i><p>${n}<small>${g}</small></p><span class="${+f ? 'gold' : 'dim'}">${svg(+f ? 'heartfull' : 'heart')}</span></div>`).join(''));
+all('[data-episodes]', (el) => el.innerHTML = list(el, 'episodes').map(([n, c, p, d]) =>
+  `<div class="episode"><div class="art ${c}">${+p ? `<span class="bar"><u style="width:${p}%"></u></span>` : ''}</div><p>${n}<small>${d}</small></p></div>`).join(''));
+all('[data-keys]', (el) => el.innerHTML = el.dataset.keys.split(',').map((r) => `<div>${[...r].map((k) => `<span>${k}</span>`).join('')}</div>`).join(''));
+all('[data-nav]', (el) => el.insertAdjacentHTML('beforeend', '<div class="nav">' +
+  [['home', 'Home'], ['film', 'Movies'], ['series', 'Series'], ['tv', 'Live TV'], ['heart', 'Favorites']].map(([i, n], x) =>
+    `<div class="${x === +el.dataset.nav ? 'on' : ''}">${svg(i)}${n}</div>`).join('') + '</div>'));
+all('[data-i]', (el) => el.insertAdjacentHTML('afterbegin', svg(el.dataset.i)));
+all('.phone', (el) => { if (!el.classList.contains('player')) el.insertAdjacentHTML('afterbegin', '<div class="island"></div><div class="status"><span>9:41</span><span class="battery"></span></div>'); });
+</script>

@@ -1,0 +1,213 @@
+/** A highlighted title on top; below it what you opened last and the newest of each category. */
+package com.zoooz.mobile.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zoooz.mobile.data.Catalog
+import com.zoooz.mobile.data.Details
+import com.zoooz.mobile.data.HomeRow
+import com.zoooz.mobile.data.Item
+import com.zoooz.mobile.data.Kind
+import com.zoooz.mobile.data.homeRows
+import com.zoooz.mobile.data.isFavorite
+import com.zoooz.mobile.data.resumePosition
+import com.zoooz.mobile.data.seriesResume
+import com.zoooz.mobile.data.toggleFavorite
+import com.zoooz.mobile.text.Word
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+/** The title bar of the main screens, with search and settings. */
+@Composable
+fun TopBar(app: AppState, searchKind: Kind?, title: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { title() }
+        RoundButton(Icons.search, t(Word.SEARCH), { app.push(Screen.Search(searchKind)) })
+        Spacer(Modifier.width(10.dp))
+        RoundButton(Icons.settings, t(Word.SETTINGS), { app.push(Screen.Settings) })
+    }
+}
+
+@Composable
+fun Heading(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, fontFamily = headingFont(), fontSize = 28.sp, color = LocalPalette.current.text, maxLines = 2)
+}
+
+@Composable
+private fun Logo() {
+    val colors = LocalPalette.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(17.dp).rotate(45f).clip(RoundedCornerShape(5.dp)).background(Brush.linearGradient(listOf(colors.light, colors.dark))))
+        Text("ZOoOZ", Modifier.padding(start = 14.dp), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 4.sp)
+    }
+}
+
+/** Movies and series; channels only when the playlist has nothing else. */
+private suspend fun loadHome(app: AppState): Map<Kind, Catalog> {
+    val library = app.library()
+    val found = mutableMapOf<Kind, Catalog>()
+    for (kind in listOf(Kind.MOVIE, Kind.SERIES)) {
+        try {
+            found[kind] = library.catalog(kind)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A provider without this section: the others still show.
+        }
+    }
+    if (found.values.all { it.items.isEmpty() }) found[Kind.LIVE] = library.catalog(Kind.LIVE)
+    return found
+}
+
+@Composable
+fun HomeScreen(app: AppState) {
+    val loader = rememberLoad(app.data.active?.id, app.generation) { loadHome(app) }
+    when (val state = loader.state) {
+        Load.Busy -> Loading(t(Word.LOADING_PLAYLIST))
+        is Load.Failed -> Problem(errorText(state.error), loader.retry) { app.push(Screen.Settings) }
+        is Load.Done -> {
+            val saved = app.saved
+            val rows = remember(state.value, saved.recent, saved.pinned) { homeRows(state.value, saved) }
+            val hero = rows.firstOrNull()?.items?.firstOrNull()
+            if (hero == null) {
+                Problem(t(Word.EMPTY_PLAYLIST), { app.reload() }) { app.push(Screen.Settings) }
+                return
+            }
+            val menu = itemMenu(app)
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+                item { TopBar(app, null) { Logo() } }
+                item { Hero(app, hero, rows.first().items) }
+                items(rows, key = { it.id }) { row ->
+                    Column {
+                        Text(rowTitle(row), Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 10.dp), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(row.items, key = { it.key }) { item ->
+                                Card(item, app.saved, { app.open(item, row.items) }, { menu(item) }, Modifier.size(150.dp, 98.dp), wide = true)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun rowTitle(row: HomeRow): String {
+    val category = row.category ?: return t(Word.RECENTLY_OPENED)
+    return when (row.kind) {
+        Kind.LIVE -> "$category · ${t(Word.LIVE_TV)}"
+        Kind.MOVIE -> "${t(Word.LATEST_IN, "name" to category)} · ${t(Word.MOVIES)}"
+        else -> "${t(Word.LATEST_IN, "name" to category)} · ${t(Word.SERIES)}"
+    }
+}
+
+/** "2024 · Adventure · ★ 7.8", from whatever the provider sends. */
+fun metaLine(item: Item, details: Details?): String = listOfNotNull(
+    details?.year ?: item.year,
+    details?.genre ?: item.genre,
+    (details?.rating ?: item.rating)?.let { "★ $it" },
+    details?.duration,
+).joinToString(" · ")
+
+@Composable
+private fun Hero(app: AppState, item: Item, neighbours: List<Item>) {
+    val colors = LocalPalette.current
+    val details = rememberLoad(item.key, app.generation) { if (item.kind == Kind.LIVE) Details() else app.library().details(item) }
+    val found = (details.state as? Load.Done)?.value
+    val saved = app.saved
+    val scope = rememberCoroutineScope()
+    var resuming by remember { mutableStateOf(false) }
+    val started = when (item.kind) {
+        Kind.SERIES -> saved.lastEpisode[item.id] != null
+        Kind.MOVIE -> saved.resumePosition(item.id) > 0
+        Kind.LIVE -> false
+    }
+
+    /** Goes straight to the episode you were watching, like Resume on the series page. */
+    fun resumeSeries() {
+        if (resuming) return
+        resuming = true
+        scope.launch {
+            try {
+                val episodes = app.library().details(item).episodes
+                val left = app.saved.seriesResume(item.id, episodes)
+                // The viewer may have moved on while the episode list was loading.
+                if (app.stack.isEmpty()) {
+                    if (left != null) app.play(item, left.episode, episodes) else app.open(item)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The series page shows the error and offers to try again.
+                app.open(item)
+            } finally {
+                resuming = false
+            }
+        }
+    }
+
+    Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(320.dp).clip(RoundedCornerShape(24.dp)).clickable { app.open(item, neighbours) }) {
+        Picture(found?.backdrop ?: item.backdrop ?: found?.image ?: item.image, item.name, Modifier.fillMaxSize(), contain = item.kind == Kind.LIVE, initials = false)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.35f to Color.Transparent, 1f to colors.bg.copy(alpha = .95f))))
+        Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
+            Text(item.name, fontFamily = headingFont(), fontSize = 30.sp, lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(metaLine(item, found), Modifier.padding(top = 2.dp, bottom = 12.dp), color = colors.muted, fontSize = 13.sp, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GoldButton(
+                    t(if (started) Word.RESUME else Word.WATCH_NOW),
+                    onClick = {
+                        when {
+                            item.kind == Kind.SERIES && started -> resumeSeries()
+                            item.kind == Kind.SERIES -> app.open(item)
+                            else -> app.play(item, queue = neighbours.filter { it.kind == Kind.LIVE })
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.play,
+                )
+                Spacer(Modifier.width(10.dp))
+                val favorite = saved.isFavorite(item)
+                RoundButton(
+                    if (favorite) Icons.heartFull else Icons.heart,
+                    t(if (favorite) Word.REMOVE_FAVORITE else Word.ADD_FAVORITE),
+                    { app.store.updateSaved { toggleFavorite(item) } },
+                    size = 48.dp,
+                )
+            }
+        }
+    }
+}

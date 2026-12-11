@@ -1,8 +1,10 @@
+import './platform/polyfills';
 import '@fontsource/playfair-display/500.css';
 import '@fontsource/tajawal/500.css';
 import '@fontsource/tajawal/700.css';
 import { render } from 'preact';
 import { App } from './app';
+import { prepareRemote } from './platform/device';
 import './styles.css';
 
 const stage = document.getElementById('stage')!;
@@ -15,6 +17,7 @@ function fit() {
   stage.style.top = `${(window.innerHeight - 1080 * scale) / 2}px`;
 }
 
+prepareRemote();
 window.addEventListener('resize', fit);
 fit();
 render(<App />, stage);

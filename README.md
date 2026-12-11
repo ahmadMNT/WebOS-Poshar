@@ -1,6 +1,12 @@
 # ZOoOZ
 
-An IPTV player for LG TVs (webOS 6 and newer). It plays your own M3U link or Xtream login and ships with no content.
+An IPTV player for TVs. It plays your own M3U link or Xtream login and ships with no content.
+
+| TV | Needs | Build it with |
+|---|---|---|
+| LG | webOS 6 or newer (2021 TVs) | `npm run package` |
+| Android TV, Google TV | Android 6 or newer | `npm run build:android` |
+| Samsung | Tizen 5.5 or newer (2020 TVs) | `npm run build:tizen` |
 
 ## Using it
 
@@ -27,6 +33,10 @@ The category list in Live TV, Movies and Series starts with **All**, **Favorites
 
 Live TV can only be rewound as far as the stream and the TV have kept it. Some channels don't allow it at all.
 
+## Phones
+
+The phone app for Android and iPhone is a separate app in [`mobile/`](mobile/README.md).
+
 ## Try it on your computer
 
 ```bash
@@ -37,7 +47,7 @@ npm run dev
 Open http://localhost:5173. Arrows move, Enter is OK, Backspace is Back.
 To try it without a subscription, add an Xtream login with server `localhost:5173/mock`, username `demo`, password `demo`.
 
-## Install on your TV
+## Install on an LG TV
 
 1. On the TV, install **Developer Mode** from the LG Content Store, sign in with a free [LG developer account](https://webostv.developer.lge.com), and turn on **Dev Mode** and **Key Server**.
 2. Register the TV once (name it `tv`; port `9922`, user `prisoner`, the IP shown on the TV):
@@ -57,6 +67,52 @@ To try it without a subscription, add an Xtream login with server `localhost:517
 
 `npm run tv:inspect -- --device tv` opens developer tools for the app running on the TV.
 
+## Install on an Android TV or Google TV
+
+1. Build the app. This needs [Android Studio](https://developer.android.com/studio) on your computer:
+   ```bash
+   npm run build:android
+   ```
+   The app is saved as `out/zoooz-androidtv.apk`.
+2. On the TV, open **Settings**, **System**, **About**, and press **Android TV OS build** 7 times. Then in **Developer options** turn on **USB debugging** (some TVs call it Network debugging).
+3. Connect to the TV, using its IP address in place of `TV_IP`, and accept the question on the TV:
+   ```bash
+   ~/Library/Android/sdk/platform-tools/adb connect TV_IP:5555
+   ```
+4. Install:
+   ```bash
+   ~/Library/Android/sdk/platform-tools/adb install -r out/zoooz-androidtv.apk
+   ```
+
+You can also copy the APK to a USB stick and open it with a file manager app on the TV.
+
+This is a test build. Publishing on Google Play needs a signed release build.
+
+## Install on a Samsung TV
+
+1. Install [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html) with the **TV Extensions** and **Samsung Certificate Extension**.
+2. On the TV, open **Apps**, type `12345` on the remote, turn **Developer mode** on, enter your computer's IP address, and restart the TV.
+3. In Tizen Studio, connect to the TV with **Device Manager**, then create a Samsung certificate in **Certificate Manager** (needs a free Samsung account).
+4. Build the app:
+   ```bash
+   npm run build:tizen
+   ```
+5. Sign it, using your certificate's name in place of `PROFILE`:
+   ```bash
+   ~/tizen-studio/tools/ide/bin/tizen package -t wgt -s PROFILE -- dist-tizen
+   ```
+6. Install it, using the TV's name from Device Manager in place of `TV_NAME`:
+   ```bash
+   ~/tizen-studio/tools/ide/bin/tizen install -n ZOoOZ.wgt -t TV_NAME -- dist-tizen
+   ```
+
+That certificate only works on your own TVs. Giving the app to other people means publishing it in Samsung's store.
+
+## What differs between TVs
+
+- Subtitles stored inside a movie or episode file are only available on LG. Subtitles that come with an HLS stream work on all three.
+- Some video and audio formats play on one TV and not on another.
+
 ## For development
 
 `npm test` runs the unit tests.
@@ -68,5 +124,8 @@ To try it without a subscription, add an Xtream login with server `localhost:517
 | `src/nav` | Remote-control focus |
 | `src/player` | Choosing how to play a stream, skipping |
 | `src/screens` | One file per screen |
-| `webos` | TV app manifest and icons |
+| `src/platform` | What differs between TVs: remote buttons, closing the app |
+| `webos` | LG app manifest and icons |
+| `tizen` | Samsung app manifest and icon |
+| `android` | The Android TV app, which shows the same screens |
 | `dev` | Local test server, not included in the TV app |

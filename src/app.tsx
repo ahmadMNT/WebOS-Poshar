@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { setLanguage, t, type Word } from './i18n';
 import { focusDefault, focusElement, moveFocus, pressOk, releaseOk } from './nav/focus';
 import { dispatchKey } from './nav/keys';
+import { exitApp, leaveFromHome } from './platform/device';
 import { keyName } from './platform/keys';
 import { RouterContext, type Route, type Router } from './router';
 import { AddSource, Welcome } from './screens/AddSource';
@@ -78,7 +79,7 @@ export function App() {
         setStack((s) => [...s, entry(route)]);
       },
       back: () => {
-        if (stackRef.current.length === 1) return setExiting(true);
+        if (stackRef.current.length === 1) return leaveFromHome(() => setExiting(true));
         leaveFocus();
         setStack((s) => s.slice(0, -1));
       },
@@ -198,7 +199,7 @@ export function App() {
             <h2>{t('exitTitle')}</h2>
             <div class="actions">
               <Focusable class="btn" autoFocus onClick={() => setExiting(false)}>{t('keepWatching')}</Focusable>
-              <Focusable class="btn" onClick={() => window.close()}>{t('exit')}</Focusable>
+              <Focusable class="btn" onClick={exitApp}>{t('exit')}</Focusable>
             </div>
           </div>
         </div>

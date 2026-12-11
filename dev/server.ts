@@ -23,9 +23,20 @@ const MOVIES = [
 ];
 const SHOWS = ['Northern Line', 'House of Cedar', 'Deep Current', 'Red Valley', 'Night Shift', 'The Cartographers'];
 
-function poster(n: number, title: string) {
+/** An HSL color written as #rrggbb: the iPhone's SVG reader doesn't understand hsl(). */
+function color(h: number, s: number, l: number) {
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const value = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(255 * value).toString(16).padStart(2, '0');
+  };
+  return `#${channel(0)}${channel(8)}${channel(4)}`;
+}
+
+function poster(n: number) {
   const hue = (n * 47) % 360;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue},45%,10%)"/><stop offset="1" stop-color="hsl(${hue},70%,45%)"/></linearGradient></defs><rect width="400" height="600" fill="url(#s)"/><circle cx="260" cy="210" r="80" fill="hsl(${(hue + 35) % 360},90%,80%)"/><path d="M0 420L110 330L210 400L300 320L400 390V600H0Z" fill="hsl(${hue},35%,18%)"/><path d="M0 500L130 420L250 490L400 430V600H0Z" fill="hsl(${hue},30%,8%)"/><text x="28" y="80" fill="#fff" font-family="Georgia" font-size="34">${title.replace(/&/g, '&amp;')}</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color(hue, 45, 10)}"/><stop offset="1" stop-color="${color(hue, 70, 45)}"/></linearGradient></defs><rect width="400" height="600" fill="url(#s)"/><circle cx="260" cy="210" r="80" fill="${color((hue + 35) % 360, 90, 80)}"/><path d="M0 420L110 330L210 400L300 320L400 390V600H0Z" fill="${color(hue, 35, 18)}"/><path d="M0 500L130 420L250 490L400 430V600H0Z" fill="${color(hue, 30, 8)}"/></svg>`;
 }
 
 function api(params: URLSearchParams, base: string): unknown {
@@ -33,7 +44,7 @@ function api(params: URLSearchParams, base: string): unknown {
   const art = (n: number) => `${base}/poster/${n}.svg`;
   const categories = (names: string[]) => names.map((name, i) => ({ category_id: String(i + 1), category_name: name }));
   const info = (name: string) => ({
-    plot: `${name} is made-up sample content, here so you can try the app without a subscription.`,
+    plot: `A sample title. Descriptions, ratings and posters from your own provider appear here.`,
     genre: GENRES[name.length % GENRES.length],
     releasedate: '2026-03-01',
     rating: String(6 + (name.length % 30) / 10),
@@ -117,7 +128,7 @@ export function devServer(): Plugin {
         if (art) {
           const n = Number(art[1]);
           res.setHeader('Content-Type', 'image/svg+xml');
-          return res.end(poster(n, MOVIES[n] ?? SHOWS[n - 30] ?? ''));
+          return res.end(poster(n));
         }
         if (/^\/(live|movie|series)\/.*\.m3u8$/.test(path)) {
           res.statusCode = 302;

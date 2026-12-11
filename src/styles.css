@@ -118,7 +118,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .main-head h2 { max-width: 560px; font-size: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .main-head small { margin: 0 30px 0 18px; font-size: 23px; color: var(--muted); }
 .main-head .chip { margin: 0; height: 52px; font-size: 22px; }
-.head-hint { margin-left: auto; font-size: 18px; color: rgba(var(--tint-rgb), .45); }
+.head-hint { margin-left: auto; font-size: 20px; color: rgba(var(--tint-rgb), .45); }
 .empty { padding: 30px 20px; max-width: 900px; font-size: 28px; line-height: 1.5; color: var(--muted); }
 .page { position: absolute; left: 60px; top: 140px; width: 1800px; }
 
@@ -174,7 +174,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .form .title { margin-bottom: 20px; font-size: 62px; }
 .field { display: block; width: 100%; margin-bottom: 18px; padding: 12px 34px 14px; border-radius: 22px; border: 3px solid var(--line); background: rgba(var(--surface-rgb), .8); }
 .field:focus, .field:focus-within { border-color: var(--g1); box-shadow: 0 0 30px rgba(var(--glow), .35); }
-.field label { display: block; font-size: 19px; color: var(--muted); }
+.field label { display: block; font-size: 20px; color: var(--muted); }
 .field input { width: 100%; margin-top: 4px; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 30px; }
 .error { margin-top: 6px; font-size: 26px; color: #ff9d94; }
 

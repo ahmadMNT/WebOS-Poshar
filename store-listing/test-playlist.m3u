@@ -1,0 +1,21 @@
+#EXTM3U
+# For LG's reviewers: public test streams only. Big Buck Bunny and Sintel are open movies
+# by the Blender Foundation (CC BY 3.0).
+#EXTINF:-1 group-title="Test channels",Test Channel 1
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 group-title="Test channels",Test Channel 2
+https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8
+#EXTINF:-1 group-title="Test channels",Test Channel 3
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8
+#EXTINF:-1 group-title="Open movies",Big Buck Bunny
+https://media.w3.org/2010/05/bunny/movie.mp4
+#EXTINF:-1 group-title="Open movies",Sintel (trailer)
+https://media.w3.org/2010/05/sintel/trailer.mp4
+#EXTINF:-1 group-title="Open movies",Subtitles and audio test
+https://raw.githubusercontent.com/ietf-wg-cellar/matroska-test-files/master/test_files/test5.mkv
+#EXTINF:-1 group-title="Test series",Open Shorts S01 E01
+https://media.w3.org/2010/05/bunny/trailer.mp4
+#EXTINF:-1 group-title="Test series",Open Shorts S01 E02
+https://media.w3.org/2010/05/sintel/trailer.mp4?episode=2
+#EXTINF:-1 group-title="Test series",Open Shorts S01 E03
+https://media.w3.org/2010/05/bunny/trailer.mp4?episode=3

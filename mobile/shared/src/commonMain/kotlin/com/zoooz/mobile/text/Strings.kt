@@ -1,0 +1,121 @@
+package com.zoooz.mobile.text
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class Language { EN, AR }
+
+/** Every word the app shows, in English and Arabic. */
+enum class Word(private val en: String, private val ar: String) {
+    HOME("Home", "الرئيسية"),
+    MOVIES("Movies", "أفلام"),
+    SERIES("Series", "مسلسلات"),
+    LIVE_TV("Live TV", "البث المباشر"),
+    FAVORITES("Favorites", "المفضلة"),
+    LATEST("Latest", "الأخيرة"),
+    ALL("All", "الكل"),
+    SETTINGS("Settings", "الإعدادات"),
+    SEARCH("Search", "بحث"),
+    BACK("Back", "رجوع"),
+
+    LOADING("Loading…", "جارٍ التحميل…"),
+    LOADING_PLAYLIST("Loading your playlist…", "جارٍ تحميل قائمة التشغيل…"),
+    SOMETHING_WRONG("Something went wrong", "حدث خطأ ما"),
+    TRY_AGAIN("Try again", "حاول مرة أخرى"),
+    EMPTY_PLAYLIST("This playlist is empty.", "قائمة التشغيل فارغة."),
+    EMPTY_CATEGORY("This category is empty.", "هذا التصنيف فارغ."),
+    NO_FAVORITES("No favorites yet. Press and hold a title to add it.", "لا توجد مفضلة بعد. اضغط مطولاً على أي عنوان لإضافته."),
+    NO_LATEST("Nothing opened yet. The last 20 you open will show up here.", "لم تفتح شيئاً بعد. ستظهر هنا آخر 20 فتحتها."),
+
+    WATCH_NOW("Watch now", "شاهد الآن"),
+    RESUME("Resume", "متابعة المشاهدة"),
+    RESUME_EPISODE("Resume S{season} · E{episode}", "متابعة الموسم {season} · الحلقة {episode}"),
+    PLAY_EPISODE("Play S{season} · E{episode}", "تشغيل الموسم {season} · الحلقة {episode}"),
+    NEXT_EPISODE("Next episode", "الحلقة التالية"),
+    RECENTLY_OPENED("Recently opened", "فتحتها مؤخراً"),
+    LATEST_IN("Latest in {name}", "أحدث {name}"),
+    LIVE_TAG("LIVE", "مباشر"),
+
+    ADD_FAVORITE("Add to Favorites", "إضافة إلى المفضلة"),
+    REMOVE_FAVORITE("Remove from Favorites", "إزالة من المفضلة"),
+    REMOVE_LATEST("Remove from Latest", "إزالة من الأخيرة"),
+    PIN("Pin to the top", "تثبيت في الأعلى"),
+    UNPIN("Unpin", "إلغاء التثبيت"),
+    CANCEL("Cancel", "إلغاء"),
+
+    SEASON("Season {n}", "الموسم {n}"),
+    NO_EPISODES("No episodes found.", "لا توجد حلقات."),
+    EPISODE_LINE("Season {season} · Episode {episode}", "الموسم {season} · الحلقة {episode}"),
+    EPISODES("Episodes", "الحلقات"),
+
+    SEARCH_ALL("Search everything…", "ابحث في كل شيء…"),
+    SEARCH_LIVE("Search channels…", "ابحث في القنوات…"),
+    SEARCH_MOVIE("Search movies…", "ابحث في الأفلام…"),
+    SEARCH_SERIES("Search series…", "ابحث في المسلسلات…"),
+    SEARCH_HISTORY("Recently searched", "عمليات البحث الأخيرة"),
+    NO_SEARCH_HISTORY("Titles you open from search will show up here.", "ستظهر هنا العناوين التي تفتحها من البحث."),
+    NOTHING_FOUND("Nothing found for “{query}”.", "لا توجد نتائج لـ «{query}»."),
+
+    LANGUAGE("Language", "اللغة"),
+    COLOR("Color", "اللون"),
+    SKIP_TIME("Skip time", "التقديم والترجيع"),
+    SUBTITLE_SIZE("Subtitle size", "حجم الترجمة"),
+    SMALL("Small", "صغير"),
+    MEDIUM("Medium", "متوسط"),
+    LARGE("Large", "كبير"),
+    PLAYLISTS("Playlists", "قوائم التشغيل"),
+    IN_USE("in use", "قيد الاستخدام"),
+    REMOVE("Remove", "إزالة"),
+    CONFIRM_REMOVE("Tap again to remove", "اضغط مرة أخرى للإزالة"),
+    ADD_M3U("Add M3U link", "إضافة رابط M3U"),
+    ADD_XTREAM("Add Xtream login", "إضافة حساب Xtream"),
+    RELOAD("Reload playlist", "إعادة تحميل القائمة"),
+    IMAGE_CACHE("Image cache", "ذاكرة الصور"),
+    CLEAR("Clear", "مسح"),
+    SIZE_MB("{size} MB", "{size} ميجابايت"),
+
+    WELCOME("Welcome to ZOoOZ", "أهلاً بك في ZOoOZ"),
+    WELCOME_TEXT("Add the playlist from your TV provider to start watching.", "أضف قائمة التشغيل من مزود الخدمة لتبدأ المشاهدة."),
+    M3U_LINK("M3U link", "رابط M3U"),
+    XTREAM_LOGIN("Xtream login", "حساب Xtream"),
+    ONE_PLAYLIST("One playlist address", "عنوان قائمة تشغيل واحد"),
+    THREE_FIELDS("Server, username and password", "الخادم واسم المستخدم وكلمة المرور"),
+    NAME_OPTIONAL("Name (optional)", "الاسم (اختياري)"),
+    PLAYLIST_ADDRESS("Playlist address", "عنوان قائمة التشغيل"),
+    SERVER("Server", "الخادم"),
+    USERNAME("Username", "اسم المستخدم"),
+    PASSWORD("Password", "كلمة المرور"),
+    FILL_ALL("Please fill in all the fields.", "يرجى ملء جميع الحقول."),
+    MY_PLAYLIST("My playlist", "قائمتي"),
+    MY_ACCOUNT("My account", "حسابي"),
+    CONNECT("Connect", "اتصال"),
+    CONNECTING("Connecting…", "جارٍ الاتصال…"),
+
+    SECONDS("{n} sec", "{n} ثانية"),
+    MINUTES("{n} min", "{n} دقيقة"),
+    STREAM_FAILED("This stream won't play", "تعذر تشغيل هذا البث"),
+    MAYBE_OFFLINE("{name} may be offline, or in a format this phone can't play.", "قد يكون {name} متوقفاً، أو بصيغة لا يشغلها هذا الهاتف."),
+    PLAY("Play", "تشغيل"),
+    PAUSE("Pause", "إيقاف مؤقت"),
+    RESTART("Start over", "من البداية"),
+    PREVIOUS("Previous", "السابق"),
+    NEXT("Next", "التالي"),
+    AUDIO("Audio", "الصوت"),
+    SUBTITLES("Subtitles", "الترجمة"),
+    PICTURE_IN_PICTURE("Picture in picture", "صورة داخل صورة"),
+    OFF("Off", "إيقاف"),
+    TRACK("Track {n}", "المسار {n}"),
+    DOUBLE_SPEED("2× speed", "سرعة ×2"),
+    BRIGHTNESS("Brightness {n}%", "السطوع {n}%"),
+
+    ERROR_STATUS("The server answered with error {status}.", "رد الخادم بالخطأ {status}."),
+    ERROR_SLOW("The server took too long to answer.", "تأخر الخادم كثيراً في الرد."),
+    ERROR_REACH("Could not reach the server. Check the address and your internet.", "تعذر الوصول إلى الخادم. تحقق من العنوان ومن اتصال الإنترنت."),
+    ERROR_ANSWER("The server did not send a valid answer. Check the address.", "لم يرسل الخادم رداً صالحاً. تحقق من العنوان."),
+    ERROR_REJECTED("The server rejected this username or password.", "رفض الخادم اسم المستخدم أو كلمة المرور."),
+    ERROR_ACCOUNT("This account is {status}.", "حالة هذا الحساب: {status}."),
+    ERROR_NO_CHANNELS("No channels were found at this address.", "لم يتم العثور على قنوات في هذا العنوان.");
+
+    fun text(language: Language, vararg values: Pair<String, Any>): String =
+        values.fold(if (language == Language.AR) ar else en) { text, (key, value) -> text.replace("{$key}", value.toString()) }
+}

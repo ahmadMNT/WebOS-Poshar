@@ -8,6 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "package": "npm run build && ares-package dist --no-minify -o out",
+    "build:tizen": "tsc --noEmit && vite build --mode tizen",
+    "build:android": "tsc --noEmit && vite build --mode android && sh scripts/android-apk.sh",
     "tv:install": "ares-install out/*.ipk",
     "tv:launch": "ares-launch com.lumotv.player",
     "tv:inspect": "ares-inspect --app com.lumotv.player --open"
