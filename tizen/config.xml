@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
-        id="http://zoooz.app/tv" version="1.0.0" viewmodes="maximized">
+        id="http://jptv.app/tv" version="1.0.0" viewmodes="maximized">
     <!-- The package id is exactly 10 letters and digits and can't change once published. -->
-    <tizen:application id="ZOoOZtvApp.ZOoOZ" package="ZOoOZtvApp" required_version="5.5"/>
+    <tizen:application id="JPtvTvApp1.JPtv" package="JPtvTvApp1" required_version="5.5"/>
     <tizen:profile name="tv-samsung"/>
-    <name>ZOoOZ</name>
+    <name>JPtv</name>
     <icon src="icon.png"/>
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>

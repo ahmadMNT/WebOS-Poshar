@@ -1,0 +1,188 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ZOoOZ remote control modes</title>
+<style>
+@font-face { font-family: Playfair; src: url(../node_modules/@fontsource/playfair-display/files/playfair-display-latin-500-normal.woff2); }
+:root { --g1:#f4cf63; --g2:#d19f22; --g3:#8a6508; --ink:#1b1204; --text:#15151b; --muted:#6b6b76; --panel:#f4f4f6; --line:#e3e3e9; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1760px; padding: 36px 40px 44px; background: #34343a; color: #fff; font-family: "Avenir Next", -apple-system, sans-serif; }
+header { font: 38px Playfair, serif; }
+header + p { margin: 4px 0 28px; font-size: 20px; color: #d6d6dc; }
+.row { display: flex; gap: 30px; justify-content: center; margin-bottom: 44px; }
+figcaption { margin-top: 16px; text-align: center; font-size: 22px; font-weight: 700; }
+.phone { width: 390px; height: 844px; position: relative; overflow: hidden; background: #fff; color: var(--text); border: 7px solid #000; border-radius: 52px; box-shadow: 0 0 0 2px #77716a, 0 20px 50px rgba(0,0,0,.45); }
+.island { position: absolute; top: 10px; left: 50%; width: 110px; height: 31px; margin-left: -55px; border-radius: 20px; background: #000; }
+.status { position: absolute; top: 15px; left: 30px; font-size: 15px; font-weight: 700; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.fill { fill: currentColor; }
+.top { position: absolute; top: 58px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
+.tabs { display: flex; padding: 4px; border-radius: 14px; background: var(--panel); }
+.tabs span { padding: 8px 13px; border-radius: 11px; font-size: 14.5px; font-weight: 600; color: var(--muted); }
+.tabs span.on { background: #fff; color: var(--text); box-shadow: 0 2px 8px rgba(25,25,40,.13); }
+.tv-name { white-space: nowrap; display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #137a4f; border: 1px solid var(--line); border-radius: 20px; padding: 7px 11px; }
+.tv-name i { width: 8px; height: 8px; border-radius: 50%; background: #22b573; }
+.body { position: absolute; top: 112px; left: 16px; right: 16px; bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 11px; }
+.live { display: inline-block; background: #d6293c; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-right: 8px; vertical-align: 2px; }
+.card b { font-size: 17px; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+.pick div { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 6px 10px; font-size: 11px; color: var(--muted); position: relative; }
+.pick div strong { display: block; color: var(--text); font-size: 14px; }
+.pick svg { position: absolute; right: 8px; top: 14px; width: 16px; height: 16px; }
+.sections { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px; }
+.key { display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px; border: 1px solid var(--line); border-radius: 13px; background: #fff; font-size: 13.5px; font-weight: 700; box-shadow: 0 2px 6px rgba(25,25,40,.05); }
+.key.on { background: #fdf4da; border-color: var(--g2); color: var(--g3); }
+.pad { position: relative; width: 232px; height: 232px; margin: 14px auto 12px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(25,25,40,.09); color: var(--g3); }
+.pad svg { position: absolute; width: 28px; height: 28px; stroke-width: 2.6; }
+.pad .u { top: 17px; left: 101px; } .pad .d { bottom: 17px; left: 101px; } .pad .l { left: 17px; top: 101px; } .pad .r { right: 17px; top: 101px; }
+.ok { position: absolute; top: 66px; left: 66px; width: 98px; height: 98px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: var(--ink); background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 8px 22px rgba(209,159,34,.45); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two .key { height: 48px; font-size: 15px; }
+.bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 12px; align-items: center; }
+.rocker { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-align: center; background: #fff; }
+.rocker div { height: 42px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.rocker small { display: block; background: var(--panel); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--muted); padding: 3px; }
+.mute { height: 76px; flex-direction: column; gap: 4px; }
+h3 { font-size: 12px; letter-spacing: 1.4px; color: var(--muted); margin: 14px 2px 2px; text-transform: uppercase; }
+.item { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.item i { width: 48px; height: 36px; border-radius: 8px; background: #fdf4da; color: var(--g3); font-style: normal; font-weight: 800; font-size: 12.5px; display: flex; align-items: center; justify-content: center; }
+.item p { flex: 1; font-size: 14.5px; font-weight: 700; } .item small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.play { padding: 8px 17px; border-radius: 11px; font-size: 13.5px; font-weight: 700; color: var(--g3); background: #fdf4da; border: 1px solid #f0dca6; }
+.search { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; gap: 9px; }
+.search div { flex: 1; height: 48px; border-radius: 26px; border: 1.5px solid var(--g2); background: #fff; display: flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 14px; color: var(--muted); }
+.search > span { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--ink); }
+.title { text-align: center; font: 25px Playfair, serif; margin-top: 8px; }
+.sub { text-align: center; font-size: 13.5px; color: var(--muted); margin: 3px 20px 6px; }
+.field { margin-top: 9px; } .field label { font-size: 12px; color: var(--muted); } .field div { height: 42px; border: 1px solid var(--line); border-radius: 11px; display: flex; align-items: center; padding: 0 12px; font-size: 13.5px; color: #a0a0aa; margin-top: 3px; background: #fff; }
+.gold { margin-top: 13px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14.5px; color: var(--ink); background: linear-gradient(135deg, var(--g1), var(--g2)); }
+.source { display: flex; align-items: center; gap: 11px; padding: 10px; border: 1px solid var(--line); border-radius: 13px; margin-top: 8px; }
+.source i { font-style: normal; font-size: 11px; font-weight: 800; color: var(--g3); background: #fdf4da; border-radius: 6px; padding: 4px 7px; }
+.source p { flex: 1; font-size: 14px; font-weight: 700; } .source small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.source em { font-style: normal; font-size: 12.5px; font-weight: 700; color: #c2271b; }
+.screen { width: 900px; height: 506px; background: #0b0906; border: 12px solid #000; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; gap: 56px; color: #fbf6ea; }
+.qr { width: 250px; height: 250px; background: #fff; padding: 16px; border-radius: 18px; }
+.screen h2 { font: 34px Playfair, serif; max-width: 380px; margin-bottom: 18px; }
+.screen li { list-style: none; font-size: 18px; color: #d8ceb8; margin-bottom: 11px; }
+.screen li b { display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; margin-right: 11px; color: #1b1204; background: linear-gradient(135deg, #f7de92, #cfa64a); font-size: 15px; }
+.manual { margin-top: 18px; padding: 12px 16px; border: 1px solid rgba(255,236,190,.2); border-radius: 12px; font-size: 15px; line-height: 1.8; color: #b5ab97; }
+.manual strong { color: #f7de92; font-size: 18px; letter-spacing: 1px; }
+.center-icon { width: 92px; height: 92px; margin: 40px auto 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fdf4da; color: var(--g3); }
+.center-icon svg { width: 46px; height: 46px; }
+.or { display: flex; align-items: center; gap: 12px; margin: 26px 0 6px; font-size: 12.5px; color: var(--muted); }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.back-round { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
+
+.modes { display: flex; gap: 4px; padding: 4px; margin-bottom: 10px; border-radius: 14px; background: var(--panel); }
+.modes span.m { flex: 1; height: 36px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 11px; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.modes span.m.on { color: var(--ink); background: linear-gradient(135deg, var(--g1), var(--g2)); }
+.modes svg { width: 17px; height: 17px; }
+.touchpad { position: relative; height: 450px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); }
+.hint { position: absolute; left: 0; right: 58px; top: 150px; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.hint svg { display: block; width: 46px; height: 46px; margin: 0 auto 12px; color: var(--g3); }
+.hint b { display: block; font-size: 15px; color: var(--text); }
+.scroll { position: absolute; right: 10px; top: 10px; bottom: 10px; width: 46px; border-radius: 16px; background: #fff; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 0; color: var(--g3); }
+.scroll small { writing-mode: vertical-rl; font-size: 10px; letter-spacing: 2px; font-weight: 800; color: var(--muted); }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 11px; }
+.three .key { height: 48px; }
+.typing label { font-size: 12.5px; color: var(--muted); }
+.typing div { display: flex; align-items: center; height: 54px; margin: 6px 0 12px; padding: 0 15px; border: 1.5px solid var(--g2); border-radius: 14px; font-size: 19px; font-weight: 600; }
+.typing u { width: 2px; height: 25px; margin-left: 2px; background: var(--g2); }
+.note { margin-top: 14px; text-align: center; font-size: 13px; color: var(--muted); }
+.keys { position: absolute; left: -16px; right: -16px; bottom: -14px; height: 300px; padding: 12px 4px; display: flex; flex-direction: column; gap: 11px; background: #d3d4da; }
+.keys div { display: flex; justify-content: center; gap: 6px; }
+.keys span { display: flex; align-items: center; justify-content: center; width: 31px; height: 43px; border-radius: 6px; background: #fff; font-size: 20px; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.keys span.wide { width: 190px; font-size: 14px; }
+h2.option { max-width: 1250px; margin: 0 auto 18px; font: 28px Playfair, serif; }
+</style>
+<header>Remote: control modes</header>
+<p>The switch under the tabs changes how you control the TV.</p>
+<h2 class="option">A · Three modes</h2>
+<div class="row"><figure><div class="phone">
+    <div class="island"></div><div class="status">9:41</div>
+    <div class="top"><span class="tabs"><span class="on">Remote</span><span>Search</span><span>Setup</span></span><span class="tv-name"><i></i>Living room</span></div>
+    <div class="body">
+      <div class="modes"><span class="m on"><span data-i="dpad"></span>Control</span><span class="m"><span data-i="pointer"></span>Mouse</span><span class="m"><span data-i="keyboard"></span>Keyboard</span></div>
+      <div class="card"><span class="live">LIVE</span><b>Arena Sports 1</b>
+        <div class="pick"><div>Audio<strong>English</strong><span data-i="down"></span></div><div>Subtitles<strong>Off</strong><span data-i="down"></span></div></div></div>
+      <div class="sections"><span class="key on">Live TV</span><span class="key">Movies</span><span class="key">Series</span><span class="key">Favorites</span></div>
+      <div class="pad" style="width:212px;height:212px;margin:11px auto 10px"><span data-i="up" data-c="u" ></span><span data-i="down" data-c="d"></span><span data-i="left" data-c="l"></span><span data-i="right" data-c="r"></span><span class="ok" style="top:56px;left:56px">OK</span></div>
+      <div class="two"><span class="key"><span data-i="back"></span>Back</span><span class="key on"><span data-i="playpause"></span>Pause</span></div>
+      <div class="bottom" style="margin-top:9px">
+        <div class="rocker"><div style="height:36px">+</div><small>VOL</small><div style="height:36px">−</div></div>
+        <span class="key mute" style="height:68px"><span data-i="mute"></span>Mute</span>
+        <div class="rocker"><div style="height:36px"><span data-i="up"></span></div><small>CH</small><div style="height:36px"><span data-i="down"></span></div></div>
+      </div>
+    </div>
+  </div><figcaption>Control</figcaption></figure><figure><div class="phone">
+    <div class="island"></div><div class="status">9:41</div>
+    <div class="top"><span class="tabs"><span class="on">Remote</span><span>Search</span><span>Setup</span></span><span class="tv-name"><i></i>Living room</span></div>
+    <div class="body">
+      <div class="modes"><span class="m"><span data-i="dpad"></span>Control</span><span class="m on"><span data-i="pointer"></span>Mouse</span><span class="m"><span data-i="keyboard"></span>Keyboard</span></div>
+      <div class="touchpad"><div class="hint"><span data-i="pointer"></span><b>Slide to move the pointer</b>Tap to click<br>Press and hold to favorite</div>
+        <div class="scroll"><span data-i="up"></span><small>SCROLL</small><span data-i="down"></span></div></div>
+      <div class="three"><span class="key"><span data-i="back"></span>Back</span><span class="key"><span data-i="home"></span>Home</span><span class="key on"><span data-i="playpause"></span>Pause</span></div>
+      <div class="three"><span class="key">Vol −</span><span class="key"><span data-i="mute"></span>Mute</span><span class="key">Vol +</span></div>
+    </div>
+  </div><figcaption>Mouse: a touchpad</figcaption></figure><figure><div class="phone">
+    <div class="island"></div><div class="status">9:41</div>
+    <div class="top"><span class="tabs"><span class="on">Remote</span><span>Search</span><span>Setup</span></span><span class="tv-name"><i></i>Living room</span></div>
+    <div class="body">
+      <div class="modes"><span class="m"><span data-i="dpad"></span>Control</span><span class="m"><span data-i="pointer"></span>Mouse</span><span class="m on"><span data-i="keyboard"></span>Keyboard</span></div>
+      <div class="typing"><label>What you type appears on the TV</label><div>night<u></u></div></div>
+      <div class="two"><span class="key">Clear</span><span class="key on"><span data-i="search"></span>Search</span></div>
+      <div class="note">Fills in whatever box is open on the TV.</div>
+      <div class="keys"><div><span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span></div><div><span>a</span><span>s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span></div><div><span>z</span><span>x</span><span>c</span><span>v</span><span>b</span><span>n</span><span>m</span></div><div><span class="wide">space</span></div></div>
+    </div>
+  </div><figcaption>Keyboard</figcaption></figure></div>
+<h2 class="option">B · Two modes, without keyboard</h2>
+<div class="row"><figure><div class="phone">
+    <div class="island"></div><div class="status">9:41</div>
+    <div class="top"><span class="tabs"><span class="on">Remote</span><span>Search</span><span>Setup</span></span><span class="tv-name"><i></i>Living room</span></div>
+    <div class="body">
+      <div class="modes"><span class="m on"><span data-i="dpad"></span>Control</span><span class="m"><span data-i="pointer"></span>Mouse</span></div>
+      <div class="card"><span class="live">LIVE</span><b>Arena Sports 1</b>
+        <div class="pick"><div>Audio<strong>English</strong><span data-i="down"></span></div><div>Subtitles<strong>Off</strong><span data-i="down"></span></div></div></div>
+      <div class="sections"><span class="key on">Live TV</span><span class="key">Movies</span><span class="key">Series</span><span class="key">Favorites</span></div>
+      <div class="pad" style="width:212px;height:212px;margin:11px auto 10px"><span data-i="up" data-c="u" ></span><span data-i="down" data-c="d"></span><span data-i="left" data-c="l"></span><span data-i="right" data-c="r"></span><span class="ok" style="top:56px;left:56px">OK</span></div>
+      <div class="two"><span class="key"><span data-i="back"></span>Back</span><span class="key on"><span data-i="playpause"></span>Pause</span></div>
+      <div class="bottom" style="margin-top:9px">
+        <div class="rocker"><div style="height:36px">+</div><small>VOL</small><div style="height:36px">−</div></div>
+        <span class="key mute" style="height:68px"><span data-i="mute"></span>Mute</span>
+        <div class="rocker"><div style="height:36px"><span data-i="up"></span></div><small>CH</small><div style="height:36px"><span data-i="down"></span></div></div>
+      </div>
+    </div>
+  </div><figcaption>Control</figcaption></figure><figure><div class="phone">
+    <div class="island"></div><div class="status">9:41</div>
+    <div class="top"><span class="tabs"><span class="on">Remote</span><span>Search</span><span>Setup</span></span><span class="tv-name"><i></i>Living room</span></div>
+    <div class="body">
+      <div class="modes"><span class="m"><span data-i="dpad"></span>Control</span><span class="m on"><span data-i="pointer"></span>Mouse</span></div>
+      <div class="touchpad"><div class="hint"><span data-i="pointer"></span><b>Slide to move the pointer</b>Tap to click<br>Press and hold to favorite</div>
+        <div class="scroll"><span data-i="up"></span><small>SCROLL</small><span data-i="down"></span></div></div>
+      <div class="three"><span class="key"><span data-i="back"></span>Back</span><span class="key"><span data-i="home"></span>Home</span><span class="key on"><span data-i="playpause"></span>Pause</span></div>
+      <div class="three"><span class="key">Vol −</span><span class="key"><span data-i="mute"></span>Mute</span><span class="key">Vol +</span></div>
+    </div>
+  </div><figcaption>Mouse: a touchpad</figcaption></figure></div>
+<script>
+const ICONS = {
+  up: '<path d="M5 15l7-7 7 7"/>', down: '<path d="M5 9l7 7 7-7"/>', left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>',
+  back: '<path d="M9 7L4 12l5 5M4 12h11a5 5 0 015 5"/>',
+  playpause: '<path class="fill" d="M4 5v14l10-7z"/><path d="M17 5v14M21 5v14"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',
+  send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  dpad: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+  pointer: '<path d="M6 3l13 9-6 1-3 6z"/>',
+  keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.5M10 10h.5M14 10h.5M18 10h.5M8 14h8"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  tv: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 3l4 3 4-3"/>',
+};
+document.querySelectorAll('[data-i]').forEach((el) => {
+  el.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" class="${el.dataset.c || ''}">${ICONS[el.dataset.i]}</svg>`);
+});
+document.querySelectorAll('[data-list]').forEach((el) => {
+  el.innerHTML = el.dataset.list.split(',').map((row) => {
+    const [short, name, group] = row.split(':');
+    return `<div class="item"><i>${short}</i><p>${name}<small>${group}</small></p><span class="play">Play</span></div>`;
+  }).join('');
+});
+</script>

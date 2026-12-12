@@ -15,11 +15,12 @@ import { getData, removeSource, setData, useData } from '../store/store';
 import { useAutoFocus } from '../ui/common';
 import { Focusable } from '../ui/Focusable';
 import { LanguageChips } from '../ui/LanguageChips';
-import { THEMES } from '../ui/theme';
+import { APPEARANCES, THEMES } from '../ui/theme';
+import { PhoneRemote } from './PhoneRemote';
 import { toast } from '../ui/toast';
 
-type Section = 'general' | 'player' | 'subtitles' | 'playlists';
-const SECTIONS: Section[] = ['general', 'player', 'subtitles', 'playlists'];
+type Section = 'general' | 'player' | 'subtitles' | 'playlists' | 'phone';
+const SECTIONS: Section[] = ['general', 'player', 'subtitles', 'playlists', 'phone'];
 
 /** Where the sample text sits in the preview, from the bottom. */
 const PREVIEW_HEIGHT: Record<SubtitlePosition, string> = { low: '3%', normal: '12%', high: '42%', highest: '72%' };
@@ -79,6 +80,10 @@ function General() {
       {/* First, and named in both languages, so it can be found whichever one is showing. */}
       <h3>Language · اللغة</h3>
       <LanguageChips />
+
+      <h3>{t('appearance')}</h3>
+      <Choices zone="appearance" options={APPEARANCES} value={data.appearance} label={(appearance) => t(appearance)}
+        onPick={(appearance) => setData({ ...getData(), appearance })} />
 
       <h3>{t('color')}</h3>
       <Choices zone="theme" options={THEMES.map((theme) => theme.id)} value={data.theme as (typeof THEMES)[number]['id']}
@@ -200,6 +205,9 @@ function Playlists() {
                 {source.id === data.activeId ? ` · ${t('inUse')}` : ''}
               </small>
             </Focusable>
+            <Focusable class="chip" onClick={() => router.push({ name: 'add', type: source.type, edit: source.id })}>
+              {t('edit')}
+            </Focusable>
             <Focusable class="chip" onClick={() => remove(source.id)}>
               {t(confirming === source.id ? 'confirmRemove' : 'remove')}
             </Focusable>
@@ -238,6 +246,7 @@ export function Settings({ active }: { active: boolean }) {
         {section === 'general' ? <General />
         : section === 'player' ? <PlayerSettings />
         : section === 'subtitles' ? <Subtitles />
+        : section === 'phone' ? <PhoneRemote />
         : <Playlists />}
       </div>
     </div>

@@ -5,6 +5,8 @@ import { focusDefault, focusElement, moveFocus, pressOk, releaseOk } from './nav
 import { dispatchKey } from './nav/keys';
 import { exitApp, leaveFromHome } from './platform/device';
 import { keyName } from './platform/keys';
+import { setupRemote } from './remote/session';
+import { remoteTv } from './remote/tv';
 import { RouterContext, type Route, type Router } from './router';
 import { AddSource, Welcome } from './screens/AddSource';
 import { Browse } from './screens/Browse';
@@ -17,6 +19,7 @@ import { Settings } from './screens/Settings';
 import { activeSource, getData, useData } from './store/store';
 import { Focusable } from './ui/Focusable';
 import { GearIcon, SearchIcon } from './ui/icons';
+import { Mark } from './ui/Mark';
 import { applyTheme } from './ui/theme';
 import { Toast } from './ui/toast';
 
@@ -47,7 +50,7 @@ function renderScreen(route: Route, active: boolean) {
     case 'search': return <Search key={route.kind ?? 'all'} kind={route.kind} active={active} />;
     case 'settings': return <Settings active={active} />;
     case 'welcome': return <Welcome active={active} />;
-    case 'add': return <AddSource type={route.type} active={active} />;
+    case 'add': return <AddSource type={route.type} edit={route.edit} active={active} />;
     case 'details': return <Details item={route.item} active={active} />;
     case 'player':
       return <Player item={route.item} queue={route.queue} episode={route.episode} episodes={route.episodes} active={active} />;
@@ -95,7 +98,10 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => applyTheme(data.theme), [data.theme]);
+  useEffect(() => applyTheme(data.theme, data.appearance), [data.theme, data.appearance]);
+
+  // Listens for the phone remote, if it has been turned on.
+  useEffect(() => setupRemote((link) => remoteTv(router, link)), []);
 
   useEffect(() => {
     const stage = document.getElementById('stage')!;
@@ -172,7 +178,7 @@ export function App() {
 
       {showMenu && (
         <header class="top">
-          <div class="logo"><i />ZOoOZ</div>
+          <div class="logo"><Mark /></div>
           <nav class="menu" data-zone="menu">
             {TABS.map((tab) => (
               <Focusable key={tab.label} class={tabKey(tab.route) === currentTab ? 'tab chosen' : 'tab'}

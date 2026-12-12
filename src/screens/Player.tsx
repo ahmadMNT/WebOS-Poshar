@@ -16,6 +16,7 @@ import { attemptsFor } from '../player/attempts';
 import { playableRange, startStream } from '../player/engine';
 import { cueCss, placeCues } from '../player/subtitleStyle';
 import { formatStep, formatTime, seekTarget } from '../player/time';
+import { useNowPlaying } from '../remote/nowPlaying';
 import { useRouter } from '../router';
 import { SKIP_CHOICES, isFavorite, resumePosition } from '../store/data';
 import { addLatest, getData, saveProgress, setData, setLastEpisode, sourceData, useData } from '../store/store';
@@ -26,6 +27,7 @@ import { Focusable } from '../ui/Focusable';
 import {
   AudioIcon, BackwardIcon, EpisodesIcon, ForwardIcon, HeartIcon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, RestartIcon, SubtitlesIcon,
 } from '../ui/icons';
+import { themeVariables } from '../ui/theme';
 import { toast } from '../ui/toast';
 
 interface Props {
@@ -327,6 +329,14 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
     return false;
   }, active);
 
+  useNowPlaying(() => ({
+    title: item.name,
+    subtitle: episode ? t('episodeLine', { season: episode.season, episode: episode.number }) : '',
+    live,
+    paused: video.current?.paused ?? true,
+    tracks: stream.current?.tracks(),
+  }), active);
+
   const behind = Math.max(0, range.end - position);
   const share = live
     ? (range.end > range.start ? (position - range.start) / (range.end - range.start) : 1)
@@ -363,7 +373,8 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
   );
 
   return (
-    <div class={`player times-${data.timeSize}`} ref={root} onClick={() => mode !== 'controls' && status !== 'error' && openControls()}>
+    // Always dark, whatever the rest of the app is: nothing bright should surround the video.
+    <div class={`player times-${data.timeSize}`} style={themeVariables(data.theme, 'dark')} ref={root} onClick={() => mode !== 'controls' && status !== 'error' && openControls()}>
       <style>{cueCss(data.subtitleStyle)}</style>
       <video
         ref={video}

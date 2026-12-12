@@ -2,6 +2,7 @@ package com.zoooz.mobile
 
 import com.zoooz.mobile.data.ALL
 import com.zoooz.mobile.data.AppData
+import com.zoooz.mobile.data.Appearance
 import com.zoooz.mobile.data.Category
 import com.zoooz.mobile.data.Episode
 import com.zoooz.mobile.data.FAVORITES
@@ -17,8 +18,12 @@ import com.zoooz.mobile.data.buildM3uLibrary
 import com.zoooz.mobile.data.categoryList
 import com.zoooz.mobile.data.latestOf
 import com.zoooz.mobile.data.normalizeServer
+import com.zoooz.mobile.data.parseAddress
+import com.zoooz.mobile.data.parsePairLink
 import com.zoooz.mobile.data.parseM3u
+import com.zoooz.mobile.data.parseLogin
 import com.zoooz.mobile.data.removeSource
+import com.zoooz.mobile.data.replaceSource
 import com.zoooz.mobile.data.resumePosition
 import com.zoooz.mobile.data.saveProgress
 import com.zoooz.mobile.data.searchItems
@@ -128,6 +133,29 @@ class LogicTest {
     }
 
     @Test
+    fun aScannedCodeGivesALogin() {
+        val fromLink = parseLogin("http://cf.example.ru/player_api.php?username=demo_user&password=demo_pass")!!
+        assertEquals(Triple("http://cf.example.ru", "demo_user", "demo_pass"), Triple(fromLink.server, fromLink.username, fromLink.password))
+        val fromM3u = parseLogin("http://host.example:8080/get.php?username=u&password=p%2Bq&type=m3u_plus")!!
+        assertEquals(Triple("http://host.example:8080", "u", "p+q"), Triple(fromM3u.server, fromM3u.username, fromM3u.password))
+        val fromStream = parseLogin("http://host.example/live/user1/pass1/123.ts")!!
+        assertEquals(Triple("http://host.example", "user1", "pass1"), Triple(fromStream.server, fromStream.username, fromStream.password))
+        val fromLines = parseLogin("host: http://cf.example.ru\nusername: demo_user\npassword: demo_pass")!!
+        assertEquals(Triple("http://cf.example.ru", "demo_user", "demo_pass"), Triple(fromLines.server, fromLines.username, fromLines.password))
+        assertNull(parseLogin("hello"))
+        assertNull(parseLogin("http://host.example/list.m3u"))
+    }
+
+    @Test
+    fun editingAPlaylistChangesItsDetailsInPlace() {
+        val data = AppData().addSource(account).addSource(account.copy(id = "b", name = "Other"))
+        val edited = data.replaceSource(account.copy(name = "Living room", username = "new"))
+        assertEquals(listOf("Living room", "Other"), edited.sources.map { it.name })
+        assertEquals("new", edited.sources.first().username)
+        assertEquals("b", edited.active?.id)
+    }
+
+    @Test
     fun arabicSearchForgivesSpelling() {
         val items = listOf(movie("1", "أَحلام ٢٠٢٤"), movie("2", "Other"))
         assertEquals(listOf("1"), searchItems(items, "احلام 2024").map { it.id })
@@ -149,6 +177,27 @@ class LogicTest {
         assertTrue(slideBrightness(0.5f, 100f, 1000f) < 0.5f)
         assertEquals(1f, slideBrightness(0.9f, -2000f, 1000f))
         assertEquals(0f, slideBrightness(0.1f, 2000f, 1000f))
+    }
+
+    @Test
+    fun appearanceIsDarkUnlessLightWasChosen() {
+        assertEquals(Appearance.DARK, AppData().appearance)
+        // Saved by a version that had no light theme.
+        val old = Json.decodeFromString<AppData>("""{"theme":"ruby"}""")
+        assertEquals(Appearance.DARK, old.appearance)
+    }
+
+    @Test
+    fun theTvCodeIsOnlyAcceptedForHomeAddresses() {
+        val link = parsePairLink("zoooz://pair?host=192.168.1.20&port=8765&token=abc&name=LG%20TV")!!
+        assertEquals("LG TV", link.name)
+        assertEquals("abc", link.token)
+        assertNull(parsePairLink("zoooz://pair?host=203.0.113.9&token=abc"))
+        assertNull(parsePairLink("zoooz://pair?host=evil.example.com&token=abc"))
+        assertNull(parsePairLink("https://pair?host=192.168.1.20&token=abc"))
+        assertEquals("10.0.0.5" to 8765, parseAddress(" 10.0.0.5 "))
+        assertEquals("192.168.1.20" to 9000, parseAddress("192.168.1.20:9000"))
+        assertNull(parseAddress("8.8.8.8"))
     }
 
     @Test

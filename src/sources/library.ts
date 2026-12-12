@@ -2,7 +2,7 @@ import { t } from '../i18n';
 import { getJson, getText } from '../platform/http';
 import type { Catalog, Details, Item, Kind, Source } from '../types';
 import { buildM3uLibrary, parseM3uInChunks, type M3uLibrary } from './m3u';
-import { loadCatalog, loadDetails, signIn } from './xtream';
+import { loadCatalog, loadDetails, normalizeServer, signIn } from './xtream';
 
 /** One interface over both playlist types. Results are kept in memory until the app closes. */
 export interface Library {
@@ -64,4 +64,18 @@ export function forgetLibrary(sourceId: string) {
 export async function testSource(source: Source): Promise<void> {
   if (source.type === 'xtream') await signIn(source, getJson);
   else await libraryFor(source).catalog('live');
+}
+
+/** A new playlist from what was typed, on the TV or on a phone. */
+export function createSource(input: { type: Source['type']; name: string; address: string; username: string; password: string }): Source {
+  const id = String(Date.now());
+  const name = input.name.trim();
+  const address = input.address.trim();
+  if (input.type === 'm3u') {
+    return { id, type: 'm3u', name: name || t('myPlaylist'), url: /^https?:\/\//i.test(address) ? address : `http://${address}` };
+  }
+  return {
+    id, type: 'xtream', name: name || t('myAccount'), server: normalizeServer(address),
+    username: input.username.trim(), password: input.password.trim(),
+  };
 }

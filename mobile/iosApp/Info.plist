@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
-	<key>CFBundleDisplayName</key><string>ZOoOZ</string>
+	<key>CFBundleDisplayName</key><string>JPtv</string>
 	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
@@ -12,19 +12,34 @@
 	<key>CFBundleShortVersionString</key><string>1.0.0</string>
 	<key>CFBundleVersion</key><string>1</string>
 	<key>LSRequiresIPhoneOS</key><true/>
+	<!-- The TV's QR code. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key><string>com.zoooz.mobile.pair</string>
+			<key>CFBundleURLSchemes</key><array><string>zoooz</string></array>
+		</dict>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key><true/>
 	<!-- Many IPTV servers only speak plain http. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key><true/>
 	</dict>
-	<key>NSLocalNetworkUsageDescription</key><string>ZOoOZ connects to your playlist server, which may be on your own network.</string>
+	<key>NSCameraUsageDescription</key><string>JPtv uses the camera to scan the QR code on your TV.</string>
+	<key>NSLocalNetworkUsageDescription</key><string>JPtv connects to your playlist server, which may be on your own network.</string>
 	<!-- Needed for picture in picture. -->
 	<key>UIBackgroundModes</key>
 	<array><string>audio</string></array>
 	<key>UILaunchScreen</key><dict/>
-	<key>UIUserInterfaceStyle</key><string>Dark</string>
 	<key>UIRequiresFullScreen</key><true/>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

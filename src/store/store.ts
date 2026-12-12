@@ -74,6 +74,10 @@ export function addSource(source: Source) {
   setData({ ...data, sources: [...data.sources, source], activeId: source.id });
 }
 
+export function updateSource(source: Source) {
+  setData(d.replaceSource(data, source));
+}
+
 export function removeSource(id: string) {
   const sources = data.sources.filter((s) => s.id !== id);
   const perSource = { ...data.perSource };

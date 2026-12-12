@@ -1,6 +1,7 @@
 package com.zoooz.mobile.data
 
 import com.zoooz.mobile.text.Word
+import io.ktor.http.decodeURLQueryComponent
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -18,6 +19,49 @@ fun normalizeServer(input: String): String {
     if (!server.startsWith("http://", true) && !server.startsWith("https://", true)) server = "http://$server"
     server = server.replace(Regex("""/(player_api|get)\.php.*$""", RegexOption.IGNORE_CASE), "")
     return server.trimEnd('/')
+}
+
+/** Pasted text often carries spaces and invisible characters that no server accepts. */
+fun exactly(text: String): String =
+    text.filterNot { it.isWhitespace() || it.code in 0x200B..0x200F || it.code in 0x202A..0x202E || it.code == 0xFEFF }
+
+class XtreamLogin(val server: String, val username: String, val password: String)
+
+/**
+ * A login held in a QR code. It can be the provider's link (player_api.php, get.php or a stream link with the
+ * username and password in it), or lines such as "host: ...", "username: ...", "password: ...".
+ */
+fun parseLogin(text: String): XtreamLogin? = loginFromLink(text.trim()) ?: loginFromLines(text)
+
+private fun loginFromLink(raw: String): XtreamLogin? {
+    val match = Regex("""^(https?://[^/?#\s]+)([^?#\s]*)\??([^#\s]*)""", RegexOption.IGNORE_CASE).find(raw) ?: return null
+    val (server, path, query) = match.destructured
+    val params = query.split('&').filter { '=' in it }
+        .associate { it.substringBefore('=').lowercase() to it.substringAfter('=').decodeURLQueryComponent(plusIsSpace = false) }
+    var user = params["username"] ?: params["user"]
+    var password = params["password"] ?: params["pass"]
+    if (user == null || password == null) {
+        // A stream link: http://host/live/USER/PASSWORD/123.ts
+        val parts = path.trim('/').split('/')
+        if (parts.size >= 3 && parts[0].lowercase() in setOf("live", "movie", "series")) {
+            user = parts[1].decodeURLQueryComponent(plusIsSpace = false)
+            password = parts[2].decodeURLQueryComponent(plusIsSpace = false)
+        }
+    }
+    if (user.isNullOrBlank() || password.isNullOrBlank()) return null
+    return XtreamLogin(normalizeServer(server), exactly(user), exactly(password))
+}
+
+private fun loginFromLines(text: String): XtreamLogin? {
+    val values = text.lines().mapNotNull { line ->
+        val found = Regex("""^\s*([A-Za-z ]+?)\s*[:=]\s*(.+?)\s*$""").find(line) ?: return@mapNotNull null
+        found.groupValues[1].lowercase().trim() to found.groupValues[2]
+    }.toMap()
+    val host = values["host"] ?: values["server"] ?: values["url"] ?: values["portal"]
+    val user = values["username"] ?: values["user"]
+    val password = values["password"] ?: values["pass"]
+    if (host.isNullOrBlank() || user.isNullOrBlank() || password.isNullOrBlank()) return null
+    return XtreamLogin(normalizeServer(exactly(host)), exactly(user), exactly(password))
 }
 
 fun apiUrl(source: Source, action: String? = null, extra: Map<String, String> = emptyMap()): String {

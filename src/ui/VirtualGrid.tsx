@@ -27,21 +27,12 @@ export function VirtualGrid<T>({
 }: Props<T>) {
   const [top, setTop] = useState(0);
   const root = useRef<HTMLDivElement>(null);
-  const wheeled = useRef(0);
   const totalRows = Math.ceil(items.length / columns);
   const first = Math.max(0, Math.min(top, totalRows - 1));
   const rowHeight = cellHeight + gapY;
 
   const show = (row: number) =>
     setTop((current) => (row < current ? row : row >= current + rows ? row - rows + 1 : current));
-
-  /** The Magic Remote's wheel scrolls a row at a time (LG requires it in every list). */
-  const wheel = (event: WheelEvent) => {
-    if (!event.deltaY || Date.now() - wheeled.current < 150) return;
-    wheeled.current = Date.now();
-    const last = Math.max(0, totalRows - rows);
-    setTop((current) => Math.max(0, Math.min(current + (event.deltaY > 0 ? 1 : -1), last)));
-  };
 
   useEffect(() => {
     if (!focusRequest) return;
@@ -63,7 +54,6 @@ export function VirtualGrid<T>({
       ref={root}
       class="vgrid"
       data-zone={zone}
-      onWheel={wheel}
       style={{
         width: `${columns * cellWidth + (columns - 1) * gapX + 40}px`,
         height: `${(height ?? rows * rowHeight) + 20}px`,

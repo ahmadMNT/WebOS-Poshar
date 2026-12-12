@@ -1,4 +1,4 @@
-# ZOoOZ
+# JPtv
 
 An IPTV player for TVs. It plays your own M3U link or Xtream login and ships with no content.
 
@@ -23,6 +23,7 @@ An IPTV player for TVs. It plays your own M3U link or Xtream login and ships wit
 | Pick any episode while watching | The first button in the player opens the list of seasons and episodes |
 | Search one section | Press the search button while in Live TV, Movies or Series. From Home it searches everything |
 | Switch to Arabic or English | Settings, then **Language**. The search keyboard also has its own switch |
+| Switch between dark and light | Settings, then **General**, then **Appearance** |
 | Change the app color, keyboard letter size or playback time size | Settings, then **General** |
 | Change subtitle size, color, position or alignment | Settings, then **Subtitles** |
 | Open the episode menu from the left instead | Settings, then **Player** |
@@ -36,6 +37,15 @@ Live TV can only be rewound as far as the stream and the TV have kept it. Some c
 ## Phones
 
 The phone app for Android and iPhone is a separate app in [`mobile/`](mobile/README.md).
+
+## Phone as a remote
+
+The phone app can control the app on an **LG** or **Android TV** (not Samsung yet). Both need to be on the same Wi-Fi.
+
+1. On the TV, open Settings, then **Phone remote**, and turn it on.
+2. Point the phone's camera at the code on the TV and open the link. Or open the phone app's **TV remote** and type the address and 4-digit code the TV shows.
+
+The phone then has the remote buttons or a mouse pointer, volume and channels, audio and subtitle choices, a search that plays on the TV, and a page for adding playlists to the TV. The TV only listens while the phone remote is turned on.
 
 ## Try it on your computer
 
@@ -73,7 +83,7 @@ To try it without a subscription, add an Xtream login with server `localhost:517
    ```bash
    npm run build:android
    ```
-   The app is saved as `out/zoooz-androidtv.apk`.
+   The app is saved as `out/jptv-androidtv.apk`.
 2. On the TV, open **Settings**, **System**, **About**, and press **Android TV OS build** 7 times. Then in **Developer options** turn on **USB debugging** (some TVs call it Network debugging).
 3. Connect to the TV, using its IP address in place of `TV_IP`, and accept the question on the TV:
    ```bash
@@ -81,7 +91,7 @@ To try it without a subscription, add an Xtream login with server `localhost:517
    ```
 4. Install:
    ```bash
-   ~/Library/Android/sdk/platform-tools/adb install -r out/zoooz-androidtv.apk
+   ~/Library/Android/sdk/platform-tools/adb install -r out/jptv-androidtv.apk
    ```
 
 You can also copy the APK to a USB stick and open it with a file manager app on the TV.
@@ -103,7 +113,7 @@ This is a test build. Publishing on Google Play needs a signed release build.
    ```
 6. Install it, using the TV's name from Device Manager in place of `TV_NAME`:
    ```bash
-   ~/tizen-studio/tools/ide/bin/tizen install -n ZOoOZ.wgt -t TV_NAME -- dist-tizen
+   ~/tizen-studio/tools/ide/bin/tizen install -n JPtv.wgt -t TV_NAME -- dist-tizen
    ```
 
 That certificate only works on your own TVs. Giving the app to other people means publishing it in Samsung's store.
@@ -123,9 +133,11 @@ That certificate only works on your own TVs. Giving the app to other people mean
 | `src/store` | Favorites, latest, pins, resume positions, settings |
 | `src/nav` | Remote-control focus |
 | `src/player` | Choosing how to play a stream, skipping |
+| `src/remote` | What a phone can ask the TV to do |
 | `src/screens` | One file per screen |
 | `src/platform` | What differs between TVs: remote buttons, closing the app |
 | `webos` | LG app manifest and icons |
+| `webos-service` | The small LG service that listens for the phone |
 | `tizen` | Samsung app manifest and icon |
 | `android` | The Android TV app, which shows the same screens |
 | `dev` | Local test server, not included in the TV app |

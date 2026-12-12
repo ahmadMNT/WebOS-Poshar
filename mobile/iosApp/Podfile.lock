@@ -1,0 +1,16 @@
+PODS:
+  - MobileVLCKit (3.6.0)
+
+DEPENDENCIES:
+  - MobileVLCKit (~> 3.6.0)
+
+SPEC REPOS:
+  trunk:
+    - MobileVLCKit
+
+SPEC CHECKSUMS:
+  MobileVLCKit: 8fe98ae53b7464f32e4bdf527cc7d53053e4d3a5
+
+PODFILE CHECKSUM: 76e488f23b45f4e254da5f12aa0b93220189265c
+
+COCOAPODS: 1.17.0

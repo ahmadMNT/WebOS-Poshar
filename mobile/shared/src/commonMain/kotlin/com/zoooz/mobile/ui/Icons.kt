@@ -53,6 +53,17 @@ object Icons {
     val sun = icon(
         "M7.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8",
     )
+    val eye = icon("M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0")
+    val eyeOff = icon("M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.5 7.6A16 16 0 0 0 2 12s4 7 10 7a9.4 9.4 0 0 0 4-.9")
+    val qr = icon("M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5M14 18h2.5M19 14h1M19 18h1M17.5 16h2")
+    val remote = icon("M9 2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 5v6M9 8h6M10 15h.5M13.5 15h.5M10 18h.5M13.5 18h.5")
+    val up = icon("M5 15l7-7 7 7")
+    val down = icon("M5 9l7 7 7-7")
+    val right = icon("M9 5l7 7-7 7")
+    val undo = icon("M9 7L4 12l5 5M4 12h11a5 5 0 0 1 5 5")
+    val mute = icon("M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6")
+    val dpad = icon("M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0")
+    val pointer = icon("M6 3l13 9-6 1-3 6z")
     val home = icon("M4 11l8-7 8 7v9h-5v-6H9v6H4z")
     val movies = icon("M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 5v14M16 5v14M3 12h18")
     val series = icon("M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM6 5h12M8 2.5h8")

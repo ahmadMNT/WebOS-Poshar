@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -16,12 +17,19 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
+
 /**
  * The Android TV app is the same web app as on LG and Samsung, shown full screen.
- * This class only passes on the remote buttons a web page doesn't receive by itself.
+ * This class passes on the remote buttons a web page doesn't receive by itself, and listens
+ * for the phone remote.
  */
 public class MainActivity extends Activity {
     private WebView web;
+    private volatile RemoteServer remote;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -75,6 +83,48 @@ public class MainActivity extends Activity {
         public void exit() {
             runOnUiThread(MainActivity.this::finishAndRemoveTask);
         }
+
+        /** Starts listening for phones. Answers with where they can reach this TV. */
+        @JavascriptInterface
+        public String startRemote() {
+            try {
+                synchronized (MainActivity.this) {
+                    if (remote == null) remote = new RemoteServer(MainActivity.this::fromPhone);
+                }
+                return new JSONObject().put("address", RemoteServer.address()).put("port", remote.port()).toString();
+            } catch (IOException | JSONException failed) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void stopRemote() {
+            MainActivity.this.stopRemote();
+        }
+
+        @JavascriptInterface
+        public void remoteReply(int id, String body) {
+            RemoteServer server = remote;
+            if (server != null) server.reply(id, body);
+        }
+
+        @JavascriptInterface
+        public void volume(String change) {
+            AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int direction = change.equals("up") ? AudioManager.ADJUST_RAISE
+                    : change.equals("down") ? AudioManager.ADJUST_LOWER : AudioManager.ADJUST_TOGGLE_MUTE;
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI);
+        }
+    }
+
+    private void fromPhone(int id, String body) {
+        runOnUiThread(() -> web.evaluateJavascript(
+                "window.zooozRemote && window.zooozRemote(" + id + "," + JSONObject.quote(body) + ")", null));
+    }
+
+    private synchronized void stopRemote() {
+        if (remote != null) remote.close();
+        remote = null;
     }
 
     /** The key code the web app expects, or 0 for buttons the page receives by itself. */
@@ -133,6 +183,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        stopRemote();
         web.destroy();
         super.onDestroy();
     }

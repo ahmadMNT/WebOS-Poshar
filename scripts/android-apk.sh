@@ -9,5 +9,5 @@ if [ ! -f local.properties ] && [ -z "$ANDROID_HOME" ]; then
 fi
 ./gradlew assembleDebug -q
 mkdir -p ../out
-cp app/build/outputs/apk/debug/app-debug.apk ../out/zoooz-androidtv.apk
-echo "Android TV app: out/zoooz-androidtv.apk"
+cp app/build/outputs/apk/debug/app-debug.apk ../out/jptv-androidtv.apk
+echo "Android TV app: out/jptv-androidtv.apk"

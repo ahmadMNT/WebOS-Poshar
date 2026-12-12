@@ -1,6 +1,15 @@
 /** The whole app: which screen is showing, and the bar along the bottom. */
 package com.zoooz.mobile.ui
 
+import org.jetbrains.compose.resources.painterResource
+import com.zoooz.mobile.res.logo
+import com.zoooz.mobile.res.Res
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,15 +54,20 @@ import com.zoooz.mobile.data.Library
 import com.zoooz.mobile.data.SourceType
 import com.zoooz.mobile.data.Store
 import com.zoooz.mobile.data.addLatest
+import com.zoooz.mobile.data.parsePairLink
 import com.zoooz.mobile.data.isFavorite
 import com.zoooz.mobile.data.removeLatest
 import com.zoooz.mobile.data.toggleFavorite
 import com.zoooz.mobile.player.PlayerScreen
 import com.zoooz.mobile.text.Word
+import com.zoooz.mobile.ui.remote.RemoteScreen
 
 sealed interface Screen {
     data object Settings : Screen
-    data class AddSource(val type: SourceType) : Screen
+    /** This phone as a remote for a TV. */
+    data object Remote : Screen
+    /** [edit] is the id of a saved playlist whose details are being changed. */
+    data class AddSource(val type: SourceType, val edit: String? = null) : Screen
     data class Search(val kind: Kind?) : Screen
     data class Details(val item: Item) : Screen
     data class Playing(
@@ -102,6 +117,11 @@ class AppState(val platform: Platform) {
     fun reload() {
         data.active?.let { libraries.remove(it.id) }
         generation++
+    }
+
+    /** What was loaded for this playlist is out of date, because its details changed. */
+    fun forget(id: String) {
+        libraries.remove(id)
     }
 
     fun push(screen: Screen) {
@@ -156,7 +176,8 @@ fun App(platform: Platform) {
     }
     val app = remember { AppState(platform) }
     val data = app.data
-    AppTheme(data.theme, data.language) {
+    AppTheme(data.theme, data.appearance, data.language) {
+        SizeProvider {
         val top = app.stack.lastOrNull()
         SystemBack(enabled = top != null || app.tab != Tab.HOME) {
             if (app.stack.isNotEmpty()) app.pop() else app.tab = Tab.HOME
@@ -164,21 +185,22 @@ fun App(platform: Platform) {
         val states = rememberSaveableStateHolder()
         val source = data.active?.id
         when {
-            top is Screen.Playing -> PlayerScreen(app, top)
+            top is Screen.Playing -> AlwaysDark(data.theme) { PlayerScreen(app, top) }
             top != null -> states.SaveableStateProvider("screen ${app.stack.size} ${top.hashCode()}") {
                 Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                     when (top) {
-                        Screen.Settings -> SettingsScreen(app)
-                        is Screen.AddSource -> AddSourceScreen(app, top.type)
-                        is Screen.Search -> SearchScreen(app, top.kind)
+                        Screen.Settings -> Centered { SettingsScreen(app) }
+                        Screen.Remote -> Centered { RemoteScreen(app) }
+                        is Screen.AddSource -> Centered { AddSourceScreen(app, top.type, top.edit) }
+                        is Screen.Search -> Centered(720.dp) { SearchScreen(app, top.kind) }
                         is Screen.Details -> DetailsScreen(app, top.item)
                         is Screen.Playing -> {}
                     }
                 }
             }
             source == null -> WelcomeScreen(app)
-            else -> Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth().statusBarsPadding()) {
+            else -> {
+                val content: @Composable () -> Unit = {
                     states.SaveableStateProvider("tab ${app.tab} $source ${app.generation}") {
                         when (app.tab) {
                             Tab.HOME -> HomeScreen(app)
@@ -189,10 +211,97 @@ fun App(platform: Platform) {
                         }
                     }
                 }
-                BottomBar(app)
+                if (LocalRail.current) {
+                    // A tablet held sideways: the tabs go down the left edge.
+                    Row(Modifier.fillMaxSize()) {
+                        SideBar(app)
+                        Box(Modifier.weight(1f).fillMaxHeight().statusBarsPadding()) { content() }
+                    }
+                } else {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f).fillMaxWidth().statusBarsPadding()) { content() }
+                        BottomBar(app)
+                    }
+                }
             }
         }
         app.menu?.let { menu -> MenuDialog(menu) { app.menu = null } }
+        PairQuestion(app)
+        }
+    }
+}
+
+/** A link from the TV's QR code that opened the app. */
+object PairLinks {
+    var pending by mutableStateOf<String?>(null)
+}
+
+/** Asks before pairing, since any web page could hold such a link. */
+@Composable
+private fun PairQuestion(app: AppState) {
+    val raw = PairLinks.pending ?: return
+    val link = parsePairLink(raw)
+    if (link == null) {
+        LaunchedEffect(raw) { PairLinks.pending = null }
+        return
+    }
+    val language = LocalLanguage.current
+    MenuDialog(
+        Menu(
+            Word.CONNECT_QUESTION.text(language, "host" to link.host),
+            listOf(
+                MenuChoice(Word.CONNECT.text(language), Icons.remote) {
+                    app.store.update { it.copy(tv = link) }
+                    if (app.stack.lastOrNull() != Screen.Remote) app.push(Screen.Remote)
+                },
+                MenuChoice(Word.CANCEL.text(language), Icons.close) {},
+            ),
+        ),
+    ) { PairLinks.pending = null }
+}
+
+/** The tabs down the left edge on a wide screen, with search, remote and settings below them. */
+@Composable
+private fun SideBar(app: AppState) {
+    val colors = LocalPalette.current
+    val searchKind = when (app.tab) {
+        Tab.MOVIES -> Kind.MOVIE
+        Tab.SERIES -> Kind.SERIES
+        Tab.LIVE -> Kind.LIVE
+        else -> null
+    }
+    Column(
+        Modifier.fillMaxHeight().width(112.dp).background(colors.panel).statusBarsPadding().navigationBarsPadding().padding(vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Image(painterResource(Res.drawable.logo), "JPtv", Modifier.height(36.dp))
+        Spacer(Modifier.height(22.dp))
+        Tab.entries.forEach { tab ->
+            val chosen = tab == app.tab
+            val color = if (chosen) colors.accent else colors.muted
+            Column(
+                Modifier.padding(vertical = 3.dp).width(88.dp).clip(RoundedCornerShape(16.dp))
+                    .background(if (chosen) colors.accent.copy(alpha = .16f) else Color.Transparent)
+                    .clickable { app.tab = tab }.padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(tab.icon, null, Modifier.size(24.dp), tint = color)
+                Text(
+                    t(tab.word),
+                    Modifier.padding(top = 4.dp),
+                    color = color,
+                    fontSize = 12.sp,
+                    fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal,
+                    maxLines = 1,
+                )
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        RoundButton(Icons.search, t(Word.SEARCH), { app.push(Screen.Search(searchKind)) })
+        Spacer(Modifier.height(10.dp))
+        RoundButton(Icons.remote, t(Word.TV_REMOTE), { app.push(Screen.Remote) })
+        Spacer(Modifier.height(10.dp))
+        RoundButton(Icons.settings, t(Word.SETTINGS), { app.push(Screen.Settings) })
     }
 }
 
@@ -202,7 +311,7 @@ private fun BottomBar(app: AppState) {
     Row(Modifier.fillMaxWidth().background(colors.panel).navigationBarsPadding().padding(top = 8.dp, bottom = 6.dp)) {
         Tab.entries.forEach { tab ->
             val chosen = tab == app.tab
-            val color = if (chosen) colors.light else colors.muted
+            val color = if (chosen) colors.accent else colors.muted
             Column(
                 Modifier.weight(1f).clickable { app.tab = tab }.padding(vertical = 3.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -226,7 +335,7 @@ private fun MenuDialog(menu: Menu, onClose: () -> Unit) {
     val colors = LocalPalette.current
     Dialog(onDismissRequest = onClose) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.panel).padding(vertical = 12.dp)) {
-            Text(menu.title, Modifier.padding(horizontal = 22.dp, vertical = 8.dp), color = colors.light, fontWeight = FontWeight.Bold, maxLines = 2)
+            Text(menu.title, Modifier.padding(horizontal = 22.dp, vertical = 8.dp), color = colors.accent, fontWeight = FontWeight.Bold, maxLines = 2)
             menu.choices.forEach { choice ->
                 Row(
                     Modifier.fillMaxWidth().clickable { onClose(); choice.action() }.padding(horizontal = 22.dp, vertical = 15.dp),

@@ -1,6 +1,9 @@
 /** Movies, Series and Live TV: categories across the top, their titles below. */
 package com.zoooz.mobile.ui
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -35,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoooz.mobile.data.ALL
@@ -70,30 +74,56 @@ fun BrowseScreen(app: AppState, kind: Kind) {
                 val catalog = state.value
                 val saved = app.saved
                 val categories = remember(catalog, saved.pinned) { categoryList(catalog.categories, saved.pinnedOf(kind)) }
-                Categories(app, kind, categories, selected) { selected = it }
                 val items = remember(catalog, selected, saved.favorites, saved.latest) {
                     saved.itemsInCategory(kind, catalog.items, selected)
                 }
                 val menu = itemMenu(app, inLatest = selected == LATEST)
-                when {
-                    items.isEmpty() -> Message(
-                        t(
-                            when (selected) {
-                                FAVORITES -> Word.NO_FAVORITES
-                                LATEST -> Word.NO_LATEST
-                                else -> Word.EMPTY_CATEGORY
-                            },
-                        ),
-                    )
-                    kind == Kind.LIVE -> {
-                        val names = remember(catalog) { catalog.categories.associate { it.id to it.name } }
-                        LazyColumn(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(items, key = { it.key }) { item ->
-                                Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) })
+                val wide = LocalWide.current
+                val body: @Composable () -> Unit = {
+                    when {
+                        items.isEmpty() -> Message(
+                            t(
+                                when (selected) {
+                                    FAVORITES -> Word.NO_FAVORITES
+                                    LATEST -> Word.NO_LATEST
+                                    else -> Word.EMPTY_CATEGORY
+                                },
+                            ),
+                        )
+                        kind == Kind.LIVE -> {
+                            val names = remember(catalog) { catalog.categories.associate { it.id to it.name } }
+                            if (wide) {
+                                // Channels in as many columns as fit.
+                                LazyVerticalGrid(
+                                    GridCells.Adaptive(340.dp),
+                                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    items(items, key = { it.key }) { item ->
+                                        Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) })
+                                    }
+                                }
+                            } else {
+                                LazyColumn(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(items, key = { it.key }) { item ->
+                                        Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) })
+                                    }
+                                }
                             }
                         }
+                        else -> Posters(app, items, menu) { app.open(it) }
                     }
-                    else -> Posters(app, items, menu) { app.open(it) }
+                }
+                if (LocalRail.current) {
+                    // A tablet held sideways: the categories are a list on the left.
+                    Row(Modifier.fillMaxSize()) {
+                        CategoryList(app, kind, categories, selected) { selected = it }
+                        Box(Modifier.weight(1f).fillMaxHeight()) { body() }
+                    }
+                } else {
+                    Categories(app, kind, categories, selected) { selected = it }
+                    body()
                 }
             }
         }
@@ -102,50 +132,93 @@ fun BrowseScreen(app: AppState, kind: Kind) {
 
 @Composable
 private fun Categories(app: AppState, kind: Kind, categories: List<CategoryEntry>, selected: String, onSelect: (String) -> Unit) {
-    val language = LocalLanguage.current
-    LazyRow(
-        Modifier.padding(top = 2.dp, bottom = 12.dp),
-        contentPadding = PaddingValues(horizontal = 18.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(categories, key = { it.id }) { category ->
-            val name = when (category.id) {
-                ALL -> t(Word.ALL)
-                FAVORITES -> t(Word.FAVORITES)
-                LATEST -> t(Word.LATEST)
-                else -> category.name
-            }
-            Chip(
-                name,
-                selected = category.id == selected,
-                onClick = { onSelect(category.id) },
-                icon = when {
-                    category.id == FAVORITES -> Icons.heart
-                    category.pinned -> Icons.pin
-                    else -> null
-                },
-                onLongClick = if (category.builtIn) null else {
-                    {
-                        app.menu = Menu(
-                            category.name,
-                            listOf(
-                                MenuChoice((if (category.pinned) Word.UNPIN else Word.PIN).text(language), Icons.pin) {
-                                    app.store.updateSaved { togglePin(kind, category.id) }
-                                },
-                            ),
-                        )
-                    }
-                },
-            )
+    val chosen = categories.firstOrNull { it.id == selected && !it.builtIn }
+    Row(Modifier.padding(top = 2.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        LazyRow(
+            Modifier.weight(1f),
+            contentPadding = PaddingValues(start = 18.dp, end = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(categories, key = { it.id }) { category -> CategoryChip(app, kind, category, selected, onSelect) }
+        }
+        // Pinning is one tap on the category you are looking at, no long press needed.
+        if (chosen != null) {
+            PinButton(app, kind, chosen, Modifier.padding(end = 18.dp))
         }
     }
+}
+
+/** Pins a category to the top of the list, or takes it off again. */
+@Composable
+private fun PinButton(app: AppState, kind: Kind, category: CategoryEntry, modifier: Modifier = Modifier, size: Dp = 38.dp) {
+    RoundButton(
+        Icons.pin,
+        t(if (category.pinned) Word.UNPIN else Word.PIN),
+        { app.store.updateSaved { togglePin(kind, category.id) } },
+        modifier,
+        size = size,
+        highlighted = category.pinned,
+    )
+}
+
+/** The same categories, one under another, for a wide screen. */
+@Composable
+private fun CategoryList(app: AppState, kind: Kind, categories: List<CategoryEntry>, selected: String, onSelect: (String) -> Unit) {
+    LazyColumn(
+        Modifier.width(250.dp).fillMaxHeight(),
+        contentPadding = PaddingValues(start = 18.dp, end = 8.dp, top = 2.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(categories, key = { it.id }) { category ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CategoryChip(app, kind, category, selected, onSelect, Modifier.weight(1f))
+                if (!category.builtIn) {
+                    PinButton(app, kind, category, Modifier.padding(start = 6.dp), size = 34.dp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryChip(app: AppState, kind: Kind, category: CategoryEntry, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    val language = LocalLanguage.current
+    val name = when (category.id) {
+        ALL -> t(Word.ALL)
+        FAVORITES -> t(Word.FAVORITES)
+        LATEST -> t(Word.LATEST)
+        else -> category.name
+    }
+    Chip(
+        name,
+        selected = category.id == selected,
+        onClick = { onSelect(category.id) },
+        icon = when {
+            category.id == FAVORITES -> Icons.heart
+            category.pinned -> Icons.pin
+            else -> null
+        },
+        onLongClick = if (category.builtIn) null else {
+            {
+                app.menu = Menu(
+                    category.name,
+                    listOf(
+                        MenuChoice((if (category.pinned) Word.UNPIN else Word.PIN).text(language), Icons.pin) {
+                            app.store.updateSaved { togglePin(kind, category.id) }
+                        },
+                    ),
+                )
+            }
+        },
+        modifier = modifier,
+    )
 }
 
 /** Three posters across on a phone, more on a bigger screen. */
 @Composable
 fun Posters(app: AppState, items: List<Item>, onHold: (Item) -> Unit, header: String? = null, onOpen: (Item) -> Unit) {
     LazyVerticalGrid(
-        GridCells.Adaptive(104.dp),
+        GridCells.Adaptive(if (LocalWide.current) 150.dp else 104.dp),
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -181,7 +254,7 @@ private fun Channel(app: AppState, item: Item, category: String, onClick: () -> 
                 if (favorite) Icons.heartFull else Icons.heart,
                 t(if (favorite) Word.REMOVE_FAVORITE else Word.ADD_FAVORITE),
                 Modifier.size(22.dp),
-                tint = if (favorite) colors.light else colors.muted,
+                tint = if (favorite) colors.accent else colors.muted,
             )
         }
     }
@@ -198,7 +271,7 @@ fun FavoritesScreen(app: AppState) {
             return@Column
         }
         LazyVerticalGrid(
-            GridCells.Adaptive(104.dp),
+            GridCells.Adaptive(if (LocalWide.current) 150.dp else 104.dp),
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

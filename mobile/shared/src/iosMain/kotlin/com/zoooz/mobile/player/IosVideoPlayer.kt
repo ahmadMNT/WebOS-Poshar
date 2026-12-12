@@ -21,6 +21,8 @@ import platform.Foundation.numberWithDouble
 import platform.QuartzCore.CATransaction
 import platform.UIKit.UIColor
 import platform.UIKit.UIView
+import platform.UIKit.UIViewAutoresizingFlexibleHeight
+import platform.UIKit.UIViewAutoresizingFlexibleWidth
 import platform.darwin.NSObject
 
 /** A view that shows the video and keeps it the same size as itself. */
@@ -45,10 +47,24 @@ private fun time(seconds: Double): CValue<CMTime> = CMTimeMakeWithSeconds(second
 
 private fun CValue<CMTime>.seconds(): Double = CMTimeGetSeconds(this).let { if (it.isFinite() && it > 0) it else 0.0 }
 
-/** Apple's player. It gives picture in picture, but can't open MKV or raw TS files. */
+/**
+ * Apple's player gives picture in picture, but can't open MKV or raw TS files. Those go to VLC instead,
+ * and so does anything Apple's player turns out not to open.
+ */
 class IosVideoPlayer : VideoPlayer() {
     private val player = AVPlayer()
-    val view = VideoView(player)
+    private val avView = VideoView(player)
+
+    /** Holds the video of whichever player is in use. */
+    val view: UIView = UIView(frame = CGRectZero.readValue()).apply {
+        backgroundColor = UIColor.blackColor
+        avView.autoresizingMask = UIViewAutoresizingFlexibleWidth or UIViewAutoresizingFlexibleHeight
+        addSubview(avView)
+    }
+    private var vlc: NativePlayer? = null
+    private var vlcActive = false
+    private var currentUrl = ""
+    private var triedVlcFor: String? = null
     private var inPictureInPicture = false
     private var wantsToPlay = true
     private var speed = 1f
@@ -68,14 +84,14 @@ class IosVideoPlayer : VideoPlayer() {
 
     private val pip: AVPictureInPictureController? =
         if (AVPictureInPictureController.isPictureInPictureSupported()) {
-            AVPictureInPictureController(playerLayer = view.videoLayer).apply {
+            AVPictureInPictureController(playerLayer = avView.videoLayer).apply {
                 delegate = pipEvents
                 // Swiping home while watching shrinks the video by itself.
                 canStartPictureInPictureAutomaticallyFromInline = true
             }
         } else null
 
-    override val canPictureInPicture = pip != null
+    override val canPictureInPicture: Boolean get() = pip != null && !vlcActive
 
     init {
         // Plays with the ringer switched off, and keeps playing in the little window.
@@ -84,9 +100,56 @@ class IosVideoPlayer : VideoPlayer() {
         session.setActive(true, error = null)
     }
 
+    /** Shows VLC's video and starts [url] in it. False when VLC isn't there. */
+    private fun startVlc(url: String, startAt: Double): Boolean {
+        val engine = vlc ?: NativePlayers.factory?.create()?.also {
+            vlc = it
+            it.view.autoresizingMask = UIViewAutoresizingFlexibleWidth or UIViewAutoresizingFlexibleHeight
+            it.view.setFrame(view.bounds)
+            view.addSubview(it.view)
+        } ?: return false
+        player.pause()
+        player.replaceCurrentItemWithPlayerItem(null)
+        avView.hidden = true
+        engine.view.hidden = false
+        vlcActive = true
+        engine.start(url, startAt)
+        state = PlayerState(position = startAt)
+        return true
+    }
+
+    private fun stopVlc() {
+        if (vlcActive) {
+            vlc?.halt()
+            vlc?.view?.hidden = true
+            vlcActive = false
+        }
+        avView.hidden = false
+    }
+
+    private fun vlcState(engine: NativePlayer): PlayerState {
+        val audioSelected = engine.audioSelected()
+        val subtitleSelected = engine.subtitleSelected()
+        return PlayerState(
+            position = if (engine.ready) engine.position else state.position,
+            duration = engine.duration,
+            ready = engine.ready,
+            playing = wantsToPlay && !engine.ended,
+            buffering = engine.buffering || !engine.ready,
+            failed = engine.failed,
+            ended = engine.ended,
+            audio = engine.audioNames().mapIndexed { i, name -> Track(i.toString(), name, i == audioSelected) },
+            subtitles = engine.subtitleNames().mapIndexed { i, name -> Track(i.toString(), name, i == subtitleSelected) },
+        )
+    }
+
     override fun load(url: String, startAt: Double) {
+        currentUrl = url
+        triedVlcFor = null
         wantsToPlay = true
         speed = 1f
+        if (needsVlc(url) && startVlc(url, startAt)) return
+        stopVlc()
         val address = NSURL.URLWithString(url)
         if (address == null) {
             state = PlayerState(failed = true, buffering = false)
@@ -101,6 +164,11 @@ class IosVideoPlayer : VideoPlayer() {
     }
 
     override fun refresh() {
+        val engine = vlc
+        if (vlcActive && engine != null) {
+            state = vlcState(engine)
+            return
+        }
         val item = player.currentItem ?: return
         val ready = item.status == AVPlayerItemStatusReadyToPlay
         val position = player.currentTime().seconds()
@@ -122,6 +190,11 @@ class IosVideoPlayer : VideoPlayer() {
             subtitles = if (ready) tracks(AVMediaCharacteristicLegible) else emptyList(),
             inPictureInPicture = inPictureInPicture,
         )
+        // Apple's player couldn't open it: VLC tries next.
+        if (state.failed && triedVlcFor != currentUrl) {
+            triedVlcFor = currentUrl
+            startVlc(currentUrl, state.position)
+        }
     }
 
     private fun group(characteristic: String?): AVMediaSelectionGroup? =
@@ -143,9 +216,13 @@ class IosVideoPlayer : VideoPlayer() {
         item.selectMediaOption(option, inMediaSelectionGroup = group)
     }
 
-    override fun selectAudio(id: String) = choose(AVMediaCharacteristicAudible, id)
+    override fun selectAudio(id: String) {
+        if (vlcActive) vlc?.chooseAudio(id.toIntOrNull() ?: return) else choose(AVMediaCharacteristicAudible, id)
+    }
 
-    override fun selectSubtitle(id: String?) = choose(AVMediaCharacteristicLegible, id)
+    override fun selectSubtitle(id: String?) {
+        if (vlcActive) vlc?.chooseSubtitle(id?.toIntOrNull() ?: -1) else choose(AVMediaCharacteristicLegible, id)
+    }
 
     fun setSubtitleScale(scale: Float) {
         if (scale == subtitleScale) return
@@ -161,6 +238,13 @@ class IosVideoPlayer : VideoPlayer() {
 
     override fun play() {
         wantsToPlay = true
+        if (vlcActive) {
+            if (state.ended) vlc?.seek(0.0)
+            vlc?.resume()
+            vlc?.speed(speed)
+            refresh()
+            return
+        }
         if (state.ended) player.seekToTime(time(0.0))
         player.rate = speed
         refresh()
@@ -168,25 +252,37 @@ class IosVideoPlayer : VideoPlayer() {
 
     override fun pause() {
         wantsToPlay = false
+        if (vlcActive) vlc?.halt()
         player.pause()
         refresh()
     }
 
     override fun seekTo(seconds: Double) {
+        if (vlcActive) {
+            vlc?.seek(seconds)
+            state = state.copy(position = seconds)
+            return
+        }
         player.seekToTime(time(seconds), toleranceBefore = time(0.0), toleranceAfter = time(0.0))
         state = state.copy(position = seconds)
     }
 
     override fun setSpeed(speed: Float) {
         this.speed = speed
+        if (vlcActive) {
+            vlc?.speed(speed)
+            return
+        }
         if (wantsToPlay) player.rate = speed
     }
 
     override fun enterPictureInPicture() {
-        pip?.startPictureInPicture()
+        if (!vlcActive) pip?.startPictureInPicture()
     }
 
     override fun release() {
+        vlc?.close()
+        vlcActive = false
         pip?.stopPictureInPicture()
         player.pause()
         player.replaceCurrentItemWithPlayerItem(null)

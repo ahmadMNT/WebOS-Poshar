@@ -110,11 +110,11 @@ fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Chip(text: String, selected: Boolean, onClick: () -> Unit, icon: ImageVector? = null, onLongClick: (() -> Unit)? = null) {
+fun Chip(text: String, selected: Boolean, onClick: () -> Unit, icon: ImageVector? = null, onLongClick: (() -> Unit)? = null, modifier: Modifier = Modifier) {
     val colors = LocalPalette.current
     val color = if (selected) colors.ink else colors.text
     Row(
-        Modifier
+        modifier
             .height(38.dp)
             .clip(CircleShape)
             .then(if (selected) Modifier.background(colors.highlight) else Modifier.background(colors.soft).border(1.dp, colors.line, CircleShape))
@@ -138,7 +138,7 @@ fun Picture(url: String?, name: String, modifier: Modifier = Modifier, contain: 
     Box(modifier.background(Brush.verticalGradient(listOf(colors.panelHigh, colors.panel))), contentAlignment = Alignment.Center) {
         if (initials && !loaded) {
             val letters = name.split(' ').filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1) }.uppercase()
-            Text(letters, color = colors.light, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(letters, color = colors.accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         }
         if (url != null) {
             AsyncImage(

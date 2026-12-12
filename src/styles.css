@@ -33,7 +33,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 /* ---------- top menu ---------- */
 .top { position: absolute; left: 80px; right: 80px; top: 34px; height: 76px; display: flex; align-items: center; justify-content: space-between; z-index: 10; }
 .logo { display: flex; align-items: center; width: 300px; font-size: 40px; font-weight: 800; letter-spacing: 6px; }
-.logo i { width: 42px; height: 42px; margin-right: 22px; border-radius: 12px; transform: rotate(45deg); background: linear-gradient(135deg, var(--g1), var(--g3)); }
+.logo .mark { display: block; height: 64px; width: auto; }
 .menu { display: flex; padding: 7px; border-radius: 60px; background: rgba(var(--surface-rgb), .82); border: 1px solid var(--line); }
 .tab { height: 58px; padding: 0 34px; display: flex; align-items: center; border-radius: 40px; font-size: 27px; color: var(--muted); }
 .tab + .tab { margin-left: 6px; }
@@ -168,7 +168,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .option.chosen { background: var(--panel-hi); }
 .option:focus { border-color: var(--g1); transform: scale(1.05); box-shadow: 0 0 36px rgba(var(--glow), .4); }
 .source { margin-right: 28px; }
-.source .chip { margin: 14px 0 14px; height: 48px; font-size: 20px; }
+.source .chip { margin: 14px 10px 14px 0; height: 48px; font-size: 20px; }
 .swatch { width: 28px; height: 28px; margin-right: 12px; border-radius: 50%; }
 .form { position: absolute; left: 510px; top: 90px; width: 900px; }
 .form .title { margin-bottom: 20px; font-size: 62px; }
@@ -230,14 +230,14 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .osd-top small { display: block; margin-top: 8px; font-size: 26px; color: var(--muted); }
 .osd-bottom { position: absolute; left: 80px; right: 80px; bottom: 56px; }
 .timeline { display: flex; align-items: center; font-size: 40px; font-weight: 700; }
-.timeline span { min-width: 4.2em; white-space: nowrap; }
+/* Each time is only as wide as its text, so the bar sits right beside it. */
+.timeline span { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .times-small .timeline { font-size: 28px; }
 .times-normal .timeline { font-size: 34px; }
 .times-large .timeline { font-size: 42px; }
 .times-huge .timeline { font-size: 54px; }
 .time-sample { width: 760px; margin-bottom: 6px; }
-.timeline span:last-child { text-align: right; }
-.bar { flex: 1; height: 10px; margin: 0 28px; border-radius: 10px; background: rgba(255, 255, 255, .22); }
+.bar { flex: 1; height: 10px; margin: 0 24px; border-radius: 10px; background: rgba(255, 255, 255, .22); }
 .bar i { display: block; position: relative; height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--g3), var(--g1)); }
 .controls { justify-content: center; margin-top: 28px; }
 .controls .f { margin: 0 7px; height: 70px; padding: 0 22px; font-size: 23px; }
@@ -282,7 +282,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
     linear-gradient(180deg, rgba(var(--bg-rgb), .8), rgba(var(--bg-rgb), 0) 20%);
 }
 #stage[dir="rtl"] .backdrop-art.poster { left: 0; right: 56%; }
-#stage[dir="rtl"] .logo i { margin-right: 0; margin-left: 22px; }
+#stage[dir="rtl"] .logo .mark { margin-right: 0; margin-left: 16px; }
 #stage[dir="rtl"] .tab + .tab { margin-left: 0; margin-right: 6px; }
 #stage[dir="rtl"] .round { margin-left: 0; margin-right: 18px; }
 #stage[dir="rtl"] .actions .f + .f { margin-left: 0; margin-right: 22px; }
@@ -305,3 +305,53 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .btn.icon-only .icon { width: 36px; height: 36px; flex-basis: 36px; margin: 0; }
 .chip.icon-only, .main-head .chip.icon-only { width: 54px; padding: 0; justify-content: center; }
 .chip.icon-only .icon, #stage[dir="rtl"] .chip.icon-only .icon { margin: 0; }
+
+/* ---------- light theme ---------- */
+/* The player is always dark (Player.tsx gives it the dark colors). These are worked out again so they follow. */
+.player { --bg: rgb(var(--bg-rgb)); --line: rgba(var(--tint-rgb), .14); --soft: rgba(var(--tint-rgb), .11); color: var(--text); }
+
+/* ui/theme.ts swaps the colors; the rules below fix what swapping colors can't. */
+/* Names and initials sit on dark pictures, so they stay white. */
+.light .card-name, .light .picture.blank { color: #fff; }
+.light .title { background-image: linear-gradient(180deg, var(--text) 35%, var(--g3)); }
+.light .star, .light .category .icon { color: var(--g3); }
+.light .category:focus .icon { color: var(--ink); }
+.light .card .heart.on { color: var(--g1); }
+.light .card:focus, .light .channel:focus { border-color: var(--g2); box-shadow: 0 16px 34px rgba(var(--tint-rgb), .28), 0 0 28px rgba(var(--glow), .45); }
+.light .option:focus, .light .field:focus, .light .field:focus-within { border-color: var(--g2); }
+/* White on white needs a soft shadow to be seen. */
+.light .menu, .light .round:not(:focus), .light .btn:not(:focus):not(.ready), .light .option:not(:focus) { box-shadow: 0 4px 16px rgba(var(--tint-rgb), .1); }
+.light .chip.chosen, .light .option.chosen { border-color: var(--g2); }
+.light .panel-seasons .chip.chosen { border-color: transparent; }
+.light .error { color: #c2271b; }
+.light .dialog { background: rgba(20, 20, 30, .45); }
+/* The background picture fades into the page with no visible edge. */
+.light .backdrop-shade {
+  background:
+    linear-gradient(90deg, var(--bg) 56%, rgba(var(--bg-rgb), .55) 68%, rgba(var(--bg-rgb), .05) 90%),
+    linear-gradient(0deg, var(--bg) 6%, rgba(var(--bg-rgb), .65) 36%, rgba(var(--bg-rgb), 0) 62%),
+    linear-gradient(180deg, rgba(var(--bg-rgb), .75), rgba(var(--bg-rgb), 0) 18%);
+}
+.light #stage[dir="rtl"] .backdrop-shade {
+  background:
+    linear-gradient(270deg, var(--bg) 56%, rgba(var(--bg-rgb), .55) 68%, rgba(var(--bg-rgb), .05) 90%),
+    linear-gradient(0deg, var(--bg) 6%, rgba(var(--bg-rgb), .65) 36%, rgba(var(--bg-rgb), 0) 62%),
+    linear-gradient(180deg, rgba(var(--bg-rgb), .75), rgba(var(--bg-rgb), 0) 18%);
+}
+
+/* ---------- phone remote ---------- */
+.remote-note { max-width: 900px; margin-bottom: 26px; font-size: 26px; line-height: 1.6; color: var(--muted); }
+.remote-pair { display: flex; align-items: center; margin: 14px 0 34px; }
+.qr { flex: 0 0 360px; width: 360px; height: 360px; margin-right: 50px; border-radius: 22px; background: #fff; fill: #111; shape-rendering: crispEdges; }
+.remote-pair ol { list-style: none; }
+.remote-pair li { display: flex; align-items: center; margin-bottom: 18px; font-size: 27px; }
+.remote-pair li b { flex: 0 0 44px; height: 44px; margin-right: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--ink); background: linear-gradient(135deg, var(--g1), var(--g2)); }
+.remote-manual { margin-top: 28px; padding: 16px 28px; border: 2px solid var(--line); border-radius: 18px; font-size: 22px; line-height: 2; color: var(--muted); }
+.remote-manual strong { display: inline-block; margin: 0 28px 0 10px; font-size: 30px; letter-spacing: 2px; color: var(--text); unicode-bidi: plaintext; }
+#stage[dir="rtl"] .qr { margin: 0 0 0 50px; }
+#stage[dir="rtl"] .remote-pair li b { margin: 0 0 0 18px; }
+#stage[dir="rtl"] .remote-manual strong { margin: 0 10px 0 28px; }
+/* The pointer the phone moves in mouse mode. */
+.remote-pointer { position: absolute; z-index: 100; width: 56px; height: 56px; pointer-events: none; }
+.remote-pointer svg { width: 100%; height: 100%; fill: var(--g1); stroke: #000; stroke-width: 1.2; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); }
+

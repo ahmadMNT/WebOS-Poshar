@@ -1,6 +1,6 @@
-# ZOoOZ for phones
+# JPtv for phones
 
-The phone version of ZOoOZ, for Android (7 and newer) and iPhone (iOS 16 and newer), written with Compose Multiplatform. Both share the same screens and logic.
+The phone version of JPtv, for Android (7 and newer) and iPhone and iPad (iOS 16 and newer), written with Compose Multiplatform. Both share the same screens and logic.
 
 ## In the player
 
@@ -14,6 +14,20 @@ The phone version of ZOoOZ, for Android (7 and newer) and iPhone (iOS 16 and new
 
 Elsewhere, press and hold a title to favorite it, and press and hold a category to pin it.
 
+## TV remote
+
+The remote button at the top of Home turns the phone into a remote for JPtv on an LG or Android TV on the same Wi-Fi. On the TV, open Settings, then **Phone remote**, and scan the code with the phone's camera.
+
+| Tab | What it does |
+|---|---|
+| Remote | **Control**: arrows, OK, Back, volume, channels, audio and subtitles. **Mouse**: slide to move a pointer on the TV, tap to click, press and hold to favorite |
+| Search | Recent and favorite channels, and search. **Play** starts it on the TV |
+| Setup | Add or remove the TV's playlists, typing on the phone |
+
+## Adding a login without typing
+
+On the Xtream login form, the M3U form and the remote's **Setup** tab, **Scan the QR code** fills the form from a code. The code can hold the provider's link (a `player_api.php` or `get.php` link with the username and password in it), or lines such as `host: ...`, `username: ...`, `password: ...`. Any QR code maker works.
+
 ## Run it on Android
 
 Needs [Android Studio](https://developer.android.com/studio). Open the `mobile` folder in it and press Run, or build the file from a terminal:
@@ -24,16 +38,20 @@ cd mobile && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/H
 
 The app is saved as `mobile/androidApp/build/outputs/apk/debug/androidApp-debug.apk`. Copy it to a phone and open it to install.
 
-## Run it on iPhone
+## Run it on iPhone and iPad
 
 Needs Xcode and Android Studio (for Java).
 
-1. Open `mobile/iosApp/iosApp.xcodeproj` in Xcode.
+1. Run `pod install` once in `mobile/iosApp`, then open `mobile/iosApp/iosApp.xcworkspace` (not the `.xcodeproj`) in Xcode. The pods bring in VLC.
 2. Pick a simulator and press Run. For a real iPhone, first choose your team under **Signing & Capabilities**.
 
 ## Video formats
 
-Android plays HLS, MPEG-TS, MP4 and MKV. iPhone uses Apple's player, which plays HLS and MP4 but **not MKV or raw TS** files.
+Android plays HLS, MPEG-TS, MP4 and MKV. iPhone and iPad use Apple's player for HLS and MP4, and VLC for MKV, AVI and raw TS (no picture-in-picture with VLC).
+
+## Tablets
+
+On a screen 600 dp wide or more the layout adapts: bigger home banner and cards, more posters per row. When held sideways (900 dp or more) the tabs move to a side bar, Movies and Series get a category list on the left, and the detail page puts the poster beside the info. Forms and settings stay a readable width. Tablets rotate freely; phones stay upright, and the player is always sideways.
 
 ## Tests
 

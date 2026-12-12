@@ -39,7 +39,6 @@ export function Home({ active }: { active: boolean }) {
   const [highlighted, setHighlighted] = useState<Item>();
   const [rowId, setRowId] = useState<string>();
   const screen = useRef<HTMLDivElement>(null);
-  const wheeled = useRef(0);
   const resuming = useRef(false);
   const onScreen = useRef(active);
   onScreen.current = active;
@@ -60,14 +59,6 @@ export function Home({ active }: { active: boolean }) {
   if (!shown) {
     return <Problem message={t('emptyPlaylist')} onRetry={catalogs.retry} onSettings={() => router.tab({ name: 'settings' })} />;
   }
-
-  // Moving the pointer never scrolls, so the Magic Remote's wheel does it instead.
-  const wheel = (event: WheelEvent) => {
-    if (Date.now() - wheeled.current < 200 || !event.deltaY) return;
-    wheeled.current = Date.now();
-    const next = rows[current + (event.deltaY > 0 ? 1 : -1)];
-    if (next) setRowId(next.id);
-  };
 
   const channelsOf = (items: Item[]) => items.filter((i) => i.kind === 'live');
   const started =
@@ -117,7 +108,7 @@ export function Home({ active }: { active: boolean }) {
         </div>
       </div>
 
-      <div class="home-rows" onWheel={wheel}>
+      <div class="home-rows">
         <div class="home-rows-inner" style={{ transform: `translateY(${-current * ROW_HEIGHT}px)` }}>
           {rows.map((row, index) =>
             // Only the rows around the screen are drawn: a playlist can have hundreds of categories.

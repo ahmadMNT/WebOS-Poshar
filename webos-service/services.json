@@ -1,0 +1,5 @@
+{
+  "id": "com.lumotv.player.remote",
+  "description": "JPtv phone remote",
+  "services": [{ "name": "com.lumotv.player.remote", "description": "Receives the phone remote's messages" }]
+}

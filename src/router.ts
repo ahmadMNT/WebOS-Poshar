@@ -11,7 +11,8 @@ export type Route =
   | { name: 'search'; kind?: Kind; from?: string }
   | { name: 'settings' }
   | { name: 'welcome' }
-  | { name: 'add'; type: 'm3u' | 'xtream' }
+  /** `edit` is the id of a saved playlist whose details are being changed. */
+  | { name: 'add'; type: 'm3u' | 'xtream'; edit?: string }
   | { name: 'details'; item: Item }
   /** `queue` is the channel list for zapping; `episode` and `episodes` are set when playing a series. */
   | { name: 'player'; item: Item; queue?: Item[]; episode?: Episode; episodes?: Episode[] };

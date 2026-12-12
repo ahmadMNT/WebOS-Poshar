@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ZOoOZ-mobile"
+rootProject.name = "JPtv-mobile"
 include(":shared", ":androidApp")

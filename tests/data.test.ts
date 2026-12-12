@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ALL, FAVORITES, LATEST, SKIP_CHOICES, addLatest, emptySourceData, isFavorite, itemsInCategory,
-  resumePosition, sidebarCategories, toggleFavorite, togglePin,
+  ALL, FAVORITES, LATEST, SKIP_CHOICES, addLatest, emptyData, emptySourceData, isFavorite, itemsInCategory,
+  replaceSource, resumePosition, sidebarCategories, toggleFavorite, togglePin,
 } from '../src/store/data';
 import type { Item, Kind } from '../src/types';
+import { themeVariables } from '../src/ui/theme';
 
 const item = (id: string, kind: Kind = 'live', categoryId = '1'): Item => ({ id, kind, name: id, categoryId });
 
@@ -75,4 +76,38 @@ describe('resume', () => {
 
 it('offers the requested skip times', () => {
   expect(SKIP_CHOICES).toEqual([5, 10, 15, 30, 60, 120, 300]);
+});
+
+describe('appearance', () => {
+  it('is dark until the viewer chooses light', () => {
+    expect(emptyData().appearance).toBe('dark');
+  });
+
+  it('keeps the chosen highlight color in light, on white pages', () => {
+    const dark = themeVariables('ruby', 'dark');
+    const light = themeVariables('ruby', 'light');
+    expect(light['--bg-rgb']).toBe('255,255,255');
+    expect(dark['--bg-rgb']).not.toBe(light['--bg-rgb']);
+    expect(light['--g2']).not.toBe(themeVariables('gold', 'light')['--g2']);
+  });
+});
+
+
+describe('editing a playlist', () => {
+  it('changes its details and keeps everything saved for it', () => {
+    const before = {
+      ...emptyData(),
+      sources: [
+        { id: '1', type: 'xtream' as const, name: 'Home', server: 'http://a.example', username: 'u', password: 'p' },
+        { id: '2', type: 'm3u' as const, name: 'Other', url: 'http://b.example/list.m3u' },
+      ],
+      activeId: '1',
+      perSource: { '1': { ...emptySourceData(), favorites: [item('a')] } },
+    };
+    const after = replaceSource(before, { id: '1', type: 'xtream', name: 'Living room', server: 'http://c.example', username: 'u2', password: 'p2' });
+    expect(after.sources[0]).toMatchObject({ id: '1', name: 'Living room', server: 'http://c.example', username: 'u2', password: 'p2' });
+    expect(after.sources[1]).toEqual(before.sources[1]);
+    expect(after.activeId).toBe('1');
+    expect(after.perSource['1'].favorites).toHaveLength(1);
+  });
 });

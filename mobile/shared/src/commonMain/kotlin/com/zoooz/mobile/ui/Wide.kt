@@ -1,0 +1,35 @@
+package com.zoooz.mobile.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** The screen is as wide as a tablet (600 dp or more), held either way. */
+val LocalWide = compositionLocalOf { false }
+
+/** Wide enough for the side bar and side-by-side panels: a tablet held sideways (900 dp or more). */
+val LocalRail = compositionLocalOf { false }
+
+@Composable
+fun SizeProvider(content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalWide provides (maxWidth >= 600.dp), LocalRail provides (maxWidth >= 900.dp)) { content() }
+    }
+}
+
+/** Keeps forms and settings a readable width on a big screen. A phone is not affected. */
+@Composable
+fun Centered(maxWidth: Dp = 560.dp, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = maxWidth).fillMaxHeight()) { content() }
+    }
+}

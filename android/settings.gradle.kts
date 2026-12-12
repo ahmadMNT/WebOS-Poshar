@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ZOoOZ"
+rootProject.name = "JPtv"
 include(":app")

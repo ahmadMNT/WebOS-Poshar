@@ -2,6 +2,7 @@
 import type { Language } from '../i18n';
 import type { SubtitleStyle, TextSize } from '../player/subtitleStyle';
 import type { Category, Episode, Item, Kind, Source } from '../types';
+import type { Appearance } from '../ui/theme';
 
 export const LATEST_LIMIT = 20;
 export const SKIP_CHOICES = [5, 10, 15, 30, 60, 120, 300];
@@ -28,6 +29,7 @@ export interface AppData {
   sources: Source[];
   activeId: string | null;
   theme: string;
+  appearance: Appearance;
   skipSeconds: number;
   language: Language;
   /** Size of the letters on the search keyboard. */
@@ -40,6 +42,11 @@ export interface AppData {
   menuBackground: 'shadow' | 'blur';
   subtitleStyle: SubtitleStyle;
   perSource: Record<string, SourceData>;
+}
+
+/** A playlist with new details. It keeps its id, so favorites, pins and progress stay with it. */
+export function replaceSource(data: AppData, source: Source): AppData {
+  return { ...data, sources: data.sources.map((s) => (s.id === source.id ? source : s)) };
 }
 
 export const emptySourceData = (): SourceData => ({
@@ -56,6 +63,7 @@ export const emptyData = (): AppData => ({
   sources: [],
   activeId: null,
   theme: 'gold',
+  appearance: 'dark',
   skipSeconds: 10,
   language: 'en',
   keyboardSize: 'large',

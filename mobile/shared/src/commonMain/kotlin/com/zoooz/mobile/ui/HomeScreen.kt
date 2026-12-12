@@ -1,6 +1,7 @@
 /** A highlighted title on top; below it what you opened last and the newest of each category. */
 package com.zoooz.mobile.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +37,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoooz.mobile.data.Catalog
+import com.zoooz.mobile.res.Res
+import com.zoooz.mobile.res.logo
+import org.jetbrains.compose.resources.painterResource
 import com.zoooz.mobile.data.Details
 import com.zoooz.mobile.data.HomeRow
 import com.zoooz.mobile.data.Item
@@ -55,9 +58,14 @@ import kotlinx.coroutines.launch
 fun TopBar(app: AppState, searchKind: Kind?, title: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { title() }
-        RoundButton(Icons.search, t(Word.SEARCH), { app.push(Screen.Search(searchKind)) })
-        Spacer(Modifier.width(10.dp))
-        RoundButton(Icons.settings, t(Word.SETTINGS), { app.push(Screen.Settings) })
+        // On a wide screen the side bar already has these.
+        if (!LocalRail.current) {
+            RoundButton(Icons.remote, t(Word.TV_REMOTE), { app.push(Screen.Remote) })
+            Spacer(Modifier.width(10.dp))
+            RoundButton(Icons.search, t(Word.SEARCH), { app.push(Screen.Search(searchKind)) })
+            Spacer(Modifier.width(10.dp))
+            RoundButton(Icons.settings, t(Word.SETTINGS), { app.push(Screen.Settings) })
+        }
     }
 }
 
@@ -68,11 +76,8 @@ fun Heading(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun Logo() {
-    val colors = LocalPalette.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(17.dp).rotate(45f).clip(RoundedCornerShape(5.dp)).background(Brush.linearGradient(listOf(colors.light, colors.dark))))
-        Text("ZOoOZ", Modifier.padding(start = 14.dp), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 4.sp)
-    }
+    // The app icon itself, so the app and its icon match.
+    Image(painterResource(Res.drawable.logo), "JPtv", Modifier.height(42.dp))
 }
 
 /** Movies and series; channels only when the playlist has nothing else. */
@@ -107,15 +112,17 @@ fun HomeScreen(app: AppState) {
                 return
             }
             val menu = itemMenu(app)
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                item { TopBar(app, null) { Logo() } }
+            val wide = LocalWide.current
+            val rail = LocalRail.current
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp, top = if (rail) 14.dp else 0.dp)) {
+                if (!rail) item { TopBar(app, null) { Logo() } }
                 item { Hero(app, hero, rows.first().items) }
                 items(rows, key = { it.id }) { row ->
                     Column {
-                        Text(rowTitle(row), Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 10.dp), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(rowTitle(row), Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 10.dp), fontWeight = FontWeight.Bold, fontSize = if (wide) 20.sp else 16.sp)
                         LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(row.items, key = { it.key }) { item ->
-                                Card(item, app.saved, { app.open(item, row.items) }, { menu(item) }, Modifier.size(150.dp, 98.dp), wide = true)
+                                Card(item, app.saved, { app.open(item, row.items) }, { menu(item) }, Modifier.size(if (wide) 210.dp else 150.dp, if (wide) 138.dp else 98.dp), wide = true)
                             }
                         }
                     }
@@ -146,6 +153,7 @@ fun metaLine(item: Item, details: Details?): String = listOfNotNull(
 @Composable
 private fun Hero(app: AppState, item: Item, neighbours: List<Item>) {
     val colors = LocalPalette.current
+    val wide = LocalWide.current
     val details = rememberLoad(item.key, app.generation) { if (item.kind == Kind.LIVE) Details() else app.library().details(item) }
     val found = (details.state as? Load.Done)?.value
     val saved = app.saved
@@ -180,11 +188,17 @@ private fun Hero(app: AppState, item: Item, neighbours: List<Item>) {
         }
     }
 
-    Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(320.dp).clip(RoundedCornerShape(24.dp)).clickable { app.open(item, neighbours) }) {
+    Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(if (wide) 420.dp else 320.dp).clip(RoundedCornerShape(24.dp)).clickable { app.open(item, neighbours) }) {
         Picture(found?.backdrop ?: item.backdrop ?: found?.image ?: item.image, item.name, Modifier.fillMaxSize(), contain = item.kind == Kind.LIVE, initials = false)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.35f to Color.Transparent, 1f to colors.bg.copy(alpha = .95f))))
+        // On white pages the fade starts higher, so the dark title has something light behind it.
+        val fade = if (colors.isLight) {
+            Brush.verticalGradient(.25f to Color.Transparent, .62f to colors.bg.copy(alpha = .9f), 1f to colors.bg)
+        } else {
+            Brush.verticalGradient(.35f to Color.Transparent, 1f to colors.bg.copy(alpha = .95f))
+        }
+        Box(Modifier.fillMaxSize().background(fade))
         Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
-            Text(item.name, fontFamily = headingFont(), fontSize = 30.sp, lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(item.name, fontFamily = headingFont(), fontSize = if (wide) 46.sp else 30.sp, lineHeight = if (wide) 52.sp else 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(metaLine(item, found), Modifier.padding(top = 2.dp, bottom = 12.dp), color = colors.muted, fontSize = 13.sp, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 GoldButton(
@@ -196,7 +210,7 @@ private fun Hero(app: AppState, item: Item, neighbours: List<Item>) {
                             else -> app.play(item, queue = neighbours.filter { it.kind == Kind.LIVE })
                         }
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = if (wide) Modifier.width(260.dp) else Modifier.weight(1f),
                     icon = Icons.play,
                 )
                 Spacer(Modifier.width(10.dp))

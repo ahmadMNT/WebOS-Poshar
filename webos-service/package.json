@@ -1,0 +1,6 @@
+{
+  "name": "com.lumotv.player.remote",
+  "version": "1.0.0",
+  "description": "JPtv phone remote",
+  "main": "service.js"
+}

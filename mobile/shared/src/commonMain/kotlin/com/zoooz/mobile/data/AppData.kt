@@ -35,13 +35,19 @@ data class SourceData(
 enum class SubtitleSize(val scale: Float) { SMALL(0.75f), MEDIUM(1f), LARGE(1.4f) }
 
 @Serializable
+enum class Appearance { DARK, LIGHT }
+
+@Serializable
 data class AppData(
     val sources: List<Source> = emptyList(),
     val activeId: String? = null,
     val theme: String = "gold",
+    val appearance: Appearance = Appearance.DARK,
     val skipSeconds: Int = 10,
     val language: Language = Language.EN,
     val subtitleSize: SubtitleSize = SubtitleSize.MEDIUM,
+    /** The TV this phone is a remote for. */
+    val tv: TvLink? = null,
     val perSource: Map<String, SourceData> = emptyMap(),
 ) {
     val active: Source? get() = sources.firstOrNull { it.id == activeId } ?: sources.firstOrNull()
@@ -49,6 +55,9 @@ data class AppData(
 }
 
 fun AppData.addSource(source: Source) = copy(sources = sources + source, activeId = source.id)
+
+/** A playlist with new details. It keeps its id, so favorites, pins and progress stay with it. */
+fun AppData.replaceSource(source: Source) = copy(sources = sources.map { if (it.id == source.id) source else it })
 
 fun AppData.removeSource(id: String): AppData {
     val left = sources.filter { it.id != id }

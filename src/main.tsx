@@ -18,6 +18,8 @@ function fit() {
 }
 
 prepareRemote();
+// The mouse wheel never scrolls anything; the remote's arrows move through lists.
+window.addEventListener('wheel', (event) => event.preventDefault(), { passive: false, capture: true });
 window.addEventListener('resize', fit);
 fit();
 render(<App />, stage);

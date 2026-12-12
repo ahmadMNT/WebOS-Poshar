@@ -21,7 +21,7 @@ class LoadError(val word: Word, vararg val values: Pair<String, String>) : Excep
 
 /** The only place the app talks to playlist servers. */
 object Http {
-    private val client = HttpClient {
+    val client = HttpClient {
         install(HttpTimeout) {
             requestTimeoutMillis = 60_000
             connectTimeoutMillis = 20_000
@@ -32,9 +32,7 @@ object Http {
     suspend fun text(url: String): String = withContext(Dispatchers.IO) {
         try {
             val response = client.get(url)
-            if (!response.status.isSuccess()) {
-                throw LoadError(Word.ERROR_STATUS, "status" to response.status.value.toString())
-            }
+            if (!response.status.isSuccess()) throw statusError(response.status.value)
             response.bodyAsText()
         } catch (e: LoadError) {
             throw e
@@ -45,6 +43,12 @@ object Http {
         } catch (e: Exception) {
             throw LoadError(Word.ERROR_REACH)
         }
+    }
+
+    private fun statusError(code: Int): LoadError {
+        // 401, 403 and 511 to 513 are how servers say "no" to a username or password.
+        val refused = code == 401 || code == 403 || code in 511..513
+        return LoadError(if (refused) Word.ERROR_REFUSED else Word.ERROR_STATUS, "status" to code.toString())
     }
 
     suspend fun json(url: String): JsonElement {

@@ -11,6 +11,8 @@ import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.UIKit.UIApplication
+import platform.UIKit.UIDevice
+import platform.UIKit.UIUserInterfaceIdiomPad
 import platform.UIKit.UIInterfaceOrientationMaskLandscape
 import platform.UIKit.UIInterfaceOrientationMaskPortrait
 import platform.UIKit.UIScreen
@@ -39,6 +41,8 @@ object Orientation {
 
     fun turn(toLandscape: Boolean) {
         landscape = toLandscape
+        // An iPad stays the way it is held.
+        if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) return
         val scene = UIApplication.sharedApplication.connectedScenes.filterIsInstance<UIWindowScene>().firstOrNull() ?: return
         (scene.windows.firstOrNull() as? UIWindow)?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
         val mask = if (toLandscape) UIInterfaceOrientationMaskLandscape else UIInterfaceOrientationMaskPortrait

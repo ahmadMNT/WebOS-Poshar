@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "package": "npm run build && ares-package dist --no-minify -o out",
+    "package": "npm run build && ares-package dist webos-service --no-minify -o out",
     "build:tizen": "tsc --noEmit && vite build --mode tizen",
     "build:android": "tsc --noEmit && vite build --mode android && sh scripts/android-apk.sh",
     "tv:install": "ares-install out/*.ipk",
@@ -19,7 +19,8 @@
     "@fontsource/tajawal": "^5.3.1",
     "hls.js": "^1.7.5",
     "mpegts.js": "^1.8.2",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

@@ -16,3 +16,6 @@ xcuserdata/
 out/
 .DS_Store
 *.log
+
+# VLC for iPhone, installed with `pod install`.
+mobile/iosApp/Pods/

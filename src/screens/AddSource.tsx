@@ -2,10 +2,8 @@
 import { useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { useRouter } from '../router';
-import { forgetLibrary, testSource } from '../sources/library';
-import { normalizeServer } from '../sources/xtream';
-import { addSource } from '../store/store';
-import type { Source } from '../types';
+import { createSource, forgetLibrary, testSource } from '../sources/library';
+import { addSource, getData, updateSource } from '../store/store';
 import { useAutoFocus } from '../ui/common';
 import { Focusable } from '../ui/Focusable';
 import { LanguageChips } from '../ui/LanguageChips';
@@ -32,12 +30,14 @@ export function Welcome({ active }: { active: boolean }) {
   );
 }
 
-export function AddSource({ type, active }: { type: 'm3u' | 'xtream'; active: boolean }) {
+/** The form for a new playlist, or, with `edit`, for changing a saved one. */
+export function AddSource({ type, edit, active }: { type: 'm3u' | 'xtream'; edit?: string; active: boolean }) {
   const router = useRouter();
-  const [name, setName] = useState('');
-  const [address, setAddress] = useState('');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const existing = edit ? getData().sources.find((s) => s.id === edit) : undefined;
+  const [name, setName] = useState(existing?.name ?? '');
+  const [address, setAddress] = useState(existing ? (existing.type === 'm3u' ? existing.url : existing.server) : '');
+  const [username, setUsername] = useState(existing?.type === 'xtream' ? existing.username : '');
+  const [password, setPassword] = useState(existing?.type === 'xtream' ? existing.password : '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const screen = useRef<HTMLDivElement>(null);
@@ -48,19 +48,26 @@ export function AddSource({ type, active }: { type: 'm3u' | 'xtream'; active: bo
     if (!address.trim() || (type === 'xtream' && (!username.trim() || !password.trim()))) {
       return setError(t('fillAll'));
     }
-    const id = String(Date.now());
-    const source: Source =
-      type === 'm3u'
-        ? { id, type, name: name.trim() || t('myPlaylist'), url: /^https?:\/\//i.test(address.trim()) ? address.trim() : `http://${address.trim()}` }
-        : { id, type, name: name.trim() || t('myAccount'), server: normalizeServer(address), username: username.trim(), password: password.trim() };
+    // A changed playlist keeps its id, so its favorites, pins and progress stay with it.
+    const typed = createSource({ type, name, address, username, password });
+    const source = existing ? { ...typed, id: existing.id } : typed;
     setBusy(true);
     setError('');
     try {
+      // The check must use the new details, not what was loaded before.
+      if (existing) forgetLibrary(source.id);
       await testSource(source);
-      addSource(source);
-      router.restart();
+      if (existing) {
+        updateSource(source);
+        forgetLibrary(source.id);
+        if (source.id === getData().activeId) router.restart();
+        else router.back();
+      } else {
+        addSource(source);
+        router.restart();
+      }
     } catch (e) {
-      forgetLibrary(id);
+      forgetLibrary(source.id);
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);
     }
@@ -68,7 +75,7 @@ export function AddSource({ type, active }: { type: 'm3u' | 'xtream'; active: bo
 
   return (
     <div ref={screen} class="form">
-      <h1 class="title">{t(type === 'm3u' ? 'm3uLink' : 'xtreamLogin')}</h1>
+      <h1 class="title">{t(existing ? 'editPlaylist' : type === 'm3u' ? 'm3uLink' : 'xtreamLogin')}</h1>
       <TvInput label={t('nameOptional')} value={name} onChange={setName} placeholder={t('namePlaceholder')} />
       {type === 'm3u' ? (
         <TvInput label={t('playlistAddress')} value={address} onChange={setAddress} placeholder="http://example.com/playlist.m3u" autoFocus />
@@ -81,7 +88,7 @@ export function AddSource({ type, active }: { type: 'm3u' | 'xtream'; active: bo
       )}
       {error && <p class="error">{error}</p>}
       <div class="actions" data-zone="submit">
-        <Focusable class="btn" current onClick={connect}>{t(busy ? 'connecting' : 'connect')}</Focusable>
+        <Focusable class="btn" current onClick={connect}>{t(existing ? (busy ? 'saving' : 'save') : busy ? 'connecting' : 'connect')}</Focusable>
         <Focusable class="btn" onClick={router.back}>{t('cancel')}</Focusable>
       </div>
     </div>

@@ -12,7 +12,7 @@
         android:banner="@drawable/banner"
         android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="ZOoOZ"
+        android:label="JPtv"
         android:theme="@style/App"
         android:usesCleartextTraffic="true">
 

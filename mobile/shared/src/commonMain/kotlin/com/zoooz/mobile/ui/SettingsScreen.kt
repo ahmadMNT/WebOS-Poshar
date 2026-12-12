@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
+import com.zoooz.mobile.data.Appearance
 import com.zoooz.mobile.data.SKIP_CHOICES
 import com.zoooz.mobile.data.SourceType
 import com.zoooz.mobile.data.SubtitleSize
@@ -75,13 +76,24 @@ fun SettingsScreen(app: AppState) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Section(t(Word.LANGUAGE)) { LanguageChoices(app) }
+            Section(t(Word.APPEARANCE)) {
+                Choices {
+                    Appearance.entries.forEach { appearance ->
+                        Chip(
+                            t(if (appearance == Appearance.LIGHT) Word.LIGHT else Word.DARK),
+                            data.appearance == appearance,
+                            { app.store.update { it.copy(appearance = appearance) } },
+                        )
+                    }
+                }
+            }
             Section(t(Word.COLOR)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     PALETTES.forEach { palette ->
                         Box(
                             Modifier.size(38.dp)
                                 .border(2.dp, if (data.theme == palette.id) colors.text else colors.panel, CircleShape)
-                                .padding(4.dp).clip(CircleShape).background(palette.main)
+                                .padding(4.dp).clip(CircleShape).background(paletteFor(palette.id, data.appearance).main)
                                 .clickable(onClickLabel = palette.id) { app.store.update { it.copy(theme = palette.id) } },
                         )
                     }
@@ -119,13 +131,14 @@ fun SettingsScreen(app: AppState) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(source.name, color = if (active) colors.light else colors.text)
+                            Text(source.name, color = if (active) colors.accent else colors.text)
                             Text(
                                 t(if (source.type == SourceType.M3U) Word.M3U_LINK else Word.XTREAM_LOGIN) +
                                     if (active) " · ${t(Word.IN_USE)}" else "",
                                 color = colors.muted, fontSize = 12.sp,
                             )
                         }
+                        TextButton({ app.push(Screen.AddSource(source.type, source.id)) }) { Text(t(Word.EDIT)) }
                         TextButton({
                             if (removing == source.id) app.store.update { it.removeSource(source.id) } else removing = source.id
                         }) {

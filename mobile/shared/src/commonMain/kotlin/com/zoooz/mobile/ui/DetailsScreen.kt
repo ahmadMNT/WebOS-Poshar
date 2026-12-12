@@ -1,6 +1,9 @@
 /** A movie's or series' own page. */
 package com.zoooz.mobile.ui
 
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,55 +62,50 @@ fun DetailsScreen(app: AppState, item: Item) {
     val seasons = episodes.map { it.season }.distinct()
     val season = chosenSeason.takeIf { it in seasons } ?: resume?.episode?.season ?: seasons.firstOrNull()
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item {
-            Box(Modifier.fillMaxWidth().height(280.dp)) {
-                Picture(details?.backdrop ?: item.backdrop ?: details?.image ?: item.image, item.name, Modifier.fillMaxSize(), initials = false)
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.5f to Color.Transparent, 1f to colors.bg)))
-                BackButton({ app.pop() }, Modifier.padding(14.dp))
-            }
-        }
-        item {
-            Column(Modifier.padding(horizontal = 18.dp)) {
-                Heading(item.name)
-                Text(metaLine(item, details), Modifier.padding(top = 4.dp, bottom = 14.dp), color = colors.muted, fontSize = 13.sp)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (series) {
-                        val target = resume?.episode ?: episodes.firstOrNull()
-                        GoldButton(
-                            if (target == null) t(Word.LOADING)
-                            else t(
-                                if (resume != null) Word.RESUME_EPISODE else Word.PLAY_EPISODE,
-                                "season" to target.season, "episode" to target.number,
-                            ),
-                            onClick = { if (target != null) app.play(item, target, episodes) },
-                            modifier = Modifier.weight(1f),
-                            icon = Icons.play,
-                            enabled = target != null,
-                        )
-                    } else {
-                        val at = saved.resumePosition(item.id)
-                        GoldButton(
-                            if (at > 0) "${t(Word.RESUME)} · ${formatTime(at)}" else t(Word.WATCH_NOW),
-                            onClick = { app.play(item) },
-                            modifier = Modifier.weight(1f),
-                            icon = Icons.play,
-                        )
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    val favorite = saved.isFavorite(item)
-                    RoundButton(
-                        if (favorite) Icons.heartFull else Icons.heart,
-                        t(if (favorite) Word.REMOVE_FAVORITE else Word.ADD_FAVORITE),
-                        { app.store.updateSaved { toggleFavorite(item) } },
-                        size = 48.dp,
-                        tint = if (favorite) colors.light else null,
+    val wide = LocalWide.current
+    val infoBlock: @Composable () -> Unit = {
+        Column(Modifier.padding(horizontal = 18.dp)) {
+            Heading(item.name)
+            Text(metaLine(item, details), Modifier.padding(top = 4.dp, bottom = 14.dp), color = colors.muted, fontSize = 13.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (series) {
+                    val target = resume?.episode ?: episodes.firstOrNull()
+                    GoldButton(
+                        if (target == null) t(Word.LOADING)
+                        else t(
+                            if (resume != null) Word.RESUME_EPISODE else Word.PLAY_EPISODE,
+                            "season" to target.season, "episode" to target.number,
+                        ),
+                        onClick = { if (target != null) app.play(item, target, episodes) },
+                        modifier = Modifier.weight(1f),
+                        icon = Icons.play,
+                        enabled = target != null,
+                    )
+                } else {
+                    val at = saved.resumePosition(item.id)
+                    GoldButton(
+                        if (at > 0) "${t(Word.RESUME)} · ${formatTime(at)}" else t(Word.WATCH_NOW),
+                        onClick = { app.play(item) },
+                        modifier = Modifier.weight(1f),
+                        icon = Icons.play,
                     )
                 }
-                val plot = details?.plot ?: item.plot
-                if (plot != null) Text(plot, Modifier.padding(top = 14.dp), color = colors.muted, fontSize = 14.sp, lineHeight = 20.sp)
+                Spacer(Modifier.width(10.dp))
+                val favorite = saved.isFavorite(item)
+                RoundButton(
+                    if (favorite) Icons.heartFull else Icons.heart,
+                    t(if (favorite) Word.REMOVE_FAVORITE else Word.ADD_FAVORITE),
+                    { app.store.updateSaved { toggleFavorite(item) } },
+                    size = 48.dp,
+                    tint = if (favorite) colors.accent else null,
+                )
             }
+            val plot = details?.plot ?: item.plot
+            if (plot != null) Text(plot, Modifier.padding(top = 14.dp), color = colors.muted, fontSize = 14.sp, lineHeight = 20.sp)
         }
+    
+    }
+    val rest: LazyListScope.() -> Unit = {
         when {
             loader.state is Load.Busy && series -> item {
                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -135,6 +133,31 @@ fun DetailsScreen(app: AppState, item: Item) {
             }
         }
     }
+    if (wide) {
+        // Poster beside the details, and the episodes down the right.
+        Row(Modifier.fillMaxSize()) {
+            Box(Modifier.width(330.dp).fillMaxHeight().padding(start = 24.dp, top = 24.dp, end = 8.dp)) {
+                Picture(details?.image ?: item.image, item.name, Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(22.dp)))
+                BackButton({ app.pop() }, Modifier.padding(10.dp))
+            }
+            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(top = 24.dp, bottom = 24.dp)) {
+                item { infoBlock() }
+                rest()
+            }
+        }
+    } else {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            Box(Modifier.fillMaxWidth().height(280.dp)) {
+                Picture(details?.backdrop ?: item.backdrop ?: details?.image ?: item.image, item.name, Modifier.fillMaxSize(), initials = false)
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.5f to Color.Transparent, 1f to colors.bg)))
+                BackButton({ app.pop() }, Modifier.padding(14.dp))
+            }
+        }
+            item { infoBlock() }
+            rest()
+        }
+    }
 }
 
 @Composable
@@ -151,7 +174,7 @@ fun EpisodeRow(episode: Episode, saved: SourceData, current: Boolean, onClick: (
         Text(
             "${episode.number} · ${episode.title}",
             Modifier.weight(1f).padding(start = 12.dp),
-            color = if (current) colors.light else colors.text,
+            color = if (current) colors.accent else colors.text,
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
