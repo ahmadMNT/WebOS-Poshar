@@ -18,7 +18,7 @@ data class Progress(val position: Double, val duration: Double)
 @Serializable
 data class SourceData(
     val favorites: List<Item> = emptyList(),
-    /** Opened items, newest first, all sections together. Shown on Home. */
+    /** Opened items, newest first, all sections together. Home shows all or only the series. */
     val recent: List<Item> = emptyList(),
     /** Latest opened in each section. */
     val latest: Map<Kind, List<Item>> = emptyMap(),
@@ -46,6 +46,10 @@ data class AppData(
     val skipSeconds: Int = 10,
     val language: Language = Language.EN,
     val subtitleSize: SubtitleSize = SubtitleSize.MEDIUM,
+    /** A NEW corner on favorite series whose newest episode has not been watched. */
+    val newBanner: Boolean = true,
+    /** The kinds Home's "Recently opened" row holds, as ticked in Settings. */
+    val recentKinds: Set<Kind> = setOf(Kind.SERIES),
     /** The TV this phone is a remote for. */
     val tv: TvLink? = null,
     val perSource: Map<String, SourceData> = emptyMap(),
@@ -82,6 +86,9 @@ fun SourceData.addLatest(item: Item) = copy(
     latest = latest + (item.kind to latestOf(item.kind).withFirst(item)),
     recent = recent.withFirst(item),
 )
+
+/** What Home's "Recently opened" row holds: what was opened, of the kinds that are ticked. */
+fun SourceData.homeRecent(show: Set<Kind>) = recent.filter { it.kind in show }
 
 fun SourceData.removeLatest(item: Item) = copy(
     latest = latest + (item.kind to latestOf(item.kind).filter { it.key != item.key }),
@@ -123,6 +130,9 @@ fun SourceData.isFinished(id: String): Boolean {
     return at.duration > 0 && at.position > at.duration * 0.95
 }
 
+/** The episode was started at some point, even if only for a moment. */
+fun SourceData.episodeOpened(seriesId: String, episodeId: String) = lastEpisode[seriesId] == episodeId || progress.containsKey(episodeId)
+
 /** Position to resume from, or 0 when barely started or nearly finished. */
 fun SourceData.resumePosition(id: String): Double {
     val at = progress[id] ?: return 0.0
@@ -147,7 +157,7 @@ fun SourceData.seriesResume(seriesId: String, episodes: List<Episode>): SeriesRe
 data class HomeRow(val id: String, val items: List<Item>, val category: String? = null, val kind: Kind? = null)
 
 /** Recently opened, then pinned categories, then the rest. Channels only when there is nothing else. */
-fun homeRows(catalogs: Map<Kind, Catalog>, saved: SourceData): List<HomeRow> {
+fun homeRows(catalogs: Map<Kind, Catalog>, saved: SourceData, show: Set<Kind> = setOf(Kind.SERIES)): List<HomeRow> {
     val channelsOnly = catalogs[Kind.MOVIE]?.items.isNullOrEmpty() && catalogs[Kind.SERIES]?.items.isNullOrEmpty()
 
     fun rows(kind: Kind): List<Pair<Boolean, HomeRow>> {
@@ -170,6 +180,7 @@ fun homeRows(catalogs: Map<Kind, Catalog>, saved: SourceData): List<HomeRow> {
     // Movie and series categories take turns, so series aren't buried under every movie category.
     val mixed = (0 until maxOf(first.size, second.size)).flatMap { listOfNotNull(first.getOrNull(it), second.getOrNull(it)) }
     val (pinned, others) = mixed.partition { it.first }
-    val recent = if (saved.recent.isEmpty()) emptyList() else listOf(HomeRow("recent", saved.recent.take(ROW_LIMIT)))
+    val opened = saved.homeRecent(show)
+    val recent = if (opened.isEmpty()) emptyList() else listOf(HomeRow("recent", opened.take(ROW_LIMIT)))
     return recent + (pinned + others).map { it.second }
 }

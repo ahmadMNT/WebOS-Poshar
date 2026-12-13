@@ -84,7 +84,15 @@ data class TvTitle(val id: String, val kind: String, val name: String, val group
 data class TvChannels(val recent: List<TvTitle> = emptyList(), val favorites: List<TvTitle> = emptyList())
 
 @Serializable
-data class TvPlaylist(val id: String, val name: String, val type: String, val active: Boolean = false)
+data class TvPlaylist(
+    val id: String,
+    val name: String,
+    val type: String,
+    val active: Boolean = false,
+    /** The link, or the Xtream server. The password never comes back from the TV. */
+    val address: String = "",
+    val username: String = "",
+)
 
 /**
  * Why the TV didn't do it. [reason] is "offline", "unauthorized", "code", "wait",
@@ -161,6 +169,17 @@ class TvClient(private val link: TvLink) {
     suspend fun playlists(): List<TvPlaylist> = json.decodeFromJsonElement(call("playlists"))
     suspend fun addPlaylist(type: SourceType, name: String, address: String, username: String, password: String) {
         call("addPlaylist", 70_000) {
+            put("type", if (type == SourceType.M3U) "m3u" else "xtream")
+            put("name", name)
+            put("address", address)
+            put("username", username)
+            put("password", password)
+        }
+    }
+    /** An empty [password] keeps the one the TV has. */
+    suspend fun updatePlaylist(id: String, type: SourceType, name: String, address: String, username: String, password: String) {
+        call("updatePlaylist", 70_000) {
+            put("id", id)
             put("type", if (type == SourceType.M3U) "m3u" else "xtream")
             put("name", name)
             put("address", address)

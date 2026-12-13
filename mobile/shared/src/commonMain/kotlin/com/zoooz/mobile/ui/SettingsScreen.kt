@@ -17,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +37,7 @@ import com.zoooz.mobile.data.Appearance
 import com.zoooz.mobile.data.SKIP_CHOICES
 import com.zoooz.mobile.data.SourceType
 import com.zoooz.mobile.data.SubtitleSize
+import com.zoooz.mobile.data.Kind
 import com.zoooz.mobile.data.removeSource
 import com.zoooz.mobile.text.Language
 import com.zoooz.mobile.text.Word
@@ -120,6 +123,37 @@ fun SettingsScreen(app: AppState) {
                         }
                         Chip(t(word), data.subtitleSize == size, { app.store.update { it.copy(subtitleSize = size) } })
                     }
+                }
+            }
+            Section(t(Word.HOME_RECENT)) {
+                // Tick any of them; with none ticked the row is hidden.
+                listOf(Kind.MOVIE to Word.MOVIES, Kind.SERIES to Word.SERIES, Kind.LIVE to Word.LIVE_TV).forEach { (kind, word) ->
+                    val on = kind in data.recentKinds
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .clickable { app.store.update { it.copy(recentKinds = if (on) it.recentKinds - kind else it.recentKinds + kind) } },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(
+                            on, null,
+                            Modifier.padding(end = 4.dp),
+                            colors = CheckboxDefaults.colors(checkedColor = LocalPalette.current.accent, uncheckedColor = LocalPalette.current.muted, checkmarkColor = LocalPalette.current.ink),
+                        )
+                        Text(t(word))
+                    }
+                }
+            }
+            Section(t(Word.NEW_BANNER)) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.store.update { it.copy(newBanner = !it.newBanner) } },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        data.newBanner, null,
+                        Modifier.padding(end = 4.dp),
+                        colors = CheckboxDefaults.colors(checkedColor = LocalPalette.current.accent, uncheckedColor = LocalPalette.current.muted, checkmarkColor = LocalPalette.current.ink),
+                    )
+                    Text(t(Word.NEW_BANNER_HELP), color = LocalPalette.current.muted, fontSize = 13.sp)
                 }
             }
             Section(t(Word.PLAYLISTS)) {

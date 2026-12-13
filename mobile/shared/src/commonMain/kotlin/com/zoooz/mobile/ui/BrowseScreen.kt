@@ -52,6 +52,7 @@ import com.zoooz.mobile.data.isFavorite
 import com.zoooz.mobile.data.itemsInCategory
 import com.zoooz.mobile.data.pinnedOf
 import com.zoooz.mobile.data.toggleFavorite
+import com.zoooz.mobile.data.removeLatest
 import com.zoooz.mobile.data.togglePin
 import com.zoooz.mobile.text.Word
 
@@ -79,6 +80,10 @@ fun BrowseScreen(app: AppState, kind: Kind) {
                 }
                 val menu = itemMenu(app, inLatest = selected == LATEST)
                 val wide = LocalWide.current
+                // In Latest, each item has a cross that takes it out of the list.
+                val removeFromLatest: (Item) -> (() -> Unit)? = { item ->
+                    if (selected == LATEST) ({ app.store.updateSaved { removeLatest(item) } }) else null
+                }
                 val body: @Composable () -> Unit = {
                     when {
                         items.isEmpty() -> Message(
@@ -101,18 +106,18 @@ fun BrowseScreen(app: AppState, kind: Kind) {
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     items(items, key = { it.key }) { item ->
-                                        Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) })
+                                        Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) }, onRemove = removeFromLatest(item))
                                     }
                                 }
                             } else {
                                 LazyColumn(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(items, key = { it.key }) { item ->
-                                        Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) })
+                                        Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) }, onRemove = removeFromLatest(item))
                                     }
                                 }
                             }
                         }
-                        else -> Posters(app, items, menu) { app.open(it) }
+                        else -> Posters(app, items, menu, onRemove = if (selected == LATEST) ({ item -> app.store.updateSaved { removeLatest(item) } }) else null) { app.open(it) }
                     }
                 }
                 if (LocalRail.current) {
@@ -216,7 +221,7 @@ private fun CategoryChip(app: AppState, kind: Kind, category: CategoryEntry, sel
 
 /** Three posters across on a phone, more on a bigger screen. */
 @Composable
-fun Posters(app: AppState, items: List<Item>, onHold: (Item) -> Unit, header: String? = null, onOpen: (Item) -> Unit) {
+fun Posters(app: AppState, items: List<Item>, onHold: (Item) -> Unit, header: String? = null, onRemove: ((Item) -> Unit)? = null, onOpen: (Item) -> Unit) {
     LazyVerticalGrid(
         GridCells.Adaptive(if (LocalWide.current) 150.dp else 104.dp),
         Modifier.fillMaxSize(),
@@ -228,14 +233,14 @@ fun Posters(app: AppState, items: List<Item>, onHold: (Item) -> Unit, header: St
             item(span = { GridItemSpan(maxLineSpan) }) { Text(header, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
         }
         items(items, key = { it.key }) { item ->
-            Card(item, app.saved, { onOpen(item) }, { onHold(item) }, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+            Card(item, app.saved, { onOpen(item) }, { onHold(item) }, Modifier.fillMaxWidth().aspectRatio(2f / 3f), onRemove = onRemove?.let { remove -> { remove(item) } })
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Channel(app: AppState, item: Item, category: String, onClick: () -> Unit, onHold: () -> Unit) {
+private fun Channel(app: AppState, item: Item, category: String, onClick: () -> Unit, onHold: () -> Unit, onRemove: (() -> Unit)? = null) {
     val colors = LocalPalette.current
     val favorite = app.saved.isFavorite(item)
     Row(
@@ -248,6 +253,9 @@ private fun Channel(app: AppState, item: Item, category: String, onClick: () -> 
         Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
             Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (category.isNotEmpty()) Text(category, color = colors.muted, fontSize = 12.sp, maxLines = 1)
+        }
+        if (onRemove != null) {
+            IconButton(onRemove) { Icon(Icons.close, t(Word.REMOVE_LATEST), Modifier.size(20.dp), tint = colors.muted) }
         }
         IconButton({ app.store.updateSaved { toggleFavorite(item) } }) {
             Icon(

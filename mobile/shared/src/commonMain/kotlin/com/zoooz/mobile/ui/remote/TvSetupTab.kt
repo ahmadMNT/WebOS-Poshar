@@ -55,6 +55,9 @@ fun TvSetupTab(tv: Tv) {
     var playlists by remember { mutableStateOf(emptyList<TvPlaylist>()) }
     var changes by remember { mutableStateOf(0) }
     var removing by remember { mutableStateOf<String?>(null) }
+    // The playlist whose details are in the form, when it changes one instead of adding.
+    var editing by remember { mutableStateOf<TvPlaylist?>(null) }
+    val page = rememberScrollState()
     var type by rememberSaveable { mutableStateOf(SourceType.XTREAM) }
     var name by rememberSaveable { mutableStateOf("") }
     var address by rememberSaveable { mutableStateOf("") }
@@ -87,18 +90,30 @@ fun TvSetupTab(tv: Tv) {
         }
     }
 
+    fun clear() {
+        editing = null
+        name = ""
+        address = ""
+        username = ""
+        password = ""
+        missing = false
+        problem = null
+    }
+
     fun send() {
-        missing = address.isBlank() || (!m3u && (username.isBlank() || password.isBlank()))
+        // A saved login keeps its password when none is typed.
+        missing = address.isBlank() || (!m3u && (username.isBlank() || (password.isBlank() && editing == null)))
         if (missing || sending) return
         sending = true
         problem = null
         scope.launch {
             try {
-                tv.client.addPlaylist(type, name, exactly(address), if (m3u) "" else exactly(username), if (m3u) "" else exactly(password))
-                name = ""
-                address = ""
-                username = ""
-                password = ""
+                val user = if (m3u) "" else exactly(username)
+                val secret = if (m3u) "" else exactly(password)
+                val changing = editing
+                if (changing != null) tv.client.updatePlaylist(changing.id, type, name, exactly(address), user, secret)
+                else tv.client.addPlaylist(type, name, exactly(address), user, secret)
+                clear()
                 changes++
             } catch (e: TvError) {
                 problem = e.reason
@@ -109,7 +124,7 @@ fun TvSetupTab(tv: Tv) {
     }
 
     Column(
-        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+        Modifier.fillMaxSize().imePadding().verticalScroll(page).padding(horizontal = 18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Heading(t(Word.SETUP_TITLE), Modifier.fillMaxWidth().align(Alignment.CenterHorizontally))
@@ -128,6 +143,17 @@ fun TvSetupTab(tv: Tv) {
                     )
                 }
                 TextButton({
+                    editing = playlist
+                    type = if (playlist.type == "m3u") SourceType.M3U else SourceType.XTREAM
+                    name = playlist.name
+                    address = playlist.address
+                    username = playlist.username
+                    password = ""
+                    missing = false
+                    problem = null
+                    scope.launch { page.animateScrollTo(page.maxValue) }
+                }) { Text(t(Word.EDIT)) }
+                TextButton({
                     if (removing != playlist.id) {
                         removing = playlist.id
                     } else {
@@ -142,24 +168,35 @@ fun TvSetupTab(tv: Tv) {
                 }
             }
         }
-        Text(t(Word.ADD_PLAYLIST), Modifier.padding(top = 8.dp), color = colors.muted, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-        Segments(
-            listOf(Segment(t(Word.M3U_LINK)), Segment(t(Word.XTREAM_LOGIN))),
-            if (m3u) 0 else 1,
-            { type = if (it == 0) SourceType.M3U else SourceType.XTREAM },
-            strong = true,
-        )
+        Text(t(if (editing != null) Word.EDIT_PLAYLIST else Word.ADD_PLAYLIST), Modifier.padding(top = 8.dp), color = colors.muted, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+        // A saved playlist keeps its kind.
+        if (editing == null) {
+            Segments(
+                listOf(Segment(t(Word.M3U_LINK)), Segment(t(Word.XTREAM_LOGIN))),
+                if (m3u) 0 else 1,
+                { type = if (it == 0) SourceType.M3U else SourceType.XTREAM },
+                strong = true,
+            )
+        }
         GoldButton(t(Word.SCAN_QR), { scanProblem = false; scan() }, Modifier.fillMaxWidth(), icon = Icons.qr)
         if (scanProblem) Text(t(Word.NOT_LOGIN_CODE), color = colors.accent)
         Input(name, { name = it }, t(Word.NAME_OPTIONAL), exact = false)
         Input(address, { address = it }, t(if (m3u) Word.PLAYLIST_ADDRESS else Word.SERVER), KeyboardType.Uri)
         if (!m3u) {
             Input(username, { username = it }, t(Word.USERNAME), KeyboardType.Ascii)
-            Input(password, { password = it }, t(Word.PASSWORD), KeyboardType.Password, secret = true)
+            Input(password, { password = it }, t(if (editing != null) Word.KEEP_PASSWORD else Word.PASSWORD), KeyboardType.Password, secret = true)
         }
         if (missing) Text(t(Word.FILL_ALL), color = colors.accent)
         problem?.let { Text(reasonText(it), color = colors.accent, textAlign = TextAlign.Center) }
-        GoldButton(t(if (sending) Word.SENDING else Word.SEND_TO_TV), { send() }, Modifier.fillMaxWidth().padding(bottom = 20.dp), enabled = !sending)
+        GoldButton(
+            t(if (sending) Word.SENDING else if (editing != null) Word.SAVE else Word.SEND_TO_TV),
+            { send() },
+            Modifier.fillMaxWidth().padding(bottom = if (editing != null) 0.dp else 20.dp),
+            enabled = !sending,
+        )
+        if (editing != null) {
+            TextButton({ clear() }, Modifier.fillMaxWidth().padding(bottom = 20.dp)) { Text(t(Word.CANCEL)) }
+        }
     }
 }
 

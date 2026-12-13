@@ -12,7 +12,7 @@ function load(): d.AppData {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (saved && Array.isArray(saved.sources)) {
-      return { ...fresh, ...saved, subtitleStyle: { ...fresh.subtitleStyle, ...saved.subtitleStyle } };
+      return { ...fresh, ...saved, homeRecent: d.recentKinds(saved.homeRecent), subtitleStyle: { ...fresh.subtitleStyle, ...saved.subtitleStyle } };
     }
   } catch {
     // Unreadable data: start fresh rather than crash on launch.

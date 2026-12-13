@@ -16,6 +16,7 @@ function setup() {
     addPlaylist: vi.fn(async () => {
       throw new Error('The server rejected this username or password.');
     }),
+    updatePlaylist: vi.fn(async () => {}),
     removePlaylist: vi.fn(),
   };
   let pairing = { token: 'secret', code: '4827' };
@@ -74,5 +75,12 @@ describe('phone remote', () => {
       ok: false,
       error: 'The server rejected this username or password.',
     });
+  });
+
+  it('changes a saved playlist by id', async () => {
+    const { tv, ask } = setup();
+    const answer = await ask('updatePlaylist', { id: '7', type: 'xtream', name: 'Home', address: 'h', username: 'u', password: '' });
+    expect(answer.ok).toBe(true);
+    expect(tv.updatePlaylist).toHaveBeenCalledWith('7', { type: 'xtream', name: 'Home', address: 'h', username: 'u', password: '' });
   });
 });

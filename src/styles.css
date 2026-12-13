@@ -98,6 +98,8 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .heart { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .66); font-size: 26px; color: rgba(255, 255, 255, .45); opacity: 0; }
 .f:focus .heart, .heart.on { opacity: 1; }
 .heart.on { color: var(--g2); }
+/* The red corner on a favorite series with an episode you have not watched. */
+.ribbon { position: absolute; left: -54px; top: 26px; width: 210px; padding: 7px 0 8px; text-align: center; transform: rotate(-45deg); background: linear-gradient(180deg, #ee5d68, #d9404d); color: #fff; font-size: 23px; font-weight: 800; letter-spacing: 2px; box-shadow: 0 6px 0 rgba(255, 255, 255, .22), 0 4px 10px rgba(0, 0, 0, .45); pointer-events: none; }
 .heart .icon { width: 28px; height: 28px; flex-basis: 28px; }
 .heart.remove { color: #fff; background: rgba(190, 40, 50, .88); }
 .progress { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .25); }
@@ -135,7 +137,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .card.wide { width: 270px; height: 164px; }
 .cell > .card.wide { width: 100%; height: 100%; }
 .details-hero { position: absolute; left: 80px; top: 160px; width: 960px; }
-.episodes { position: absolute; left: 60px; top: 700px; }
+.episodes { position: absolute; left: 60px; top: 540px; }
 .seasons { padding: 0 20px; max-width: 1760px; max-height: 76px; overflow: hidden; }
 
 /* ---------- search ---------- */
@@ -355,3 +357,5 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .remote-pointer { position: absolute; z-index: 100; width: 56px; height: 56px; pointer-events: none; }
 .remote-pointer svg { width: 100%; height: 100%; fill: var(--g1); stroke: #000; stroke-width: 1.2; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); }
 
+.se-tag { margin-left: 14px; white-space: nowrap; }
+#stage[dir="rtl"] .se-tag { margin-left: 0; margin-right: 14px; }

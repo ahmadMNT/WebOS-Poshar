@@ -423,7 +423,10 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
         /* Out of sight behind the episode menu, which has no background of its own to cover it. */
         <div class={browsing ? 'osd covered' : 'osd'} onClick={(event: MouseEvent) => event.stopPropagation()} onMouseMove={touch}>
           <div class="osd-top">
-            <h2>{episode ? item.name : (item.number ? `${item.number}  ${item.name}` : item.name)}</h2>
+            <h2>
+              {episode ? item.name : (item.number ? `${item.number}  ${item.name}` : item.name)}
+              {episode && <span class="se-tag"> (S{episode.season}) (E{episode.number})</span>}
+            </h2>
             {episode && <small>{t('episodeLine', { season: episode.season, episode: episode.number })} · {episode.title}</small>}
           </div>
           <div class="osd-bottom">

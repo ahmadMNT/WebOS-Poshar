@@ -63,6 +63,10 @@ enum class Word(private val en: String, private val ar: String) {
     LIGHT("Light", "فاتح"),
     SKIP_TIME("Skip time", "التقديم والترجيع"),
     SUBTITLE_SIZE("Subtitle size", "حجم الترجمة"),
+    HOME_RECENT("Recently opened on Home", "فتحتها مؤخراً في الرئيسية"),
+    NEW_BANNER("NEW banner on favorite series", "شارة جديد على المسلسلات المفضلة"),
+    NEW_BANNER_HELP("Shown on Home until you open the newest episode", "تظهر في الرئيسية حتى تفتح آخر حلقة"),
+    NEW_LABEL("NEW", "جديد"),
     SMALL("Small", "صغير"),
     MEDIUM("Medium", "متوسط"),
     LARGE("Large", "كبير"),
@@ -163,6 +167,7 @@ enum class Word(private val en: String, private val ar: String) {
     ADD_PLAYLIST("Add a playlist", "إضافة قائمة تشغيل"),
     SEND_TO_TV("Send to TV", "إرسال إلى التلفاز"),
     SENDING("Sending…", "جارٍ الإرسال…"),
+    KEEP_PASSWORD("Password (leave empty to keep it)", "كلمة المرور (اتركها فارغة للإبقاء عليها)"),
 
     ERROR_REFUSED(
         "The server refused this login (error {status}). Check the username and password: capital letters and spaces matter.",

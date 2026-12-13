@@ -1,6 +1,6 @@
 /** What the Home screen shows: what you opened last, then the newest of each category. */
 import type { Catalog, Item, Kind } from '../types';
-import { recentlyOpened, type SourceData } from './data';
+import { homeRecent, type HomeRecent, type SourceData } from './data';
 
 export const ROW_LIMIT = 20;
 
@@ -40,12 +40,12 @@ function categoryRows(kind: Kind, catalog: Catalog | undefined, pinned: string[]
     }));
 }
 
-export function buildHomeRows(catalogs: HomeCatalogs, saved: SourceData): HomeRow[] {
+export function buildHomeRows(catalogs: HomeCatalogs, saved: SourceData, show: HomeRecent = ['series']): HomeRow[] {
   const movies = catalogs.movie?.items ?? [];
   const series = catalogs.series?.items ?? [];
   const channelsOnly = !movies.length && !series.length;
   const rows: HomeRow[] = [];
-  const recent = recentlyOpened(saved);
+  const recent = homeRecent(saved, show);
 
   if (recent.length) rows.push({ id: 'recent', type: 'recent', items: recent.slice(0, ROW_LIMIT) });
 

@@ -1,9 +1,9 @@
 /** The highlighted title on top; below it what you opened last and the newest of each category. */
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { focusedByPointer } from '../nav/focus';
 import { openItem, useRouter } from '../router';
-import { isFavorite, resumePosition, seriesResume } from '../store/data';
+import { episodeOpened, isFavorite, resumePosition, seriesResume } from '../store/data';
 import { buildHomeRows, type HomeCatalogs, type HomeRow } from '../store/home';
 import { addLatest, sourceData, useData } from '../store/store';
 import type { Item } from '../types';
@@ -34,7 +34,8 @@ function rowTitle(row: HomeRow): string {
 
 export function Home({ active }: { active: boolean }) {
   const router = useRouter();
-  const saved = sourceData(useData());
+  const app = useData();
+  const saved = sourceData(app);
   const catalogs = useAsync(loadCatalogs, []);
   const [highlighted, setHighlighted] = useState<Item>();
   const [rowId, setRowId] = useState<string>();
@@ -45,9 +46,37 @@ export function Home({ active }: { active: boolean }) {
   useAutoFocus(screen, active, !!catalogs.data);
 
   const rows = useMemo(
-    () => (catalogs.data ? buildHomeRows(catalogs.data, saved) : []),
-    [catalogs.data, saved.recent, saved.latest, saved.pinned],
+    () => (catalogs.data ? buildHomeRows(catalogs.data, saved, app.homeRecent) : []),
+    [catalogs.data, saved.recent, saved.latest, saved.pinned, app.homeRecent],
   );
+  // The id of the newest episode of each favorite series on Home, found one by one in the background.
+  const [lasts, setLasts] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!app.newBanner) return;
+    const wanted = saved.favorites.filter(
+      (f) => f.kind === 'series' && !(f.id in lasts) && rows.some((r) => r.type === 'category' && r.items.some((i) => i.id === f.id)),
+    );
+    if (!wanted.length) return;
+    let stopped = false;
+    (async () => {
+      for (const series of wanted) {
+        let last = '';
+        try {
+          const episodes = (await activeLibrary().details(series)).episodes ?? [];
+          last = episodes.length ? episodes[episodes.length - 1].id : '';
+        } catch {
+          // Without the episodes there is nothing to compare; no banner.
+        }
+        if (stopped) return;
+        setLasts((known) => ({ ...known, [series.id]: last }));
+      }
+    })();
+    return () => {
+      stopped = true;
+    };
+  }, [rows, saved.favorites, app.newBanner]);
+  const isNew = (item: Item) =>
+    app.newBanner && item.kind === 'series' && isFavorite(saved, item) && !!lasts[item.id] && !episodeOpened(saved, item.id, lasts[item.id]);
   const shown = highlighted ?? rows[0]?.items[0];
   const details = useDetails(shown);
   const current = Math.max(0, rows.findIndex((r) => r.id === rowId));
@@ -132,6 +161,7 @@ export function Home({ active }: { active: boolean }) {
                       <Picture src={item.backdrop ?? item.image} name={item.name} contain={item.kind === 'live'} />
                       <span class="card-name">{item.name}</span>
                       {isFavorite(saved, item) && <span class="heart on"><HeartIcon /></span>}
+                      {row.type === 'category' && isNew(item) && <span class="ribbon">{t('newLabel')}</span>}
                     </Focusable>
                   )}
                 />

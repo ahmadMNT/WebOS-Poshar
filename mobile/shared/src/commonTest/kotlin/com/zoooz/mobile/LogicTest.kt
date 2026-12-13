@@ -1,6 +1,7 @@
 package com.zoooz.mobile
 
 import com.zoooz.mobile.data.ALL
+import com.zoooz.mobile.data.homeRecent
 import com.zoooz.mobile.data.AppData
 import com.zoooz.mobile.data.Appearance
 import com.zoooz.mobile.data.Category
@@ -46,6 +47,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private fun movie(id: String, name: String = id) = Item(id, Kind.MOVIE, name, "1")
+private fun series(id: String) = Item(id, Kind.SERIES, id, "1")
 
 private val account = Source("a", SourceType.XTREAM, "A", server = "http://host:80", username = "u", password = "p w")
 
@@ -100,6 +102,22 @@ class LogicTest {
         assertEquals(20, data.latestOf(Kind.MOVIE).size)
         assertEquals("10", data.recent.first().id)
         assertEquals(1, data.recent.count { it.id == "10" })
+        // Home shows no movies unless it is set to show everything.
+        assertEquals(emptyList(), data.homeRecent(setOf(Kind.SERIES)))
+        assertEquals("10", data.homeRecent(setOf(Kind.MOVIE, Kind.SERIES, Kind.LIVE)).first().id)
+    }
+
+    @Test
+    fun homeShowsOnlySeriesByDefault() {
+        var data = SourceData()
+        data = data.addLatest(movie("m"))
+        data = data.addLatest(series("a"))
+        data = data.addLatest(series("b"))
+        data = data.addLatest(series("a"))
+        assertEquals(listOf("a", "b"), data.homeRecent(setOf(Kind.SERIES)).map { it.id })
+        assertEquals(listOf("a", "b", "m"), data.homeRecent(setOf(Kind.MOVIE, Kind.SERIES, Kind.LIVE)).map { it.id })
+        assertEquals(setOf(Kind.SERIES), AppData().recentKinds)
+        assertEquals(listOf("m"), data.latestOf(Kind.MOVIE).map { it.id })
     }
 
     @Test

@@ -25,6 +25,8 @@ export interface SourceData {
   searched: Item[];
 }
 
+export type HomeRecent = Kind[];
+
 export interface AppData {
   sources: Source[];
   activeId: string | null;
@@ -40,6 +42,10 @@ export interface AppData {
   menuSide: 'right' | 'left';
   /** What covers the video behind the episode menu. */
   menuBackground: 'shadow' | 'blur';
+  /** A NEW corner on favorite series whose newest episode has not been watched. */
+  newBanner: boolean;
+  /** The kinds Home's "Recently opened" row holds. */
+  homeRecent: HomeRecent;
   subtitleStyle: SubtitleStyle;
   perSource: Record<string, SourceData>;
 }
@@ -70,6 +76,8 @@ export const emptyData = (): AppData => ({
   timeSize: 'large',
   menuSide: 'right',
   menuBackground: 'shadow',
+  homeRecent: ['series'],
+  newBanner: true,
   subtitleStyle: { size: 'normal', color: 'white', position: 'normal', align: 'center' },
   perSource: {},
 });
@@ -99,6 +107,18 @@ export function recentlyOpened(data: SourceData): Item[] {
     for (const list of [movie, series, live]) if (list[i]) mixed.push(list[i]);
   }
   return mixed.slice(0, LATEST_LIMIT);
+}
+
+/** Home's "Recently opened": whatever was opened, of the kinds ticked in Settings (the series, by default). */
+export function homeRecent(data: SourceData, show: HomeRecent = ['series']): Item[] {
+  return recentlyOpened(data).filter((i) => show.indexOf(i.kind) >= 0);
+}
+
+/** The ticked kinds as saved. Before there were checkboxes it was "series" or "all". */
+export function recentKinds(saved: unknown): HomeRecent {
+  if (saved === 'all') return ['movie', 'series', 'live'];
+  if (!Array.isArray(saved)) return ['series'];
+  return (['movie', 'series', 'live'] as Kind[]).filter((k) => saved.indexOf(k) >= 0);
 }
 
 /** Most recently opened first, without duplicates, at most 20 for each section. */
@@ -159,6 +179,11 @@ export function itemsInCategory(data: SourceData, kind: Kind, items: Item[], cat
 export function isFinished(data: SourceData, id: string): boolean {
   const saved = data.progress[id];
   return !!saved && !!saved.duration && saved.position > saved.duration * 0.95;
+}
+
+/** The episode was started at some point, even if only for a moment. */
+export function episodeOpened(data: SourceData, seriesId: string, episodeId: string): boolean {
+  return data.lastEpisode[seriesId] === episodeId || !!data.progress[episodeId];
 }
 
 /** Position to resume from, or 0 when barely started or nearly finished. */

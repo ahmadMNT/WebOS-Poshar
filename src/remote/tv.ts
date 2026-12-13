@@ -5,7 +5,7 @@ import { openItem, type Route, type Router } from '../router';
 import { searchItems } from '../search';
 import { createSource, forgetLibrary, testSource } from '../sources/library';
 import { seriesResume } from '../store/data';
-import { activeSource, addLatest, addSource, getData, removeSource, sourceData } from '../store/store';
+import { activeSource, addLatest, addSource, getData, removeSource, sourceData, updateSource } from '../store/store';
 import type { Item, Kind } from '../types';
 import { activeLibrary } from '../ui/common';
 import type { TvLink } from './link';
@@ -123,7 +123,12 @@ export function remoteTv(router: Router, link: TvLink): RemoteTv {
       addLatest(item);
       router.push({ name: 'player', item, episode, episodes });
     },
-    playlists: () => getData().sources.map((s) => ({ id: s.id, name: s.name, type: s.type, active: s.id === getData().activeId })),
+    playlists: () =>
+      getData().sources.map((s) => ({
+        id: s.id, name: s.name, type: s.type, active: s.id === getData().activeId,
+        address: s.type === 'm3u' ? s.url : s.server,
+        username: s.type === 'xtream' ? s.username : '',
+      })),
     addPlaylist: async (playlist) => {
       if (!playlist.address || (playlist.type === 'xtream' && (!playlist.username || !playlist.password))) {
         throw new Error(t('fillAll'));
@@ -137,6 +142,27 @@ export function remoteTv(router: Router, link: TvLink): RemoteTv {
       }
       addSource(source);
       router.restart();
+    },
+    updatePlaylist: async (id, playlist) => {
+      const existing = getData().sources.find((s) => s.id === id);
+      if (!existing) throw new Error('bad request');
+      // Leaving the password empty keeps the saved one.
+      const password = playlist.password || (existing.type === 'xtream' ? existing.password : '');
+      if (!playlist.address || (playlist.type === 'xtream' && (!playlist.username || !password))) {
+        throw new Error(t('fillAll'));
+      }
+      // A changed playlist keeps its id, so its favorites, pins and progress stay with it.
+      const source = { ...createSource({ ...playlist, password }), id };
+      forgetLibrary(id);
+      try {
+        await testSource(source);
+      } catch (error) {
+        forgetLibrary(id);
+        throw error;
+      }
+      updateSource(source);
+      forgetLibrary(id);
+      if (id === getData().activeId) router.restart();
     },
     removePlaylist: (id) => {
       const wasActive = id === getData().activeId;

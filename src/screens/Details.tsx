@@ -35,7 +35,8 @@ export function Details({ item, active }: { item: Item; active: boolean }) {
     <div ref={screen}>
       <Backdrop item={item} details={details.data} />
       <div class="details-hero">
-        <Info item={item} details={details.data} />
+        {/* A series makes room for two rows of episodes below. */}
+        <Info item={item} details={details.data} small={series} />
         <div class="actions" data-zone="actions">
           {!series && (
             <Focusable class="btn" autoFocus onClick={() => router.push({ name: 'player', item })}>
@@ -77,8 +78,8 @@ export function Details({ item, active }: { item: Item; active: boolean }) {
                 columns={5}
                 cellWidth={324}
                 cellHeight={184}
-                rows={1}
-                height={250}
+                rows={2}
+                height={392}
                 render={(episode) => {
                   const p = saved.progress[episode.id];
                   return (

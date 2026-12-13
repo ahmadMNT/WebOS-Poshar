@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,6 +47,8 @@ import com.zoooz.mobile.data.Item
 import com.zoooz.mobile.data.Kind
 import com.zoooz.mobile.data.homeRows
 import com.zoooz.mobile.data.isFavorite
+import com.zoooz.mobile.data.episodeOpened
+import com.zoooz.mobile.data.removeLatest
 import com.zoooz.mobile.data.resumePosition
 import com.zoooz.mobile.data.seriesResume
 import com.zoooz.mobile.data.toggleFavorite
@@ -105,13 +108,33 @@ fun HomeScreen(app: AppState) {
         is Load.Failed -> Problem(errorText(state.error), loader.retry) { app.push(Screen.Settings) }
         is Load.Done -> {
             val saved = app.saved
-            val rows = remember(state.value, saved.recent, saved.pinned) { homeRows(state.value, saved) }
+            val rows = remember(state.value, saved.recent, saved.pinned, app.data.recentKinds) { homeRows(state.value, saved, app.data.recentKinds) }
             val hero = rows.firstOrNull()?.items?.firstOrNull()
             if (hero == null) {
                 Problem(t(Word.EMPTY_PLAYLIST), { app.reload() }) { app.push(Screen.Settings) }
                 return
             }
+            // The id of the newest episode of each favorite series in the rows, found one by one in the background.
+            var lasts by remember { mutableStateOf(emptyMap<String, String>()) }
+            LaunchedEffect(rows, saved.favorites, app.data.newBanner) {
+                if (!app.data.newBanner) return@LaunchedEffect
+                val wanted = saved.favorites.filter { f ->
+                    f.kind == Kind.SERIES && f.id !in lasts && rows.any { r -> r.category != null && r.items.any { it.id == f.id } }
+                }
+                for (series in wanted) {
+                    val last = try {
+                        app.library().details(series).episodes.lastOrNull()?.id.orEmpty()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Without the episodes there is nothing to compare; no banner.
+                        ""
+                    }
+                    lasts = lasts + (series.id to last)
+                }
+            }
             val menu = itemMenu(app)
+            val recentMenu = itemMenu(app, inLatest = true)
             val wide = LocalWide.current
             val rail = LocalRail.current
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp, top = if (rail) 14.dp else 0.dp)) {
@@ -122,7 +145,15 @@ fun HomeScreen(app: AppState) {
                         Text(rowTitle(row), Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 10.dp), fontWeight = FontWeight.Bold, fontSize = if (wide) 20.sp else 16.sp)
                         LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(row.items, key = { it.key }) { item ->
-                                Card(item, app.saved, { app.open(item, row.items) }, { menu(item) }, Modifier.size(if (wide) 210.dp else 150.dp, if (wide) 138.dp else 98.dp), wide = true)
+                                // Recently opened can be cleaned up: a small cross on each card, or press and hold.
+                                val recent = row.category == null
+                                Card(
+                                    item, app.saved, { app.open(item, row.items) }, { if (recent) recentMenu(item) else menu(item) },
+                                    Modifier.size(if (wide) 210.dp else 150.dp, if (wide) 138.dp else 98.dp), wide = true,
+                                    onRemove = if (recent) ({ app.store.updateSaved { removeLatest(item) } }) else null,
+                                    isNew = !recent && app.data.newBanner && item.kind == Kind.SERIES && saved.isFavorite(item) &&
+                                        lasts[item.id].orEmpty().isNotEmpty() && !saved.episodeOpened(item.id, lasts.getValue(item.id)),
+                                )
                             }
                         }
                     }

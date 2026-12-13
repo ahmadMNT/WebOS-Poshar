@@ -30,6 +30,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -165,7 +167,7 @@ fun BoxScope.WatchedBar(saved: SourceData, id: String) {
 /** A title card: picture, name, a heart when it's a favorite. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Card(item: Item, saved: SourceData, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier, wide: Boolean = false) {
+fun Card(item: Item, saved: SourceData, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier, wide: Boolean = false, onRemove: (() -> Unit)? = null, isNew: Boolean = false) {
     val colors = LocalPalette.current
     Box(modifier.clip(RoundedCornerShape(14.dp)).combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
         Picture(
@@ -189,6 +191,23 @@ fun Card(item: Item, saved: SourceData, onClick: () -> Unit, onLongClick: () -> 
             Icon(Icons.heartFull, null, Modifier.align(Alignment.TopEnd).padding(7.dp).size(17.dp), tint = colors.light)
         }
         WatchedBar(saved, item.id)
+        if (isNew) {
+            // A red band across the top-left corner.
+            Box(
+                Modifier.align(Alignment.TopStart).offset(x = (-26).dp, y = 19.dp).width(112.dp).rotate(-45f)
+                    .background(Color(0xFFE5424F)).padding(vertical = 2.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(t(Word.NEW_LABEL), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+            }
+        }
+        if (onRemove != null) {
+            Box(
+                Modifier.align(Alignment.TopStart).padding(6.dp).size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = .6f))
+                    .clickable(onClickLabel = t(Word.REMOVE_LATEST), onClick = onRemove),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.close, t(Word.REMOVE_LATEST), Modifier.size(14.dp), tint = Color.White) }
+        }
     }
 }
 

@@ -17,14 +17,24 @@ describe('home rows', () => {
     series: { categories: [{ id: 'n', name: 'Anime' }], items: [item('anime show', 'series', 'n', 7)] },
   };
 
-  it('starts with what was opened last, then each category newest first, with no favorites row', () => {
+  it('starts with the series opened last, then each category newest first, with no favorites row', () => {
     let saved = toggleFavorite(emptySourceData(), catalogs.movie.items[0]);
     saved = addLatest(saved, catalogs.movie.items[2]);
     saved = addLatest(saved, catalogs.series.items[0]);
     const rows = buildHomeRows(catalogs, saved);
     expect(rows.map((r) => r.id)).toEqual(['recent', 'movie:a', 'series:n', 'movie:c']);
-    expect(rows[0].items.map((i) => i.name)).toEqual(['anime show', 'joke']);
+    // The movie stays out of it by default, but is still in the movies' own Latest.
+    expect(rows[0].items.map((i) => i.name)).toEqual(['anime show']);
+    expect(saved.latest.movie.map((i) => i.name)).toEqual(['joke']);
+    // Unless more kinds are ticked in Settings.
+    expect(buildHomeRows(catalogs, saved, ['movie', 'series'])[0].items.map((i) => i.name)).toEqual(['anime show', 'joke']);
+    expect(buildHomeRows(catalogs, saved, ['movie'])[0].items.map((i) => i.name)).toEqual(['joke']);
     expect(rows[1].items.map((i) => i.name)).toEqual(['new action', 'old action']);
+  });
+
+  it('does not put movies or channels in Recently opened', () => {
+    const rows = buildHomeRows(catalogs, addLatest(emptySourceData(), catalogs.movie.items[0]));
+    expect(rows.map((r) => r.id)).toEqual(['movie:a', 'series:n', 'movie:c']);
   });
 
   it('shows only categories on a new playlist, pinned ones first, with no mixed latest row', () => {

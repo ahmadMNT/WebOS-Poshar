@@ -101,6 +101,23 @@ function General() {
         {['A', 'B', 'C', 'ا', 'ب'].map((letter) => <span key={letter} class="key-sample key">{letter}</span>)}
       </div>
 
+      <h3>{t('homeRecent')}</h3>
+      <div class="chips" data-zone="home-recent">
+        {(['movie', 'series', 'live'] as const).map((kind) => {
+          const on = data.homeRecent.indexOf(kind) >= 0;
+          return (
+            <Focusable key={kind} class={on ? 'chip chosen' : 'chip'} current={on}
+              onClick={() => setData({ ...getData(), homeRecent: on ? data.homeRecent.filter((k) => k !== kind) : data.homeRecent.concat(kind) })}>
+              {on ? '✓ ' : ''}{t(kind === 'movie' ? 'movies' : kind === 'series' ? 'series' : 'liveTv')}
+            </Focusable>
+          );
+        })}
+      </div>
+
+      <h3>{t('newBanner')} <small>{t('newBannerHelp')}</small></h3>
+      <Choices zone="new-banner" options={['on', 'off'] as const} value={data.newBanner ? 'on' : 'off'}
+        label={(state) => t(state)} onPick={(state) => setData({ ...getData(), newBanner: state === 'on' })} />
+
       <ImageCache />
     </>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addLatest, addSearched, emptySourceData, recentlyOpened, removeLatest, seriesResume, type SourceData,
+  addLatest, addSearched, emptySourceData, homeRecent, recentKinds, recentlyOpened, removeLatest, seriesResume, type SourceData,
 } from '../src/store/data';
 import type { Episode, Item } from '../src/types';
 
@@ -50,6 +50,21 @@ describe('removing from Latest', () => {
     data = removeLatest(data, item('b'));
     expect(data.latest.movie.map((i) => i.id)).toEqual(['c', 'a']);
     expect(recentlyOpened(data).map((i) => i.id)).toEqual(['c', 'a']);
+    // Home only shows series unless it is set to show everything.
+    expect(homeRecent(data)).toEqual([]);
+    expect(homeRecent(data, ['movie', 'live']).map((i) => i.id)).toEqual(['c', 'a']);
+    expect(recentKinds('all')).toEqual(['movie', 'series', 'live']);
+    expect(recentKinds(undefined)).toEqual(['series']);
+    expect(recentKinds(['live', 'bogus'])).toEqual(['live']);
+  });
+
+  it('takes a series out of Home too', () => {
+    const show = (id: string): Item => ({ ...item(id), kind: 'series' });
+    let data = emptySourceData();
+    for (const id of ['a', 'b', 'c']) data = addLatest(data, show(id));
+    expect(homeRecent(data).map((i) => i.id)).toEqual(['c', 'b', 'a']);
+    data = removeLatest(data, show('b'));
+    expect(homeRecent(data).map((i) => i.id)).toEqual(['c', 'a']);
   });
 
   it('stays removed when it was the only one', () => {

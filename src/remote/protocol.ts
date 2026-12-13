@@ -58,8 +58,11 @@ export interface RemoteTv {
   channels(): Promise<{ recent: RemoteTitle[]; favorites: RemoteTitle[] }>;
   search(query: string): Promise<RemoteTitle[]>;
   play(id: string, kind: Kind): Promise<void>;
-  playlists(): { id: string; name: string; type: Source['type']; active: boolean }[];
+  /** The password is never sent back: the phone leaves it empty to keep it. */
+  playlists(): { id: string; name: string; type: Source['type']; active: boolean; address: string; username: string }[];
   addPlaylist(playlist: NewPlaylist): Promise<void>;
+  /** Changes a saved playlist. An empty password keeps the one it has. */
+  updatePlaylist(id: string, playlist: NewPlaylist): Promise<void>;
   removePlaylist(id: string): void;
 }
 
@@ -80,6 +83,14 @@ const oneOf = <T extends string>(list: readonly T[], value: unknown): T => {
 const number = (value: unknown) => (typeof value === 'number' && isFinite(value) ? value : 0);
 const words = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
+const newPlaylist = (p: any): NewPlaylist => ({
+  type: oneOf(['m3u', 'xtream'] as const, p.type),
+  name: words(p.name),
+  address: words(p.address),
+  username: words(p.username),
+  password: words(p.password),
+});
+
 async function run(tv: RemoteTv, method: string, p: any): Promise<unknown> {
   switch (method) {
     case 'state': return tv.state();
@@ -93,14 +104,8 @@ async function run(tv: RemoteTv, method: string, p: any): Promise<unknown> {
     case 'search': return words(p.query) ? tv.search(words(p.query)) : [];
     case 'play': return tv.play(String(p.id), oneOf(['live', 'movie', 'series'] as const, p.kind));
     case 'playlists': return tv.playlists();
-    case 'addPlaylist':
-      return tv.addPlaylist({
-        type: oneOf(['m3u', 'xtream'] as const, p.type),
-        name: words(p.name),
-        address: words(p.address),
-        username: words(p.username),
-        password: words(p.password),
-      });
+    case 'addPlaylist': return tv.addPlaylist(newPlaylist(p));
+    case 'updatePlaylist': return tv.updatePlaylist(String(p.id), newPlaylist(p));
     case 'removePlaylist': return tv.removePlaylist(String(p.id));
     default: throw new Error('bad request');
   }
