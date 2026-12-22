@@ -33,6 +33,7 @@ export function Shelf<T>({ items, keyOf, render, cellWidth, cellHeight, gap, vis
           return (
             <div
               key={keyOf(item)}
+              data-key={keyOf(item)}
               class={index < start ? 'cell gone' : 'cell'}
               data-off={index < start || index >= start + visible ? '' : undefined}
               style={{

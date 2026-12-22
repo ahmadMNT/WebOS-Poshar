@@ -18,6 +18,11 @@ export function focusFromPointer(element: Element) {
   byPointer = false;
 }
 
+/** Hovering selects what is under the pointer, except on screens that ask for a click (data-no-hover). */
+export function hover(element: Element) {
+  if (element !== document.activeElement && !element.closest('[data-no-hover]')) focusFromPointer(element);
+}
+
 /** True inside a focus handler when hovering caused it, so hovering needn't act like choosing. */
 export const focusedByPointer = () => byPointer;
 
@@ -61,7 +66,9 @@ export function moveFocus(direction: Direction) {
   focusElement(target);
 }
 
-/* Holding OK runs a second action (favorite, pin). */
+export const HOLD_AFTER = 600;
+
+/* Holding OK runs a second action (favorite, pin, remove). */
 export const holdActions = new WeakMap<Element, () => void>();
 let pending: { element: HTMLElement; timer: number } | null = null;
 
@@ -76,7 +83,7 @@ export function pressOk(repeated: boolean) {
     timer: window.setTimeout(() => {
       pending = null;
       holdActions.get(element)?.();
-    }, 600),
+    }, HOLD_AFTER),
   };
 }
 

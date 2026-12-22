@@ -1,20 +1,23 @@
 /** The highlighted title on top; below it what you opened last and the newest of each category. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { focusedByPointer } from '../nav/focus';
+import { focusDefault, focusElement, focusedByPointer } from '../nav/focus';
 import { openItem, useRouter } from '../router';
 import { episodeOpened, isFavorite, resumePosition, seriesResume } from '../store/data';
 import { buildHomeRows, type HomeCatalogs, type HomeRow } from '../store/home';
-import { addLatest, sourceData, useData } from '../store/store';
+import { addLatest, removeLatest, sourceData, useData } from '../store/store';
 import type { Item } from '../types';
-import { Picture, favorite } from '../ui/Cards';
+import { Corner, Picture, favorite } from '../ui/Cards';
 import { Backdrop, Info, Loading, Problem, activeLibrary, useAsync, useAutoFocus, useDetails } from '../ui/common';
 import { toast } from '../ui/toast';
 import { Focusable } from '../ui/Focusable';
 import { HeartIcon } from '../ui/icons';
 import { Shelf } from '../ui/Shelf';
+import { homeCards } from '../ui/sizes';
 
-const ROW_HEIGHT = 248;
+/** The row's name above the cards, and the space below them. */
+const ROW_EXTRA = 84;
+const keyOf = (item: Item) => `${item.kind}:${item.id}`;
 
 /** Movies and series; channels only when the playlist has nothing else. */
 async function loadCatalogs(): Promise<HomeCatalogs> {
@@ -122,8 +125,30 @@ export function Home({ active }: { active: boolean }) {
     router.push({ name: 'player', item: shown, queue: shown.kind === 'live' ? channelsOf(rows[current].items) : undefined });
   };
 
+  const cards = homeCards(app.itemSize);
+  const rowHeight = cards.cellHeight + ROW_EXTRA;
+
+  const removeRecent = (item: Item, row: HomeRow) => {
+    const index = row.items.findIndex((i) => keyOf(i) === keyOf(item));
+    const neighbour = row.items[index + 1] ?? row.items[index - 1];
+    removeLatest(item);
+    toast(t('removedLatest', { name: item.name }));
+    // Keep the focus where the removed card was.
+    if (!neighbour) {
+      setHighlighted(undefined);
+      setRowId(undefined);
+    }
+    setTimeout(() => {
+      const cells = Array.from(screen.current?.querySelectorAll<HTMLElement>('[data-zone="row-recent"] [data-key]') ?? []);
+      const cell = neighbour && cells.find((c) => c.dataset.key === keyOf(neighbour));
+      if (cell) focusElement(cell.querySelector('.f'));
+      else focusDefault(screen.current);
+    }, 60);
+  };
+
   return (
-    <div ref={screen}>
+    // The pointer picks things here by clicking: hovering would keep changing the title on top.
+    <div ref={screen} data-no-hover>
       <Backdrop item={shown} details={details} />
       <div class="home-hero">
         <Info item={shown} details={details} small />
@@ -138,29 +163,28 @@ export function Home({ active }: { active: boolean }) {
       </div>
 
       <div class="home-rows">
-        <div class="home-rows-inner" style={{ transform: `translateY(${-current * ROW_HEIGHT}px)` }}>
+        <div class="home-rows-inner" style={{ transform: `translateY(${-current * rowHeight}px)` }}>
           {rows.map((row, index) =>
             // Only the rows around the screen are drawn: a playlist can have hundreds of categories.
             index < current - 1 || index > current + 2 ? null : (
               <div key={row.id} class={index < current ? 'home-row gone' : 'home-row'}
-                style={{ top: `${index * ROW_HEIGHT}px` }}
+                style={{ top: `${index * rowHeight}px` }}
                 onFocusCapture={() => !focusedByPointer() && setRowId(row.id)}>
                 <div class="label">{rowTitle(row)}</div>
                 <Shelf
                   zone={`row-${row.id}`}
                   items={row.items}
-                  keyOf={(item) => `${item.kind}:${item.id}`}
-                  cellWidth={270}
-                  cellHeight={164}
-                  gap={26}
-                  visible={6}
+                  keyOf={keyOf}
+                  {...cards}
                   render={(item) => (
                     <Focusable class="card wide" onFocus={() => setHighlighted(item)}
                       onClick={() => openItem(router, item, channelsOf(row.items))}
-                      onHold={() => favorite(item, isFavorite(saved, item))}>
+                      onHold={() => (row.type === 'recent' ? removeRecent(item, row) : favorite(item, isFavorite(saved, item)))}>
                       <Picture src={item.backdrop ?? item.image} name={item.name} contain={item.kind === 'live'} />
                       <span class="card-name">{item.name}</span>
-                      {isFavorite(saved, item) && <span class="heart on"><HeartIcon /></span>}
+                      {row.type === 'recent'
+                        ? <Corner item={item} isFavorite={isFavorite(saved, item)} onRemove={() => removeRecent(item, row)} />
+                        : isFavorite(saved, item) && <span class="heart on"><HeartIcon /></span>}
                       {row.type === 'category' && isNew(item) && <span class="ribbon">{t('newLabel')}</span>}
                     </Focusable>
                   )}

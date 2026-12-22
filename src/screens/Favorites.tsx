@@ -5,11 +5,13 @@ import { openItem, useRouter } from '../router';
 import { sourceData, useData } from '../store/store';
 import { PosterCard } from '../ui/Cards';
 import { useAutoFocus } from '../ui/common';
+import { favoriteCells } from '../ui/sizes';
 import { VirtualGrid } from '../ui/VirtualGrid';
 
 export function Favorites({ active }: { active: boolean }) {
   const router = useRouter();
-  const saved = sourceData(useData());
+  const data = useData();
+  const saved = sourceData(data);
   const screen = useRef<HTMLDivElement>(null);
   const items = saved.favorites;
   useAutoFocus(screen, active, items.length > 0);
@@ -24,10 +26,7 @@ export function Favorites({ active }: { active: boolean }) {
           zone="titles"
           items={items}
           keyOf={(i) => `${i.kind}:${i.id}`}
-          columns={7}
-          cellWidth={220}
-          cellHeight={316}
-          rows={2}
+          {...favoriteCells(data.itemSize)}
           height={760}
           render={(item, index) => (
             <PosterCard item={item} isFavorite autoFocus={index === 0}

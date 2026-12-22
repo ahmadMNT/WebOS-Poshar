@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>JPtv icon, full tile</title>
+<style>
+  body { margin: 0; padding: 40px; background: #191919; color: #eee; font: 15px/1.5 -apple-system, "Segoe UI", sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 24px; } p { margin: 0; color: #aaa; }
+  .row { display: flex; flex-wrap: wrap; gap: 36px; margin-top: 32px; align-items: flex-end; }
+  figure { margin: 0; } figcaption { margin-top: 12px; color: #bbb; }
+  img { display: block; }
+  .tv { padding: 26px; border-radius: 14px; background: linear-gradient(135deg, #28465c, #532d4c); }
+  .adaptive { position: relative; width: 150px; height: 150px; overflow: hidden; }
+  /* Android shows the middle 72 of 108 units of each layer. */
+  .adaptive img { position: absolute; width: 150%; height: 150%; left: -25%; top: -25%; }
+</style>
+<h1>JPtv icon: fills the whole tile</h1>
+<p>These are the real files each app now ships with. Redraw them with: swift scripts/icon.swift</p>
+<div class="row">
+  <figure><img src="../mobile/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/icon.png" width="190" style="border-radius:22.5%"><figcaption>iPhone and iPad</figcaption></figure>
+  <figure><div class="adaptive" style="border-radius:50%"><img src="../mobile/androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png"><img src="../mobile/androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher_letters.png"></div><figcaption>Android phone (round)</figcaption></figure>
+  <figure><div class="adaptive" style="border-radius:28%"><img src="../mobile/androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png"><img src="../mobile/androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher_letters.png"></div><figcaption>Android phone (Samsung shape)</figcaption></figure>
+</div>
+<div class="row">
+  <figure><div class="tv"><img src="../webos/largeIcon.png"></div><figcaption>LG TV (130 px)</figcaption></figure>
+  <figure><div class="tv"><img src="../webos/icon.png"></div><figcaption>LG TV (80 px)</figcaption></figure>
+  <figure><div class="tv"><img src="../android/app/src/main/res/drawable-xhdpi/banner.png"></div><figcaption>Android TV banner</figcaption></figure>
+  <figure><div class="tv"><img src="../tizen/icon.png" width="256"></div><figcaption>Samsung TV</figcaption></figure>
+</div>

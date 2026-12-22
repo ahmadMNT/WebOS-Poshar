@@ -48,8 +48,8 @@ private fun time(seconds: Double): CValue<CMTime> = CMTimeMakeWithSeconds(second
 private fun CValue<CMTime>.seconds(): Double = CMTimeGetSeconds(this).let { if (it.isFinite() && it > 0) it else 0.0 }
 
 /**
- * Apple's player gives picture in picture, but can't open MKV or raw TS files. Those go to VLC instead,
- * and so does anything Apple's player turns out not to open.
+ * Apple's player can't open MKV or raw TS files. Those go to VLC instead, and so does anything
+ * Apple's player turns out not to open. Both can shrink into the picture-in-picture window.
  */
 class IosVideoPlayer : VideoPlayer() {
     private val player = AVPlayer()
@@ -91,7 +91,7 @@ class IosVideoPlayer : VideoPlayer() {
             }
         } else null
 
-    override val canPictureInPicture: Boolean get() = pip != null && !vlcActive
+    override val canPictureInPicture: Boolean get() = if (vlcActive) vlc?.canPictureInPicture == true else pip != null
 
     init {
         // Plays with the ringer switched off, and keeps playing in the little window.
@@ -130,6 +130,7 @@ class IosVideoPlayer : VideoPlayer() {
     private fun vlcState(engine: NativePlayer): PlayerState {
         val audioSelected = engine.audioSelected()
         val subtitleSelected = engine.subtitleSelected()
+        wantsToPlay = !engine.paused
         return PlayerState(
             position = if (engine.ready) engine.position else state.position,
             duration = engine.duration,
@@ -140,6 +141,7 @@ class IosVideoPlayer : VideoPlayer() {
             ended = engine.ended,
             audio = engine.audioNames().mapIndexed { i, name -> Track(i.toString(), name, i == audioSelected) },
             subtitles = engine.subtitleNames().mapIndexed { i, name -> Track(i.toString(), name, i == subtitleSelected) },
+            inPictureInPicture = engine.inPictureInPicture,
         )
     }
 
@@ -239,7 +241,6 @@ class IosVideoPlayer : VideoPlayer() {
     override fun play() {
         wantsToPlay = true
         if (vlcActive) {
-            if (state.ended) vlc?.seek(0.0)
             vlc?.resume()
             vlc?.speed(speed)
             refresh()
@@ -277,7 +278,7 @@ class IosVideoPlayer : VideoPlayer() {
     }
 
     override fun enterPictureInPicture() {
-        if (!vlcActive) pip?.startPictureInPicture()
+        if (vlcActive) vlc?.enterPictureInPicture() else pip?.startPictureInPicture()
     }
 
     override fun release() {

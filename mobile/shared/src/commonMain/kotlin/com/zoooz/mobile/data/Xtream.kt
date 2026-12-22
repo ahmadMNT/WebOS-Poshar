@@ -10,6 +10,8 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 typealias GetJson = suspend (String) -> JsonElement
 
@@ -193,3 +195,22 @@ suspend fun loadDetails(source: Source, item: Item, getJson: GetJson): Details {
         episodes = if (series) toEpisodes(source, data["episodes"]) else emptyList(),
     )
 }
+
+/** Guide titles arrive as base64 of UTF-8; a few servers send plain text. */
+@OptIn(ExperimentalEncodingApi::class)
+private fun decoded(raw: String): String = try {
+    Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(raw).decodeToString(throwOnInvalidSequence = true).trim()
+} catch (e: Exception) {
+    raw
+}
+
+/** What is on a channel now and next. Empty when the provider has no guide for it. */
+suspend fun loadGuide(source: Source, channel: Item, getJson: GetJson): List<Program> =
+    getJson(apiUrl(source, "get_short_epg", mapOf("stream_id" to channel.id, "limit" to "6"))).obj()["epg_listings"].objects()
+        .mapNotNull {
+            val title = it["title"].text()?.let(::decoded).orEmpty()
+            val start = it["start_timestamp"].raw()?.toLongOrNull() ?: return@mapNotNull null
+            val end = it["stop_timestamp"].raw()?.toLongOrNull() ?: return@mapNotNull null
+            if (title.isEmpty() || end <= start) null else Program(title, start, end)
+        }
+        .sortedBy { it.start }

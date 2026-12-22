@@ -1,7 +1,7 @@
 /**
  * Full-screen video.
  *
- * Movies and series: a progress bar you can select (◀ ▶ move through it) and icon buttons:
+ * Movies and series: a progress bar you can select (◀ ▶ pick a moment, OK goes there) and icon buttons:
  * episodes, restart, previous, play/pause, next, subtitles, audio. A series moves on to the next episode
  * by itself, and offers a button to do so just before the end.
  *
@@ -41,6 +41,8 @@ interface Props {
 type Mode = 'hidden' | 'peek' | 'controls';
 type Menu = 'skip' | 'audio' | 'subtitles';
 const HIDE_AFTER = 5000;
+/** The title and the hint about the remote's buttons, shown when something starts. */
+const PEEK_FOR = 3000;
 const GIVE_UP_AFTER = 20000;
 /** The "Next episode" button appears this close to the end (less for very short videos). */
 const NEXT_OFFER_SECONDS = 60;
@@ -76,6 +78,9 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
   const finishedId = useRef('');
   /** Set when the controls open because of ◀ ▶, so the progress bar gets the focus. */
   const focusBar = useRef(false);
+  /** The moment picked on the progress bar with ◀ ▶. Nothing loads until OK is pressed. */
+  const picked = useRef<number | null>(null);
+  const [hint, setHint] = useState(true);
 
   const live = item.kind === 'live';
   const url = episode?.url ?? item.url;
@@ -141,9 +146,19 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
     const timer = setTimeout(() => {
       setMode('hidden');
       setMenu(null);
-    }, menu ? HIDE_AFTER * 2 : HIDE_AFTER);
+      picked.current = null;
+    }, mode === 'peek' ? PEEK_FOR : menu || picked.current !== null ? HIDE_AFTER * 2 : HIDE_AFTER);
     return () => clearTimeout(timer);
   }, [mode, paused, browsing, menu, activity, progressId]);
+
+  // The hint has its own clock: while paused, or skipping again and again, the rest stays but it goes.
+  const peeking = mode === 'peek';
+  useEffect(() => {
+    if (!peeking) return;
+    setHint(true);
+    const timer = setTimeout(() => setHint(false), PEEK_FOR);
+    return () => clearTimeout(timer);
+  }, [peeking, progressId]);
 
   // Place the focus when the controls open or the error message appears, and only then:
   // buffering after a skip must not pull it off the progress bar.
@@ -184,10 +199,33 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
     toast(live && direction > 0 && target >= end - 4 ? t('backToLive') : moved);
   };
 
+  /** Moves the dot on the progress bar without moving the video, so it can be pressed many times in a row. */
+  const pickMoment = (direction: 1 | -1) => {
+    const player = video.current!;
+    const { start, end } = playableRange(player);
+    touch();
+    if (end <= start) return;
+    picked.current = seekTarget(picked.current ?? player.currentTime, direction * getData().skipSeconds, start, end - 1);
+  };
+
+  const goToPicked = () => {
+    if (picked.current === null) return;
+    video.current!.currentTime = picked.current;
+    picked.current = null;
+    touch();
+  };
+
+  const forgetPicked = () => {
+    if (picked.current === null) return;
+    picked.current = null;
+    touch();
+  };
+
   /** The pointer can click anywhere on the progress bar to jump there. */
   const seekTo = (event: MouseEvent) => {
-    // OK on the remote also "clicks", but with no position: it plays or pauses instead.
-    if (!event.detail) return togglePlay();
+    // OK on the remote also "clicks", but with no position: it goes to the picked moment, or plays and pauses.
+    if (!event.detail) return picked.current === null ? togglePlay() : goToPicked();
+    picked.current = null;
     const bar = (event.currentTarget as HTMLElement).querySelector('.bar')!.getBoundingClientRect();
     const share = Math.min(1, Math.max(0, (event.clientX - bar.left) / bar.width));
     if (duration) video.current!.currentTime = share * duration;
@@ -210,6 +248,7 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
   };
 
   const startFresh = () => {
+    picked.current = null;
     setAttempt(0);
     setPaused(false);
     setMenu(null);
@@ -287,6 +326,13 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
   };
 
   useKeys((key) => {
+    if (picked.current !== null) {
+      if (key === 'play' || key === 'playpause') {
+        goToPicked();
+        return video.current!.play()?.catch(() => {}), true;
+      }
+      if (key === 'forward' || key === 'rewind') return pickMoment(key === 'forward' ? 1 : -1), true;
+    }
     if (key === 'play') return video.current!.play()?.catch(() => {}), true;
     if (key === 'pause') return video.current!.pause(), true;
     if (key === 'playpause') return togglePlay(), true;
@@ -302,13 +348,14 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
     if (mode === 'controls') {
       touch();
       if (key === 'back') {
-        if (menu) setMenu(null);
+        if (picked.current !== null) forgetPicked();
+        else if (menu) setMenu(null);
         else setMode('hidden');
         return true;
       }
-      // On the progress bar, left and right move through the video.
-      if ((key === 'left' || key === 'right') && document.activeElement?.classList.contains('seekbar')) {
-        return skip(key === 'right' ? 1 : -1), true;
+      // On the progress bar, left and right pick a moment; OK goes there.
+      if ((key === 'left' || key === 'right') && (picked.current !== null || document.activeElement?.classList.contains('seekbar'))) {
+        return pickMoment(key === 'right' ? 1 : -1), true;
       }
       if ((key === 'up' || key === 'down') && !menu && live) return zap(key === 'up' ? 1 : -1), true;
       return false;
@@ -317,8 +364,10 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
     if (offerNext && key === 'ok') return playEpisode(nextEpisode!, true), true;
     if (offerNext && key === 'back') return setDeclined(true), true;
     if (key === 'left' || key === 'right') {
-      if (!live) openControls(true);
-      return skip(key === 'right' ? 1 : -1), true;
+      const direction = key === 'right' ? 1 : -1;
+      if (live) return skip(direction), true;
+      openControls(true);
+      return pickMoment(direction), true;
     }
     if (key === 'ok') return openControls(), true;
     if (key === 'up' || key === 'down') {
@@ -338,9 +387,11 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
   }), active);
 
   const behind = Math.max(0, range.end - position);
+  const shown = picked.current ?? position;
+  const percent = (part: number) => `${Math.min(100, Math.max(0, part * 100))}%`;
   const share = live
     ? (range.end > range.start ? (position - range.start) / (range.end - range.start) : 1)
-    : (duration ? position / duration : 0);
+    : (duration ? shown / duration : 0);
   const favoriteNow = isFavorite(saved, item);
   const tracks = stream.current?.tracks();
   const hasAudio = (tracks?.audio.length ?? 0) > 1;
@@ -366,8 +417,17 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
 
   const timeline = (
     <>
-      <span>{live ? (behind > 12 ? t('behind', { time: formatTime(behind) }) : `● ${t('liveTag')}`) : formatTime(position)}</span>
-      <div class="bar"><i style={{ width: `${Math.min(100, Math.max(0, share * 100))}%` }} /></div>
+      <span>{live ? (behind > 12 ? t('behind', { time: formatTime(behind) }) : `● ${t('liveTag')}`) : formatTime(shown)}</span>
+      <div class="bar">
+        <i style={{ width: percent(share) }} />
+        {picked.current !== null && duration > 0 && (
+          <>
+            {/* Where the video still is, and where OK would take it. */}
+            <b style={{ left: percent(position / duration) }} />
+            <em style={{ left: percent(share) }}>{formatTime(shown)} · OK</em>
+          </>
+        )}
+      </div>
       <span>{live ? t('liveTag') : formatTime(duration)}</span>
     </>
   );
@@ -453,7 +513,7 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
 
             {/* Time runs left to right in every language. */}
             {!live && mode === 'controls' ? (
-              <div dir="ltr">
+              <div dir="ltr" onBlurCapture={forgetPicked}>
                 <Focusable class="timeline seekbar" onClick={seekTo}>
                   {timeline}
                 </Focusable>
@@ -464,8 +524,8 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
 
             {mode !== 'controls' ? (
               <p class="osd-hint">
-                {t('controlsHint', { step: formatStep(step) })}
-                {live && queue && queue.length > 1 ? ` · ${t('zapHint')}` : ''}
+                {hint && t('controlsHint', { step: formatStep(step) })}
+                {hint && live && queue && queue.length > 1 ? ` · ${t('zapHint')}` : ''}
               </p>
             ) : live ? (
               <div class="controls" data-zone="controls" dir="ltr">

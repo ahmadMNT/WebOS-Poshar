@@ -1,13 +1,16 @@
 import { t } from '../i18n';
 import { getJson, getText } from '../platform/http';
-import type { Catalog, Details, Item, Kind, Source } from '../types';
+import type { Catalog, Details, Item, Kind, Program, Source } from '../types';
+import { guideKeeper } from './guide';
 import { buildM3uLibrary, parseM3uInChunks, type M3uLibrary } from './m3u';
-import { loadCatalog, loadDetails, normalizeServer, signIn } from './xtream';
+import { loadCatalog, loadDetails, loadGuide, normalizeServer, signIn } from './xtream';
 
 /** One interface over both playlist types. Results are kept in memory until the app closes. */
 export interface Library {
   catalog(kind: Kind): Promise<Catalog>;
   details(item: Item): Promise<Details>;
+  /** What is on a channel now and next. M3U playlists don't have it. */
+  guide(channel: Item): Promise<Program[]>;
 }
 
 /** Remembers a successful result; a failed one is forgotten so "Retry" really retries. */
@@ -35,6 +38,7 @@ function createLibrary(source: Source): Library {
     return {
       catalog: async (kind) => (await load())[kind],
       details: async (item) => ({ episodes: (await load()).episodes.get(item.id) }),
+      guide: async () => [],
     };
   }
 
@@ -42,6 +46,7 @@ function createLibrary(source: Source): Library {
   return {
     catalog: (kind) => remember(catalogs, kind, () => loadCatalog(source, kind, getJson)),
     details: (item) => remember(details, `${item.kind}:${item.id}`, () => loadDetails(source, item, getJson)),
+    guide: guideKeeper((channel) => loadGuide(source, channel, getJson)),
   };
 }
 

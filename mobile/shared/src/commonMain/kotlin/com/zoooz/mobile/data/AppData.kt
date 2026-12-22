@@ -37,6 +37,15 @@ enum class SubtitleSize(val scale: Float) { SMALL(0.75f), MEDIUM(1f), LARGE(1.4f
 @Serializable
 enum class Appearance { DARK, LIGHT }
 
+/** How big titles, or the cards they sit on, are drawn. */
+@Serializable
+enum class ViewSize(val titleScale: Float, val itemScale: Float) {
+    SMALL(.88f, .7f), NORMAL(1f, 1f), LARGE(1.2f, 1.3f), HUGE(1.45f, 1.6f)
+}
+
+@Serializable
+enum class ChannelLayout { GRID, LIST }
+
 @Serializable
 data class AppData(
     val sources: List<Source> = emptyList(),
@@ -46,6 +55,10 @@ data class AppData(
     val skipSeconds: Int = 10,
     val language: Language = Language.EN,
     val subtitleSize: SubtitleSize = SubtitleSize.MEDIUM,
+    val titleSize: ViewSize = ViewSize.NORMAL,
+    val itemSize: ViewSize = ViewSize.NORMAL,
+    /** How Live TV shows its channels. The list also says what is on now. */
+    val channelLayout: ChannelLayout = ChannelLayout.GRID,
     /** A NEW corner on favorite series whose newest episode has not been watched. */
     val newBanner: Boolean = true,
     /** The kinds Home's "Recently opened" row holds, as ticked in Settings. */

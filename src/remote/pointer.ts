@@ -1,5 +1,5 @@
 /** The on-screen pointer that the phone moves in mouse mode. It acts like a mouse. */
-import { focusFromPointer, holdActions } from '../nav/focus';
+import { focusFromPointer, holdActions, hover } from '../nav/focus';
 
 // Positions are in the app's own 1920×1080 picture, whatever size the screen is.
 let x = 960;
@@ -37,9 +37,7 @@ export function movePointer(dx: number, dy: number) {
   show();
   const target = under().element?.closest('.f');
   // Hovering moves the highlight, except while typing: that would close the keyboard.
-  if (target && target !== document.activeElement && !(document.activeElement instanceof HTMLInputElement)) {
-    focusFromPointer(target);
-  }
+  if (target && !(document.activeElement instanceof HTMLInputElement)) hover(target);
 }
 
 export function clickPointer() {

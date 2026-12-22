@@ -1,4 +1,4 @@
-/** Live TV, Movies and Series: categories on the side, three rows of titles next to them. */
+/** Live TV, Movies and Series: categories on the side, titles next to them. Live TV can also be a list with a preview. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t, type Word } from '../i18n';
 import { focusDefault, focusedByPointer } from '../nav/focus';
@@ -7,9 +7,11 @@ import { ALL, FAVORITES, LATEST, isFavorite, itemsInCategory, sidebarCategories,
 import { removeLatest, sourceData, updateSourceData, useData } from '../store/store';
 import type { Item, Kind } from '../types';
 import { ChannelCard, PosterCard } from '../ui/Cards';
+import { ChannelList } from '../ui/ChannelList';
 import { Loading, Problem, activeLibrary, useAsync, useAutoFocus } from '../ui/common';
 import { Focusable } from '../ui/Focusable';
 import { ClockIcon, HeartIcon, PinIcon } from '../ui/icons';
+import { channelCells, posterCells } from '../ui/sizes';
 import { toast } from '../ui/toast';
 import { VirtualGrid } from '../ui/VirtualGrid';
 
@@ -21,7 +23,8 @@ const nameOf = (c: CategoryEntry) => (c.builtIn ? t(BUILT_IN[c.id]) : c.name);
 
 export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
   const router = useRouter();
-  const saved = sourceData(useData());
+  const app = useData();
+  const saved = sourceData(app);
   const catalog = useAsync(() => activeLibrary().catalog(kind), [kind]);
   const [chosen, setChosen] = useState<string>(() => saved.pinned[kind][0] ?? ALL);
   const [focusRequest, setFocusRequest] = useState<{ key: string; at: number } | null>(null);
@@ -80,6 +83,8 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
     else setTimeout(() => focusDefault(screen.current), 60);
   };
   const removable = chosen === LATEST;
+  const asList = kind === 'live' && app.channelLayout === 'list';
+  const categoryName = (item: Item) => categories.find((c) => c.id === item.categoryId)?.name ?? '';
 
   return (
     <div ref={screen}>
@@ -119,7 +124,7 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
         />
       </div>
 
-      <div class="main" ref={main}>
+      <div class={asList ? 'main as-list' : 'main'} ref={main}>
         <div class="main-head">
           <h2>{nameOf(current)}</h2>
           <small>{t(COUNT[kind], { n: items.length })}</small>
@@ -128,24 +133,23 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
               <PinIcon filled={current.pinned} />
             </Focusable>
           )}
-          <span class="head-hint">{t(removable ? 'latestHint' : 'holdHint')}</span>
+          {!asList && <span class="head-hint">{t(removable ? 'latestHint' : 'holdHint')}</span>}
         </div>
 
         {items.length === 0 ? (
           <p class="empty">
             {t(chosen === FAVORITES ? 'noFavorites' : chosen === LATEST ? 'noLatest' : 'emptyCategory')}
           </p>
+        ) : asList ? (
+          <ChannelList key={chosen} items={items} itemSize={app.itemSize} saved={saved} active={active} categoryName={categoryName}
+            focusRequest={titleRequest} onOpen={(item) => openItem(router, item, items)} onRemove={removable ? remove : undefined} />
         ) : kind === 'live' ? (
           <VirtualGrid
             key={chosen}
             zone="titles"
             items={items}
             keyOf={(i) => i.id}
-            columns={4}
-            cellWidth={308}
-            cellHeight={248}
-            gapY={20}
-            rows={3}
+            {...channelCells(app.itemSize)}
             height={824}
             focusRequest={titleRequest}
             render={(item, index) => (
@@ -159,12 +163,7 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
             zone="titles"
             items={items}
             keyOf={(i) => i.id}
-            columns={5}
-            cellWidth={248}
-            cellHeight={256}
-            gapX={22}
-            gapY={18}
-            rows={3}
+            {...posterCells(app.itemSize)}
             height={824}
             focusRequest={titleRequest}
             render={(item, index) => (

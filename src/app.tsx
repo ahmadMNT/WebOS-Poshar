@@ -20,6 +20,7 @@ import { activeSource, getData, useData } from './store/store';
 import { Focusable } from './ui/Focusable';
 import { GearIcon, SearchIcon } from './ui/icons';
 import { Mark } from './ui/Mark';
+import { applySizes } from './ui/sizes';
 import { applyTheme } from './ui/theme';
 import { Toast } from './ui/toast';
 
@@ -99,6 +100,7 @@ export function App() {
   }, []);
 
   useEffect(() => applyTheme(data.theme, data.appearance), [data.theme, data.appearance]);
+  useEffect(() => applySizes(data.titleSize, data.itemSize), [data.titleSize, data.itemSize]);
 
   // Listens for the phone remote, if it has been turned on.
   useEffect(() => setupRemote((link) => remoteTv(router, link)), []);

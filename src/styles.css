@@ -90,11 +90,11 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .picture { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .picture.contain { object-fit: contain; padding: 10px; }
 .picture.blank { display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; }
-.card-name { unicode-bidi: plaintext; position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; font-size: 22px; font-weight: 700; background: linear-gradient(0deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, 0)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-name { unicode-bidi: plaintext; position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; font-size: calc(22px * var(--title-scale, 1)); font-weight: 700; background: linear-gradient(0deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, 0)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .channel { display: flex; flex-direction: column; align-items: center; justify-content: center; border-color: var(--line); background: linear-gradient(160deg, var(--panel-hi), var(--bg)); }
 .channel em { position: absolute; top: 10px; left: 16px; font-style: normal; font-size: 20px; color: var(--muted); }
-.channel-logo { width: 150px; height: 108px; border-radius: 20px; overflow: hidden; }
-.channel > span:not(.heart) { max-width: 270px; margin-top: 16px; font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.channel-logo { width: calc(150px * var(--item-scale, 1)); height: calc(108px * var(--item-scale, 1)); border-radius: 20px; overflow: hidden; }
+.channel > span:not(.heart) { max-width: 88%; margin-top: 16px; font-size: calc(24px * var(--title-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .heart { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .66); font-size: 26px; color: rgba(255, 255, 255, .45); opacity: 0; }
 .f:focus .heart, .heart.on { opacity: 1; }
 .heart.on { color: var(--g2); }
@@ -123,6 +123,59 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .head-hint { margin-left: auto; font-size: 20px; color: rgba(var(--tint-rgb), .45); }
 .empty { padding: 30px 20px; max-width: 900px; font-size: 28px; line-height: 1.5; color: var(--muted); }
 .page { position: absolute; left: 60px; top: 140px; width: 1800px; }
+
+/* ---------- live TV as a list ---------- */
+.main.as-list > .main-head { width: 600px; }
+.as-list .main-head h2 { max-width: 330px; font-family: "Playfair Display", "Tajawal", Georgia, serif; font-weight: 500; font-style: italic; }
+.as-list .main-head small { margin-right: 18px; }
+.channel-row { position: relative; display: flex; align-items: center; width: 100%; height: 100%; padding: 0 18px; border: 2px solid transparent; border-radius: 16px; }
+/* A thin line between channels, except around the selected one. */
+.channel-row::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--line); }
+.channel-row:focus { border-color: var(--g2); background: linear-gradient(100deg, rgba(var(--glow), .2), rgba(var(--glow), .08)); box-shadow: 0 0 30px rgba(var(--glow), .35); }
+.channel-row:focus::after { opacity: 0; }
+.channel-round { flex: 0 0 auto; width: calc(56px * var(--item-scale, 1)); height: calc(56px * var(--item-scale, 1)); max-height: 84px; max-width: 84px; border-radius: 50%; overflow: hidden; background: var(--soft); }
+.channel-round .picture.contain { padding: 6px; }
+.channel-round .picture.blank { font-size: 20px; }
+.channel-text { flex: 1; min-width: 0; margin: 0 20px; line-height: 1.2; }
+.channel-text span, .channel-text small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: left; }
+.channel-text span { font-size: calc(24px * var(--title-scale, 1)); font-weight: 600; }
+.channel-text small { margin-top: 3px; font-size: 19px; font-family: "Playfair Display", "Tajawal", Georgia, serif; font-style: italic; color: var(--muted); }
+.channel-row .heart { position: static; flex: 0 0 44px; height: 44px; background: none; color: var(--muted); }
+.channel-row .heart.on { color: var(--g2); }
+.channel-row .heart.remove { font-size: 22px; color: #fff; background: rgba(190, 40, 50, .88); }
+
+.preview { position: absolute; left: 620px; top: 0; width: 780px; }
+.preview-screen { position: relative; width: 780px; height: 439px; border-radius: 22px; overflow: hidden; background: #000; color: #fff; cursor: pointer; }
+.preview-screen video, .preview-shade { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.preview-screen video { opacity: 0; transition: opacity .4s; background: #000; }
+.preview-screen video.playing { opacity: 1; }
+.preview-logo { position: absolute; left: 50%; top: 105px; width: 200px; height: 130px; margin-left: -100px; border-radius: 18px; overflow: hidden; opacity: .5; }
+.preview-shade { background: linear-gradient(180deg, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, .62) 68%, rgba(0, 0, 0, .9)); }
+.preview-top { position: absolute; left: 26px; right: 26px; top: 20px; display: flex; align-items: center; justify-content: space-between; }
+.preview-top b { display: flex; align-items: center; font-size: 19px; letter-spacing: 4px; text-transform: uppercase; }
+.preview-top b::before { content: ""; width: 12px; height: 12px; margin-right: 12px; border-radius: 50%; background: var(--g2); box-shadow: 0 0 14px rgba(var(--glow), .9); }
+.preview-top i { max-width: 420px; font-family: "Playfair Display", "Tajawal", Georgia, serif; font-size: 23px; color: rgba(255, 255, 255, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview-bottom { position: absolute; left: 26px; right: 26px; bottom: 20px; }
+.preview-bottom small { font-size: 18px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--g2); }
+.preview-bottom h2, .preview-info h2 { font-family: "Playfair Display", "Tajawal", Georgia, serif; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview-bottom h2 { font-size: 40px; }
+.preview-bottom p { margin-top: 6px; font-size: 20px; color: rgba(255, 255, 255, .75); }
+.preview-bar { height: 4px; margin-top: 12px; border-radius: 4px; background: rgba(255, 255, 255, .22); }
+.preview-bar i { display: block; height: 100%; border-radius: 4px; background: var(--g2); }
+.preview-info { display: flex; align-items: flex-end; padding: 24px 4px 22px; border-bottom: 1px solid var(--line); }
+.preview-info > div:first-child { flex: 1; min-width: 0; }
+.preview-info small { display: block; font-size: 17px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+.preview-info > div:first-child small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview-info h2 { margin: 4px 0; font-size: 38px; }
+.preview-info p { font-size: 21px; color: var(--muted); }
+.preview-number { flex: 0 0 auto; margin-left: 34px; text-align: right; }
+.preview-number b { font-family: "Playfair Display", "Tajawal", Georgia, serif; font-size: 30px; font-weight: 500; }
+.preview h3 { margin: 20px 4px 6px; font-family: "Playfair Display", "Tajawal", Georgia, serif; font-size: 27px; font-weight: 500; font-style: italic; }
+.preview-next { display: flex; align-items: center; height: 58px; padding: 0 4px; border-bottom: 1px solid var(--line); font-size: 23px; }
+.preview-next:last-child { border-bottom: 0; }
+.preview-next b { flex: 0 0 110px; font-weight: 500; color: var(--g2); }
+.preview-next span { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview-none { padding: 8px 4px; font-size: 23px; color: var(--muted); }
 
 /* ---------- home and details ---------- */
 .home-hero { position: absolute; left: 80px; top: 132px; width: 960px; }
@@ -162,6 +215,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .key-sample { display: inline-block; min-width: 76px; height: 76px; margin: 0 12px 14px 0; border-radius: 14px; background: var(--soft); text-align: center; line-height: 76px; font-weight: 700; }
 .subtitle-preview { position: relative; width: 760px; height: 230px; margin-top: 6px; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #3b4252, #10131a); border: 2px solid var(--line); }
 .subtitle-preview span { position: absolute; left: 20px; right: 20px; text-align: center; font-weight: 600; text-shadow: 0 2px 4px #000, 0 0 2px #000; }
+.size-sample { margin-top: 22px; }
 .settings h3 { margin: 12px 0 12px; font-size: 29px; }
 .settings h3 small { margin-left: 14px; font-size: 22px; font-weight: 400; color: var(--muted); }
 .options { display: flex; }
@@ -241,6 +295,10 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .time-sample { width: 760px; margin-bottom: 6px; }
 .bar { flex: 1; height: 10px; margin: 0 24px; border-radius: 10px; background: rgba(255, 255, 255, .22); }
 .bar i { display: block; position: relative; height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--g3), var(--g1)); }
+/* While a moment is being picked: a mark where the video still is, and the picked time over the dot. */
+.bar { position: relative; }
+.bar b { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: #fff; }
+.bar em { position: absolute; bottom: 40px; transform: translateX(-50%); padding: 8px 22px; border-radius: 30px; font-style: normal; font-size: 30px; white-space: nowrap; color: var(--ink); background: linear-gradient(135deg, var(--g1), var(--g2)); }
 .controls { justify-content: center; margin-top: 28px; }
 .controls .f { margin: 0 7px; height: 70px; padding: 0 22px; font-size: 23px; }
 .timeline.seekbar { height: 64px; }
@@ -274,6 +332,13 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 #stage[dir="rtl"] .settings-panel { left: auto; right: 430px; }
 #stage[dir="rtl"] .key-sample { margin: 0 0 14px 12px; }
 #stage[dir="rtl"] .main { left: auto; right: 460px; }
+#stage[dir="rtl"] .preview { left: auto; right: 620px; }
+#stage[dir="rtl"] .channel-text span, #stage[dir="rtl"] .channel-text small { text-align: right; }
+#stage[dir="rtl"] .preview small, #stage[dir="rtl"] .preview-top b { letter-spacing: 0; }
+#stage[dir="rtl"] .preview-top b::before { margin-right: 0; margin-left: 12px; }
+#stage[dir="rtl"] .preview-bottom p { text-align: right; }
+#stage[dir="rtl"] .preview-number { margin-left: 0; margin-right: 34px; text-align: left; }
+#stage[dir="rtl"] .as-list .main-head small { margin: 0 18px; }
 #stage[dir="rtl"] .search-side { left: auto; right: 0; }
 #stage[dir="rtl"] .search-results { left: auto; right: 520px; }
 #stage[dir="rtl"] .home-hero, #stage[dir="rtl"] .details-hero { left: auto; right: 80px; }
@@ -325,6 +390,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .light .menu, .light .round:not(:focus), .light .btn:not(:focus):not(.ready), .light .option:not(:focus) { box-shadow: 0 4px 16px rgba(var(--tint-rgb), .1); }
 .light .chip.chosen, .light .option.chosen { border-color: var(--g2); }
 .light .panel-seasons .chip.chosen { border-color: transparent; }
+.light .preview-next b, .light .channel-row .heart.on { color: var(--g3); }
 .light .error { color: #c2271b; }
 .light .dialog { background: rgba(20, 20, 30, .45); }
 /* The background picture fades into the page with no visible edge. */

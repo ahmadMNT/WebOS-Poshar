@@ -52,6 +52,11 @@ data class Details(
     val episodes: List<Episode> = emptyList(),
 )
 
+/** One entry of a channel's program guide. Times are Unix seconds. */
+data class Program(val title: String, val start: Long, val end: Long)
+
+fun List<Program>.onAir(now: Long): Program? = firstOrNull { it.start <= now && it.end > now }
+
 @Serializable
 enum class SourceType { M3U, XTREAM }
 

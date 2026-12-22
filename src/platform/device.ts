@@ -21,6 +21,9 @@ export function exitApp() {
   else window.close();
 }
 
+/** How Live TV looks until the viewer picks in Settings: Samsung TVs start with the list and its preview. */
+export const firstChannelLayout = (): 'grid' | 'list' => (device().tizen ? 'list' : 'grid');
+
 /** Samsung only sends the play and channel buttons to apps that ask for them. */
 export function prepareRemote() {
   const input = device().tizen?.tvinputdevice;

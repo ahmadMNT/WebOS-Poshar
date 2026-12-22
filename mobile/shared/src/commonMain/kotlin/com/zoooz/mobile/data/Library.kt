@@ -11,7 +11,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -70,6 +72,10 @@ class Library(private val source: Source) {
     private val catalogs = mutableMapOf<Kind, Catalog>()
     private val details = mutableMapOf<String, Details>()
 
+    /** Guides by channel, each with the moment it should be asked for again. */
+    private val guides = mutableMapOf<String, Pair<Long, List<Program>>>()
+    private val guideTurns = Semaphore(3)
+
     // Only a successful result is remembered, so "Try again" really tries again.
     private suspend fun playlist(): M3uLibrary = lock.withLock {
         playlist ?: Http.text(source.url).let { text ->
@@ -91,6 +97,23 @@ class Library(private val source: Source) {
             return Details(episodes = if (item.kind == Kind.SERIES) playlist().episodes[item.id].orEmpty() else emptyList())
         }
         return details[item.key] ?: loadDetails(source, item, Http::json).also { details[item.key] = it }
+    }
+
+    /** What is on a channel now and next. M3U playlists don't have it, and without it the channel still plays. */
+    suspend fun guide(channel: Item, now: Long): List<Program> {
+        if (source.type == SourceType.M3U) return emptyList()
+        guides[channel.id]?.let { (until, programs) -> if (until > now) return programs }
+        return guideTurns.withPermit {
+            val programs = try {
+                loadGuide(source, channel, Http::json)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+            guides[channel.id] = minOf(now + 15 * 60, programs.lastOrNull()?.end ?: Long.MAX_VALUE) to programs
+            programs
+        }
     }
 
     /** Checks a playlist before saving it, so mistakes show up on the form. */

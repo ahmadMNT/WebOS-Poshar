@@ -55,6 +55,20 @@ import com.zoooz.mobile.data.toggleFavorite
 import com.zoooz.mobile.data.removeLatest
 import com.zoooz.mobile.data.togglePin
 import com.zoooz.mobile.text.Word
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
+import com.zoooz.mobile.data.ChannelLayout
+import com.zoooz.mobile.data.Program
+import com.zoooz.mobile.data.onAir
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlinx.coroutines.delay
 
 private fun wordFor(kind: Kind) = when (kind) {
     Kind.LIVE -> Word.LIVE_TV
@@ -80,7 +94,7 @@ fun BrowseScreen(app: AppState, kind: Kind) {
                 }
                 val menu = itemMenu(app, inLatest = selected == LATEST)
                 val wide = LocalWide.current
-                // In Latest, each item has a cross that takes it out of the list.
+                // In Latest, each item has a cross that takes it out of the list. Pressing and holding does the same.
                 val removeFromLatest: (Item) -> (() -> Unit)? = { item ->
                     if (selected == LATEST) ({ app.store.updateSaved { removeLatest(item) } }) else null
                 }
@@ -97,22 +111,27 @@ fun BrowseScreen(app: AppState, kind: Kind) {
                         )
                         kind == Kind.LIVE -> {
                             val names = remember(catalog) { catalog.categories.associate { it.id to it.name } }
-                            if (wide) {
-                                // Channels in as many columns as fit.
+                            if (app.data.channelLayout == ChannelLayout.GRID) {
                                 LazyVerticalGrid(
-                                    GridCells.Adaptive(340.dp),
+                                    posterColumns(),
                                     contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
                                     items(items, key = { it.key }) { item ->
-                                        Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) }, onRemove = removeFromLatest(item))
+                                        ChannelTile(app, item, { app.open(item, items) }, { menu(item) }, onRemove = removeFromLatest(item))
                                     }
                                 }
                             } else {
-                                LazyColumn(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val now = rememberNow()
+                                // One under another on a phone, in as many columns as fit on a bigger screen.
+                                LazyVerticalGrid(
+                                    if (wide) GridCells.Adaptive(340.dp) else GridCells.Fixed(1),
+                                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                                ) {
                                     items(items, key = { it.key }) { item ->
-                                        Channel(app, item, names[item.categoryId].orEmpty(), { app.open(item, items) }, { menu(item) }, onRemove = removeFromLatest(item))
+                                        Channel(app, item, names[item.categoryId].orEmpty(), now, { app.open(item, items) }, { menu(item) }, onRemove = removeFromLatest(item))
                                     }
                                 }
                             }
@@ -219,11 +238,15 @@ private fun CategoryChip(app: AppState, kind: Kind, category: CategoryEntry, sel
     )
 }
 
-/** Three posters across on a phone, more on a bigger screen. */
+/** Three across on a phone, more on a bigger screen, or as many as the chosen item size allows. */
+@Composable
+private fun posterColumns() = GridCells.Adaptive((if (LocalWide.current) 150.dp else 104.dp) * LocalItemScale.current)
+
+/** Titles as posters. */
 @Composable
 fun Posters(app: AppState, items: List<Item>, onHold: (Item) -> Unit, header: String? = null, onRemove: ((Item) -> Unit)? = null, onOpen: (Item) -> Unit) {
     LazyVerticalGrid(
-        GridCells.Adaptive(if (LocalWide.current) 150.dp else 104.dp),
+        posterColumns(),
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -238,32 +261,98 @@ fun Posters(app: AppState, items: List<Item>, onHold: (Item) -> Unit, header: St
     }
 }
 
+/** Unix seconds, moving on every half minute. */
+@OptIn(ExperimentalTime::class)
+@Composable
+private fun rememberNow(): Long {
+    var now by remember { mutableStateOf(Clock.System.now().epochSeconds) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            now = Clock.System.now().epochSeconds
+        }
+    }
+    return now
+}
+
+/** A channel in the grid: its logo with the name below. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Channel(app: AppState, item: Item, category: String, onClick: () -> Unit, onHold: () -> Unit, onRemove: (() -> Unit)? = null) {
+private fun ChannelTile(app: AppState, item: Item, onClick: () -> Unit, onHold: () -> Unit, onRemove: (() -> Unit)?) {
     val colors = LocalPalette.current
-    val favorite = app.saved.isFavorite(item)
-    Row(
+    val scale = LocalTitleScale.current
+    Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.panel)
-            .combinedClickable(onClick = onClick, onLongClick = onHold)
-            .padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .border(1.dp, colors.line, RoundedCornerShape(16.dp))
+            .combinedClickable(onClick = onClick, onLongClick = onHold),
     ) {
-        Picture(item.image, item.name, Modifier.size(54.dp, 42.dp).clip(RoundedCornerShape(9.dp)), contain = true)
-        Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
-            Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (category.isNotEmpty()) Text(category, color = colors.muted, fontSize = 12.sp, maxLines = 1)
+        Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Picture(item.image, item.name, Modifier.fillMaxWidth(.8f).aspectRatio(1.4f).clip(RoundedCornerShape(12.dp)), contain = true)
+            Text(
+                item.name, Modifier.padding(top = 7.dp),
+                fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp * scale, lineHeight = 15.sp * scale,
+                // Always two lines tall, so the tiles line up.
+                minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            )
+        }
+        if (app.saved.isFavorite(item)) {
+            Icon(Icons.heartFull, null, Modifier.align(Alignment.TopEnd).padding(7.dp).size(16.dp), tint = colors.accent)
         }
         if (onRemove != null) {
-            IconButton(onRemove) { Icon(Icons.close, t(Word.REMOVE_LATEST), Modifier.size(20.dp), tint = colors.muted) }
+            Box(
+                Modifier.align(Alignment.TopStart).padding(5.dp).size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = .6f))
+                    .clickable(onClickLabel = t(Word.REMOVE_LATEST), onClick = onRemove),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.close, t(Word.REMOVE_LATEST), Modifier.size(14.dp), tint = Color.White) }
         }
-        IconButton({ app.store.updateSaved { toggleFavorite(item) } }) {
-            Icon(
-                if (favorite) Icons.heartFull else Icons.heart,
-                t(if (favorite) Word.REMOVE_FAVORITE else Word.ADD_FAVORITE),
-                Modifier.size(22.dp),
-                tint = if (favorite) colors.accent else colors.muted,
-            )
+    }
+}
+
+/** A channel in the list: round logo, name, and what is on now (or its category when there is no guide). */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Channel(app: AppState, item: Item, category: String, now: Long, onClick: () -> Unit, onHold: () -> Unit, onRemove: (() -> Unit)? = null) {
+    val colors = LocalPalette.current
+    val favorite = app.saved.isFavorite(item)
+    var programs by remember(item.key) { mutableStateOf(emptyList<Program>()) }
+    val program = programs.onAir(now)
+    LaunchedEffect(item.key, program == null, now / 900) {
+        // Rows that only fly past while scrolling don't ask the provider for anything.
+        delay(400)
+        programs = app.library().guide(item, now)
+    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).combinedClickable(onClick = onClick, onLongClick = onHold)) {
+        Row(Modifier.padding(start = 6.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Picture(item.image, item.name, Modifier.size(46.dp * LocalItemScale.current).clip(CircleShape), contain = true)
+            Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
+                Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp * LocalTitleScale.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val below = program?.title ?: category
+                if (below.isNotEmpty()) {
+                    Text(
+                        below, color = colors.muted, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        fontStyle = if (program != null) FontStyle.Italic else FontStyle.Normal,
+                    )
+                }
+            }
+            if (onRemove != null) {
+                IconButton(onRemove) { Icon(Icons.close, t(Word.REMOVE_LATEST), Modifier.size(20.dp), tint = colors.muted) }
+            }
+            IconButton({ app.store.updateSaved { toggleFavorite(item) } }) {
+                Icon(
+                    if (favorite) Icons.heartFull else Icons.heart,
+                    t(if (favorite) Word.REMOVE_FAVORITE else Word.ADD_FAVORITE),
+                    Modifier.size(22.dp),
+                    tint = if (favorite) colors.accent else colors.muted,
+                )
+            }
+        }
+        if (program != null) {
+            Box(Modifier.fillMaxWidth().height(2.dp).background(colors.line)) {
+                val share = (now - program.start).toFloat() / (program.end - program.start)
+                Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).height(2.dp).background(colors.main))
+            }
+        } else {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
         }
     }
 }
@@ -279,7 +368,7 @@ fun FavoritesScreen(app: AppState) {
             return@Column
         }
         LazyVerticalGrid(
-            GridCells.Adaptive(if (LocalWide.current) 150.dp else 104.dp),
+            posterColumns(),
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

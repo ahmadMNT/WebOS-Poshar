@@ -1,4 +1,4 @@
-/** Sections on the side: General, Player, Subtitles and Playlists. */
+/** Sections on the side: General, Titles and items, Player, Subtitles and Playlists. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t, type Word } from '../i18n';
 import { focusedByPointer } from '../nav/focus';
@@ -12,15 +12,17 @@ import { useRouter } from '../router';
 import { forgetLibrary } from '../sources/library';
 import { SKIP_CHOICES } from '../store/data';
 import { getData, removeSource, setData, useData } from '../store/store';
+import { Picture } from '../ui/Cards';
 import { useAutoFocus } from '../ui/common';
 import { Focusable } from '../ui/Focusable';
 import { LanguageChips } from '../ui/LanguageChips';
+import { homeCards } from '../ui/sizes';
 import { APPEARANCES, THEMES } from '../ui/theme';
 import { PhoneRemote } from './PhoneRemote';
 import { toast } from '../ui/toast';
 
-type Section = 'general' | 'player' | 'subtitles' | 'playlists' | 'phone';
-const SECTIONS: Section[] = ['general', 'player', 'subtitles', 'playlists', 'phone'];
+type Section = 'general' | 'display' | 'player' | 'subtitles' | 'playlists' | 'phone';
+const SECTIONS: Section[] = ['general', 'display', 'player', 'subtitles', 'playlists', 'phone'];
 
 /** Where the sample text sits in the preview, from the bottom. */
 const PREVIEW_HEIGHT: Record<SubtitlePosition, string> = { low: '3%', normal: '12%', high: '42%', highest: '72%' };
@@ -119,6 +121,33 @@ function General() {
         label={(state) => t(state)} onPick={(state) => setData({ ...getData(), newBanner: state === 'on' })} />
 
       <ImageCache />
+    </>
+  );
+}
+
+/** How big titles and cards are, and how Live TV lists its channels. */
+function Display() {
+  const data = useData();
+  const { cellWidth, cellHeight } = homeCards(data.itemSize);
+  return (
+    <>
+      <h3>{t('titleSize')} <small>{t('titleSizeHelp')}</small></h3>
+      <Choices zone="title-size" options={TEXT_SIZES} value={data.titleSize} label={(size) => t(size)}
+        onPick={(titleSize) => setData({ ...getData(), titleSize })} />
+
+      <h3>{t('itemSize')} <small>{t('itemSizeHelp')}</small></h3>
+      <Choices zone="item-size" options={TEXT_SIZES} value={data.itemSize} label={(size) => t(size)}
+        onPick={(itemSize) => setData({ ...getData(), itemSize })} />
+
+      <h3>{t('channelLayout')}</h3>
+      <Choices zone="channel-layout" options={['grid', 'list'] as const} value={data.channelLayout}
+        label={(layout) => t(layout)} onPick={(channelLayout) => setData({ ...getData(), channelLayout })} />
+
+      {/* The size of a card on Home, with a title in it. */}
+      <div class="card size-sample" style={{ width: `${cellWidth}px`, height: `${cellHeight}px` }}>
+        <Picture name="JPtv" />
+        <span class="card-name">{t('sampleTitle')}</span>
+      </div>
     </>
   );
 }
@@ -261,6 +290,7 @@ export function Settings({ active }: { active: boolean }) {
       </div>
       <div class="settings-panel" data-column>
         {section === 'general' ? <General />
+        : section === 'display' ? <Display />
         : section === 'player' ? <PlayerSettings />
         : section === 'subtitles' ? <Subtitles />
         : section === 'phone' ? <PhoneRemote />

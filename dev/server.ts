@@ -15,6 +15,7 @@ const CHANNELS = [
   'Arena Sports 1', 'Arena Sports 2', 'Goal Network', 'Courtside', 'Motor World', 'World News 24', 'City Report',
   'Market Watch', 'Kids Planet', 'Toon Box', 'Story Time', 'Nature HD', 'Deep Space', 'Beat Music', 'Classic Hits',
 ];
+const PROGRAMS = ['Morning Report', 'The Long Road', 'Wild Coasts', 'Studio Live', 'Hidden Cities', 'Late Edition'];
 const GENRES = ['Adventure', 'Drama', 'Comedy', 'Family'];
 const MOVIES = [
   'Desert Crown', 'The Last Harbor', 'Zero Meridian', 'Salt & Smoke', 'Wild Atlas', 'Paper Moons', 'Little Comet',
@@ -55,6 +56,18 @@ function api(params: URLSearchParams, base: string): unknown {
     case 'get_live_categories': return categories(LIVE_GROUPS);
     case 'get_live_streams':
       return CHANNELS.map((name, i) => ({ num: 101 + i, stream_id: i + 1, name, category_id: String(Math.floor(i / 3) + 1) }));
+    case 'get_short_epg': {
+      // Every fourth channel has no guide, as happens with real providers.
+      const id = Number(params.get('stream_id'));
+      const slot = 45 * 60;
+      const first = Math.floor(Date.now() / 1000 / slot) * slot;
+      return {
+        epg_listings: id % 4 === 0 ? [] : [0, 1, 2, 3].map((n) => ({
+          title: Buffer.from(PROGRAMS[(id + n) % PROGRAMS.length]).toString('base64'),
+          start_timestamp: String(first + n * slot), stop_timestamp: String(first + (n + 1) * slot),
+        })),
+      };
+    }
     case 'get_vod_categories': return categories(GENRES);
     case 'get_vod_streams':
       return MOVIES.map((name, i) => ({

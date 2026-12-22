@@ -12,7 +12,9 @@ The phone version of JPtv, for Android (7 and newer) and iPhone and iPad (iOS 16
 | Change brightness | Slide up or down |
 | Keep watching in a small window | Go to your phone's home screen, or press the picture-in-picture button |
 
-Elsewhere, press and hold a title to favorite it, and press and hold a category to pin it.
+Elsewhere, press and hold a title to favorite it, and press and hold a category to pin it. In **Recently opened** and **Latest**, press and hold takes the title out of the list.
+
+Title size, item size and whether Live TV is a grid or a list are in Settings.
 
 ## TV remote
 
@@ -47,7 +49,7 @@ Needs Xcode and Android Studio (for Java).
 
 ## Video formats
 
-Android plays HLS, MPEG-TS, MP4 and MKV. iPhone and iPad use Apple's player for HLS and MP4, and VLC for MKV, AVI and raw TS (no picture-in-picture with VLC).
+Android plays HLS, MPEG-TS, MP4 and MKV. iPhone and iPad use Apple's player for HLS and MP4, and VLC for MKV, AVI and raw TS. Both can shrink into the picture-in-picture window.
 
 ## Tablets
 

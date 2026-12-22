@@ -1,5 +1,6 @@
 /** Keeps AppData on the TV (localStorage) and tells the screens when it changes. */
 import { useEffect, useState } from 'preact/hooks';
+import { firstChannelLayout } from '../platform/device';
 import type { Item, Source } from '../types';
 import * as d from './data';
 
@@ -8,7 +9,11 @@ const KEY = 'lumo.v1';
 
 function load(): d.AppData {
   // Until a language is chosen, follow the TV's.
-  const fresh: d.AppData = { ...d.emptyData(), language: /^ar/i.test(navigator.language) ? 'ar' : 'en' };
+  const fresh: d.AppData = {
+    ...d.emptyData(),
+    language: /^ar/i.test(navigator.language) ? 'ar' : 'en',
+    channelLayout: firstChannelLayout(),
+  };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (saved && Array.isArray(saved.sources)) {

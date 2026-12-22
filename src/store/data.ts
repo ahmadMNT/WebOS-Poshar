@@ -38,6 +38,12 @@ export interface AppData {
   keyboardSize: TextSize;
   /** Size of the times beside the progress bar. */
   timeSize: TextSize;
+  /** Size of the names on cards and channels. */
+  titleSize: TextSize;
+  /** Size of the cards themselves: bigger ones mean fewer on screen. */
+  itemSize: TextSize;
+  /** How Live TV shows its channels. The list has a preview and the program guide beside it. */
+  channelLayout: 'grid' | 'list';
   /** Edge of the screen the episode menu opens from. */
   menuSide: 'right' | 'left';
   /** What covers the video behind the episode menu. */
@@ -74,6 +80,9 @@ export const emptyData = (): AppData => ({
   language: 'en',
   keyboardSize: 'large',
   timeSize: 'large',
+  titleSize: 'normal',
+  itemSize: 'normal',
+  channelLayout: 'grid',
   menuSide: 'right',
   menuBackground: 'shadow',
   homeRecent: ['series'],

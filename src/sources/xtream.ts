@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import type { Catalog, Details, Episode, Item, Kind } from '../types';
+import type { Catalog, Details, Episode, Item, Kind, Program } from '../types';
 
 export interface XtreamAccount {
   server: string;
@@ -142,4 +142,23 @@ export async function loadDetails(account: XtreamAccount, item: Item, getJson: G
     image: text(info.movie_image ?? info.cover),
     episodes: series ? toEpisodes(account, data.episodes) : undefined,
   };
+}
+
+/** Guide titles arrive as base64 of UTF-8; a few servers send plain text. */
+function decoded(value: unknown): string {
+  const raw = text(value) ?? '';
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(raw), (c) => c.charCodeAt(0))).trim();
+  } catch {
+    return raw;
+  }
+}
+
+/** What is on a channel now and next. Empty when the provider has no guide for it. */
+export async function loadGuide(account: XtreamAccount, item: Item, getJson: GetJson): Promise<Program[]> {
+  const data = object(await getJson(apiUrl(account, 'get_short_epg', { stream_id: item.id, limit: '6' })));
+  return list(data.epg_listings)
+    .map((e) => ({ title: decoded(e.title), start: Number(e.start_timestamp), end: Number(e.stop_timestamp) }))
+    .filter((p) => p.title && p.start > 0 && p.end > p.start)
+    .sort((a, b) => a.start - b.start);
 }

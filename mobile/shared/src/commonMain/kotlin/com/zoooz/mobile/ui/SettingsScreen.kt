@@ -34,9 +34,11 @@ import androidx.compose.ui.unit.sp
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.zoooz.mobile.data.Appearance
+import com.zoooz.mobile.data.ChannelLayout
 import com.zoooz.mobile.data.SKIP_CHOICES
 import com.zoooz.mobile.data.SourceType
 import com.zoooz.mobile.data.SubtitleSize
+import com.zoooz.mobile.data.ViewSize
 import com.zoooz.mobile.data.Kind
 import com.zoooz.mobile.data.removeSource
 import com.zoooz.mobile.text.Language
@@ -55,6 +57,21 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun Choices(content: @Composable () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+}
+
+@Composable
+private fun SizeChoices(sizes: List<ViewSize>, chosen: ViewSize, onChoose: (ViewSize) -> Unit) {
+    Choices {
+        sizes.forEach { size ->
+            val word = when (size) {
+                ViewSize.SMALL -> Word.SMALL
+                ViewSize.NORMAL -> Word.MEDIUM
+                ViewSize.LARGE -> Word.LARGE
+                ViewSize.HUGE -> Word.EXTRA_LARGE
+            }
+            Chip(t(word), size == chosen, { onChoose(size) })
+        }
+    }
 }
 
 @Composable
@@ -122,6 +139,25 @@ fun SettingsScreen(app: AppState) {
                             SubtitleSize.LARGE -> Word.LARGE
                         }
                         Chip(t(word), data.subtitleSize == size, { app.store.update { it.copy(subtitleSize = size) } })
+                    }
+                }
+            }
+            // A phone has no room for the biggest cards: they would be one to a row.
+            val sizes = if (LocalWide.current) ViewSize.entries else ViewSize.entries - ViewSize.HUGE
+            Section(t(Word.TITLE_SIZE)) {
+                SizeChoices(ViewSize.entries, data.titleSize) { size -> app.store.update { it.copy(titleSize = size) } }
+            }
+            Section(t(Word.ITEM_SIZE)) {
+                SizeChoices(sizes, data.itemSize) { size -> app.store.update { it.copy(itemSize = size) } }
+            }
+            Section(t(Word.CHANNEL_LAYOUT)) {
+                Choices {
+                    ChannelLayout.entries.forEach { layout ->
+                        Chip(
+                            t(if (layout == ChannelLayout.GRID) Word.GRID else Word.LIST),
+                            data.channelLayout == layout,
+                            { app.store.update { it.copy(channelLayout = layout) } },
+                        )
                     }
                 }
             }

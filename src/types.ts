@@ -50,6 +50,13 @@ export interface Details {
   episodes?: Episode[];
 }
 
+/** One entry of a channel's program guide. Times are Unix seconds. */
+export interface Program {
+  title: string;
+  start: number;
+  end: number;
+}
+
 export type Source =
   | { id: string; type: 'm3u'; name: string; url: string }
   | { id: string; type: 'xtream'; name: string; server: string; username: string; password: string };

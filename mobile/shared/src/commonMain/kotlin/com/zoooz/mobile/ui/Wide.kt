@@ -19,6 +19,10 @@ val LocalWide = compositionLocalOf { false }
 /** Wide enough for the side bar and side-by-side panels: a tablet held sideways (900 dp or more). */
 val LocalRail = compositionLocalOf { false }
 
+/** How much bigger or smaller than usual the viewer wants titles, and the cards they sit on. */
+val LocalTitleScale = compositionLocalOf { 1f }
+val LocalItemScale = compositionLocalOf { 1f }
+
 @Composable
 fun SizeProvider(content: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {

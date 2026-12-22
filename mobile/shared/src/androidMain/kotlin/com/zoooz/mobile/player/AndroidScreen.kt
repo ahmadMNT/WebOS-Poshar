@@ -71,7 +71,7 @@ actual fun VideoSurface(player: VideoPlayer, subtitleScale: Float, modifier: Mod
         }
         // Before Android 12 the app has to ask for the little window as the viewer leaves.
         val leaving = Runnable {
-            if (Build.VERSION.SDK_INT in 26..30 && android.exo.isPlaying) activity.enterPictureInPictureMode(pipParams(false))
+            if (Build.VERSION.SDK_INT in 26..30 && android.state.playing && !android.state.failed) activity.enterPictureInPictureMode(pipParams(false))
         }
         // Closing the little window, or leaving without one, stops the video.
         val stopped = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) android.pause() }
@@ -85,7 +85,8 @@ actual fun VideoSurface(player: VideoPlayer, subtitleScale: Float, modifier: Mod
             activity.setPictureInPictureParams(pipParams(false))
         }
     }
-    val playing = android.state.playing && android.state.ready
+    // Also while it is loading: a stream that pauses for a moment to catch up should still shrink.
+    val playing = android.state.playing && !android.state.failed
     LaunchedEffect(playing) { activity.setPictureInPictureParams(pipParams(playing)) }
 }
 

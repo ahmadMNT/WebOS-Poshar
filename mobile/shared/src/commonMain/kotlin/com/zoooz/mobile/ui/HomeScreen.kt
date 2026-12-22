@@ -137,6 +137,7 @@ fun HomeScreen(app: AppState) {
             val recentMenu = itemMenu(app, inLatest = true)
             val wide = LocalWide.current
             val rail = LocalRail.current
+            val scale = LocalItemScale.current
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp, top = if (rail) 14.dp else 0.dp)) {
                 if (!rail) item { TopBar(app, null) { Logo() } }
                 item { Hero(app, hero, rows.first().items) }
@@ -149,7 +150,7 @@ fun HomeScreen(app: AppState) {
                                 val recent = row.category == null
                                 Card(
                                     item, app.saved, { app.open(item, row.items) }, { if (recent) recentMenu(item) else menu(item) },
-                                    Modifier.size(if (wide) 210.dp else 150.dp, if (wide) 138.dp else 98.dp), wide = true,
+                                    Modifier.size((if (wide) 210.dp else 150.dp) * scale, (if (wide) 138.dp else 98.dp) * scale), wide = true,
                                     onRemove = if (recent) ({ app.store.updateSaved { removeLatest(item) } }) else null,
                                     isNew = !recent && app.data.newBanner && item.kind == Kind.SERIES && saved.isFavorite(item) &&
                                         lasts[item.id].orEmpty().isNotEmpty() && !saved.episodeOpened(item.id, lasts.getValue(item.id)),

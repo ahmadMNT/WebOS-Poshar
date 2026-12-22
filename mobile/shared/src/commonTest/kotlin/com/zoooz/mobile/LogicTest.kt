@@ -18,6 +18,8 @@ import com.zoooz.mobile.data.addSource
 import com.zoooz.mobile.data.buildM3uLibrary
 import com.zoooz.mobile.data.categoryList
 import com.zoooz.mobile.data.latestOf
+import com.zoooz.mobile.data.loadGuide
+import com.zoooz.mobile.data.onAir
 import com.zoooz.mobile.data.normalizeServer
 import com.zoooz.mobile.data.parseAddress
 import com.zoooz.mobile.data.parsePairLink
@@ -38,6 +40,7 @@ import com.zoooz.mobile.player.seekTarget
 import com.zoooz.mobile.player.slideBrightness
 import com.zoooz.mobile.text.Language
 import com.zoooz.mobile.text.Word
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
@@ -92,6 +95,23 @@ class LogicTest {
             Json.parseToJsonElement("""{"2":[{"id":"9","episode_num":"1","season":2}],"1":[{"id":"8","episode_num":1,"season":1}]}"""),
         )
         assertEquals(listOf("8", "9"), episodes.map { it.id })
+    }
+
+    @Test
+    fun guideTitlesAreDecodedAndSorted() = runBlocking {
+        val answer = Json.parseToJsonElement(
+            """{"epg_listings":[
+                {"title":"QsO8ecO8ayDEsHNrZW5kZXI=","start_timestamp":"200","stop_timestamp":"300"},
+                {"title":"Plain title!","start_timestamp":100,"stop_timestamp":200},
+                {"title":"QQ==","start_timestamp":"300","stop_timestamp":"300"}]}""",
+        )
+        val programs = loadGuide(account, Item("7", Kind.LIVE, "Seven", "1")) { url ->
+            assertTrue("action=get_short_epg" in url && "stream_id=7" in url)
+            answer
+        }
+        assertEquals(listOf("Plain title!", "Büyük İskender"), programs.map { it.title })
+        assertEquals("Büyük İskender", programs.onAir(200)?.title)
+        assertNull(programs.onAir(300))
     }
 
     @Test

@@ -22,6 +22,12 @@ interface NativePlayer {
     val buffering: Boolean
     val failed: Boolean
     val ended: Boolean
+    /** The viewer paused it, here or in the little window. */
+    val paused: Boolean
+
+    val canPictureInPicture: Boolean
+    val inPictureInPicture: Boolean
+    fun enterPictureInPicture()
 
     fun audioNames(): List<String>
     /** Position in [audioNames] of the sound in use, or -1. */

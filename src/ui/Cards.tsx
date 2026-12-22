@@ -43,7 +43,7 @@ interface CardProps {
 }
 
 /** The button in the corner: the pointer can click it, the remote holds OK. */
-function Corner({ item, isFavorite, onRemove }: { item: Item; isFavorite: boolean; onRemove?: () => void }) {
+export function Corner({ item, isFavorite, onRemove }: { item: Item; isFavorite: boolean; onRemove?: () => void }) {
   return (
     <span
       class={onRemove ? 'heart on remove' : isFavorite ? 'heart on' : 'heart'}

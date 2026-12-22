@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -144,22 +145,20 @@ class AppState(val platform: Platform) {
     }
 }
 
-/** Returns what to do when a title is pressed and held. */
+/** Returns what to do when a title is pressed and held. In the lists of opened titles that takes it out of the list. */
 @Composable
 fun itemMenu(app: AppState, inLatest: Boolean = false): (Item) -> Unit {
     val language = LocalLanguage.current
+    if (inLatest) return { item -> app.store.updateSaved { removeLatest(item) } }
     return { item ->
         val favorite = app.saved.isFavorite(item)
         app.menu = Menu(
             item.name,
-            listOfNotNull(
+            listOf(
                 MenuChoice(
                     (if (favorite) Word.REMOVE_FAVORITE else Word.ADD_FAVORITE).text(language),
                     if (favorite) Icons.heartFull else Icons.heart,
                 ) { app.store.updateSaved { toggleFavorite(item) } },
-                if (inLatest) MenuChoice(Word.REMOVE_LATEST.text(language), Icons.close) {
-                    app.store.updateSaved { removeLatest(item) }
-                } else null,
             ),
         )
     }
@@ -178,6 +177,7 @@ fun App(platform: Platform) {
     val data = app.data
     AppTheme(data.theme, data.appearance, data.language) {
         SizeProvider {
+        CompositionLocalProvider(LocalTitleScale provides data.titleSize.titleScale, LocalItemScale provides data.itemSize.itemScale) {
         val top = app.stack.lastOrNull()
         SystemBack(enabled = top != null || app.tab != Tab.HOME) {
             if (app.stack.isNotEmpty()) app.pop() else app.tab = Tab.HOME
@@ -227,6 +227,7 @@ fun App(platform: Platform) {
         }
         app.menu?.let { menu -> MenuDialog(menu) { app.menu = null } }
         PairQuestion(app)
+        }
         }
     }
 }
