@@ -54,7 +54,7 @@ describe('program guide', () => {
 
 describe('sizes', () => {
   it('starts with the grid and normal sizes', () => {
-    expect(emptyData()).toMatchObject({ channelLayout: 'grid', titleSize: 'normal', itemSize: 'normal' });
+    expect(emptyData()).toMatchObject({ channelLayout: 'grid', titleSize: 'normal', itemSize: 'normal', tabSize: 'normal' });
   });
 
   it('gets bigger with every step and always fits its space', () => {

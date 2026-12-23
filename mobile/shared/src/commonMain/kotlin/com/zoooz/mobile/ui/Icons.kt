@@ -67,5 +67,6 @@ object Icons {
     val home = icon("M4 11l8-7 8 7v9h-5v-6H9v6H4z")
     val movies = icon("M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 5v14M16 5v14M3 12h18")
     val series = icon("M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM6 5h12M8 2.5h8")
+    val youtube = icon(outline = "M6 6h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z", solid = "M10 9v6l5.2-3z")
     val liveTv = icon("M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM8 3l4 3 4-3")
 }

@@ -20,3 +20,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // Runs our script in YouTube's page before the page's own. The last version for Android 6 (minSdk 23).
+    implementation("androidx.webkit:webkit:1.15.0")
+}

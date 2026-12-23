@@ -7,7 +7,7 @@ import { episodeOpened, isFavorite, resumePosition, seriesResume } from '../stor
 import { buildHomeRows, type HomeCatalogs, type HomeRow } from '../store/home';
 import { addLatest, removeLatest, sourceData, useData } from '../store/store';
 import type { Item } from '../types';
-import { Corner, Picture, favorite } from '../ui/Cards';
+import { Picture, favorite } from '../ui/Cards';
 import { Backdrop, Info, Loading, Problem, activeLibrary, useAsync, useAutoFocus, useDetails } from '../ui/common';
 import { toast } from '../ui/toast';
 import { Focusable } from '../ui/Focusable';
@@ -182,9 +182,7 @@ export function Home({ active }: { active: boolean }) {
                       onHold={() => (row.type === 'recent' ? removeRecent(item, row) : favorite(item, isFavorite(saved, item)))}>
                       <Picture src={item.backdrop ?? item.image} name={item.name} contain={item.kind === 'live'} />
                       <span class="card-name">{item.name}</span>
-                      {row.type === 'recent'
-                        ? <Corner item={item} isFavorite={isFavorite(saved, item)} onRemove={() => removeRecent(item, row)} />
-                        : isFavorite(saved, item) && <span class="heart on"><HeartIcon /></span>}
+                      {isFavorite(saved, item) && <span class="heart on"><HeartIcon /></span>}
                       {row.type === 'category' && isNew(item) && <span class="ribbon">{t('newLabel')}</span>}
                     </Focusable>
                   )}

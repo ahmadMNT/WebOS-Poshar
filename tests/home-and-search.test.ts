@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setLanguage, t } from '../src/i18n';
+import { setLanguage, t, episodeTag, episodeTitle } from '../src/i18n';
 import { formatStep } from '../src/player/time';
 import { KEYBOARDS, normalize, searchItems } from '../src/search';
 import { addLatest, emptySourceData, recentlyOpened, toggleFavorite, togglePin } from '../src/store/data';
@@ -92,5 +92,15 @@ describe('Arabic interface', () => {
     expect(t('movies')).toBe('أفلام');
     expect(t('season', { n: 2 })).toBe('الموسم 2');
     expect(formatStep(120)).toBe('2 دقيقة');
+  });
+
+  it('writes season and episode tags in Arabic, and leaves English ones alone', () => {
+    expect(episodeTag(2, 2)).toBe('(S2) (E2)');
+    expect(episodeTitle('Show S02E02 - Pilot')).toBe('Show S02E02 - Pilot');
+    setLanguage('ar');
+    expect(episodeTag(2, 12)).toBe('ج٢ ح١٢');
+    expect(episodeTitle('Show S02E02 - Pilot')).toBe('Show ج٢ ح٢ - Pilot');
+    expect(episodeTitle('s1 e10')).toBe('ج١ ح١٠');
+    expect(episodeTitle('Apollo 13')).toBe('Apollo 13');
   });
 });

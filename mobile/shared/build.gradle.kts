@@ -42,6 +42,8 @@ kotlin {
         androidMain.dependencies {
             implementation("io.ktor:ktor-client-okhttp:3.6.1")
             implementation("androidx.activity:activity-compose:1.13.0")
+            // Runs our script in YouTube's page before the page's own.
+            implementation("androidx.webkit:webkit:1.18.0")
             implementation("com.journeyapps:zxing-android-embedded:4.3.0")
             implementation("androidx.media3:media3-exoplayer:1.9.2")
             implementation("androidx.media3:media3-exoplayer-hls:1.9.2")

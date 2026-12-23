@@ -37,10 +37,10 @@ enum class SubtitleSize(val scale: Float) { SMALL(0.75f), MEDIUM(1f), LARGE(1.4f
 @Serializable
 enum class Appearance { DARK, LIGHT }
 
-/** How big titles, or the cards they sit on, are drawn. */
+/** How big titles, the cards they sit on, or the tabs are drawn. */
 @Serializable
-enum class ViewSize(val titleScale: Float, val itemScale: Float) {
-    SMALL(.88f, .7f), NORMAL(1f, 1f), LARGE(1.2f, 1.3f), HUGE(1.45f, 1.6f)
+enum class ViewSize(val titleScale: Float, val itemScale: Float, val tabScale: Float) {
+    SMALL(.88f, .7f, .88f), NORMAL(1f, 1f, 1f), LARGE(1.2f, 1.3f, 1.2f), HUGE(1.45f, 1.6f, 1.4f)
 }
 
 @Serializable
@@ -57,10 +57,14 @@ data class AppData(
     val subtitleSize: SubtitleSize = SubtitleSize.MEDIUM,
     val titleSize: ViewSize = ViewSize.NORMAL,
     val itemSize: ViewSize = ViewSize.NORMAL,
+    /** The tabs, icon and text together. */
+    val tabSize: ViewSize = ViewSize.NORMAL,
     /** How Live TV shows its channels. The list also says what is on now. */
     val channelLayout: ChannelLayout = ChannelLayout.GRID,
     /** A NEW corner on favorite series whose newest episode has not been watched. */
     val newBanner: Boolean = true,
+    /** Whether YouTube has a tab. */
+    val youtubeTab: Boolean = true,
     /** The kinds Home's "Recently opened" row holds, as ticked in Settings. */
     val recentKinds: Set<Kind> = setOf(Kind.SERIES),
     /** The TV this phone is a remote for. */

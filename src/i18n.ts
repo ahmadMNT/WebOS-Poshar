@@ -7,6 +7,11 @@ const en = {
   series: 'Series',
   liveTv: 'Live TV',
   favorites: 'Favorites',
+  youtube: 'YouTube',
+  youtubeTab: 'YouTube tab',
+  youtubeHelp: 'To come back to JPtv, press Back three times or hold it',
+  youtubeHelpSamsung: 'Opens the TV\'s own YouTube app, which can show ads',
+  youtubeFailed: 'YouTube could not be opened on this TV',
   latest: 'Latest',
   all: 'All',
 
@@ -112,6 +117,8 @@ const en = {
   titleSizeHelp: 'names of movies, series and channels',
   itemSize: 'Item size',
   itemSizeHelp: 'bigger items, fewer on screen',
+  tabSize: 'Tab size',
+  tabSizeHelp: 'the menu at the top and its text',
   channelLayout: 'Live TV channels',
   grid: 'Grid',
   list: 'List with preview',
@@ -221,6 +228,11 @@ const ar: Record<Word, string> = {
   series: 'مسلسلات',
   liveTv: 'البث المباشر',
   favorites: 'المفضلة',
+  youtube: 'يوتيوب',
+  youtubeTab: 'تبويب يوتيوب',
+  youtubeHelp: 'للعودة إلى JPtv اضغط رجوع ثلاث مرات أو اضغطه مطولاً',
+  youtubeHelpSamsung: 'يفتح تطبيق يوتيوب الخاص بالتلفزيون، وقد تظهر فيه إعلانات',
+  youtubeFailed: 'تعذر فتح يوتيوب على هذا التلفزيون',
   latest: 'الأخيرة',
   all: 'الكل',
 
@@ -326,6 +338,8 @@ const ar: Record<Word, string> = {
   titleSizeHelp: 'أسماء الأفلام والمسلسلات والقنوات',
   itemSize: 'حجم العناصر',
   itemSizeHelp: 'عناصر أكبر يعني عدداً أقل على الشاشة',
+  tabSize: 'حجم التبويبات',
+  tabSizeHelp: 'القائمة في الأعلى ونصها',
   channelLayout: 'قنوات البث المباشر',
   grid: 'شبكة',
   list: 'قائمة مع معاينة',
@@ -443,3 +457,15 @@ export function t(word: Word, values: Record<string, string | number> = {}): str
     WORDS[current][word],
   );
 }
+
+const arabicDigits = (n: number) => String(n).replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+
+/** The short tag beside a series name in the player: (S2) (E2), or ج٢ ح٢. */
+export const episodeTag = (season: number, episode: number) =>
+  current === 'ar' ? `ج${arabicDigits(season)} ح${arabicDigits(episode)}` : `(S${season}) (E${episode})`;
+
+/** Providers often write S02E02 inside an episode's title. In Arabic that gets the Arabic tag too. */
+export const episodeTitle = (title: string) =>
+  current === 'ar'
+    ? title.replace(/\bS(\d{1,3})[\s.:-]*E(\d{1,4})\b/gi, (_, season, episode) => episodeTag(Number(season), Number(episode)))
+    : title;

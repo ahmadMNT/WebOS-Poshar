@@ -9,7 +9,7 @@
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { t } from '../i18n';
+import { t, episodeTag, episodeTitle } from '../i18n';
 import { focusDefault, focusElement } from '../nav/focus';
 import { useKeys } from '../nav/keys';
 import { attemptsFor } from '../player/attempts';
@@ -485,9 +485,9 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
           <div class="osd-top">
             <h2>
               {episode ? item.name : (item.number ? `${item.number}  ${item.name}` : item.name)}
-              {episode && <span class="se-tag"> (S{episode.season}) (E{episode.number})</span>}
+              {episode && <span class="se-tag"> {episodeTag(episode.season, episode.number)}</span>}
             </h2>
-            {episode && <small>{t('episodeLine', { season: episode.season, episode: episode.number })} · {episode.title}</small>}
+            {episode && <small>{t('episodeLine', { season: episode.season, episode: episode.number })} · {episodeTitle(episode.title)}</small>}
           </div>
           <div class="osd-bottom">
             {menu === 'skip' && (

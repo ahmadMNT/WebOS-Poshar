@@ -12,6 +12,9 @@ enum class Word(private val en: String, private val ar: String) {
     SERIES("Series", "مسلسلات"),
     LIVE_TV("Live TV", "البث المباشر"),
     FAVORITES("Favorites", "المفضلة"),
+    YOUTUBE("YouTube", "يوتيوب"),
+    YOUTUBE_TAB("YouTube tab", "تبويب يوتيوب"),
+    YOUTUBE_TAB_HELP("Show YouTube with the other tabs", "إظهار يوتيوب مع بقية التبويبات"),
     LATEST("Latest", "الأخيرة"),
     ALL("All", "الكل"),
     SETTINGS("Settings", "الإعدادات"),
@@ -72,6 +75,7 @@ enum class Word(private val en: String, private val ar: String) {
     LARGE("Large", "كبير"),
     TITLE_SIZE("Title text size", "حجم نص العناوين"),
     ITEM_SIZE("Item size", "حجم العناصر"),
+    TAB_SIZE("Tab size", "حجم التبويبات"),
     EXTRA_LARGE("Extra large", "كبير جداً"),
     CHANNEL_LAYOUT("Live TV channels", "قنوات البث المباشر"),
     GRID("Grid", "شبكة"),
@@ -197,4 +201,13 @@ enum class Word(private val en: String, private val ar: String) {
 
     fun text(language: Language, vararg values: Pair<String, Any>): String =
         values.fold(if (language == Language.AR) ar else en) { text, (key, value) -> text.replace("{$key}", value.toString()) }
+}
+
+private val EPISODE_TAG = Regex("""\bS(\d{1,3})[\s.:-]*E(\d{1,4})\b""", RegexOption.IGNORE_CASE)
+
+/** Providers often write S02E02 inside an episode's title. In Arabic that becomes ج٢ ح٢. */
+fun episodeTitle(title: String, language: Language): String {
+    if (language != Language.AR) return title
+    fun digits(text: String) = text.toInt().toString().map { "٠١٢٣٤٥٦٧٨٩"[it - '0'] }.joinToString("")
+    return EPISODE_TAG.replace(title) { "ج${digits(it.groupValues[1])} ح${digits(it.groupValues[2])}" }
 }

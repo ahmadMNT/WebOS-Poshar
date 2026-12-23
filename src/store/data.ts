@@ -42,8 +42,12 @@ export interface AppData {
   titleSize: TextSize;
   /** Size of the cards themselves: bigger ones mean fewer on screen. */
   itemSize: TextSize;
+  /** Size of the tabs in the top menu, text and all. */
+  tabSize: TextSize;
   /** How Live TV shows its channels. The list has a preview and the program guide beside it. */
   channelLayout: 'grid' | 'list';
+  /** Whether YouTube is in the top menu. */
+  youtubeTab: boolean;
   /** Edge of the screen the episode menu opens from. */
   menuSide: 'right' | 'left';
   /** What covers the video behind the episode menu. */
@@ -82,7 +86,9 @@ export const emptyData = (): AppData => ({
   timeSize: 'large',
   titleSize: 'normal',
   itemSize: 'normal',
+  tabSize: 'normal',
   channelLayout: 'grid',
+  youtubeTab: true,
   menuSide: 'right',
   menuBackground: 'shadow',
   homeRecent: ['series'],

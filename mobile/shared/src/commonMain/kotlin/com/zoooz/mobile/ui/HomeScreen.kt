@@ -48,7 +48,6 @@ import com.zoooz.mobile.data.Kind
 import com.zoooz.mobile.data.homeRows
 import com.zoooz.mobile.data.isFavorite
 import com.zoooz.mobile.data.episodeOpened
-import com.zoooz.mobile.data.removeLatest
 import com.zoooz.mobile.data.resumePosition
 import com.zoooz.mobile.data.seriesResume
 import com.zoooz.mobile.data.toggleFavorite
@@ -146,12 +145,11 @@ fun HomeScreen(app: AppState) {
                         Text(rowTitle(row), Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 10.dp), fontWeight = FontWeight.Bold, fontSize = if (wide) 20.sp else 16.sp)
                         LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(row.items, key = { it.key }) { item ->
-                                // Recently opened can be cleaned up: a small cross on each card, or press and hold.
+                                // Press and hold takes a title out of Recently opened.
                                 val recent = row.category == null
                                 Card(
                                     item, app.saved, { app.open(item, row.items) }, { if (recent) recentMenu(item) else menu(item) },
                                     Modifier.size((if (wide) 210.dp else 150.dp) * scale, (if (wide) 138.dp else 98.dp) * scale), wide = true,
-                                    onRemove = if (recent) ({ app.store.updateSaved { removeLatest(item) } }) else null,
                                     isNew = !recent && app.data.newBanner && item.kind == Kind.SERIES && saved.isFavorite(item) &&
                                         lasts[item.id].orEmpty().isNotEmpty() && !saved.episodeOpened(item.id, lasts.getValue(item.id)),
                                 )

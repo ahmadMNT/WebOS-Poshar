@@ -1,6 +1,6 @@
 /** Side menu in the player: pick a season, then an episode. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { t } from '../i18n';
+import { t, episodeTitle } from '../i18n';
 import { useImage } from '../platform/imageCache';
 import type { SourceData } from '../store/data';
 import type { Episode } from '../types';
@@ -97,7 +97,7 @@ export function EpisodePanel(props: Props) {
                 )}
               </div>
               <b>{episode.number}</b>
-              <span>{episode.title}</span>
+              <span>{episodeTitle(episode.title)}</span>
               {playing && <small>▶</small>}
             </Focusable>
           );

@@ -32,13 +32,14 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 
 /* ---------- top menu ---------- */
 .top { position: absolute; left: 80px; right: 80px; top: 34px; height: 76px; display: flex; align-items: center; justify-content: space-between; z-index: 10; }
-.logo { display: flex; align-items: center; width: 300px; font-size: 40px; font-weight: 800; letter-spacing: 6px; }
+/* The sides share what the menu leaves, which keeps it in the middle. */
+.logo { display: flex; align-items: center; flex: 1 1 0; font-size: 40px; font-weight: 800; letter-spacing: 6px; }
 .logo .mark { display: block; height: 64px; width: auto; }
-.menu { display: flex; padding: 7px; border-radius: 60px; background: rgba(var(--surface-rgb), .82); border: 1px solid var(--line); }
-.tab { height: 58px; padding: 0 34px; display: flex; align-items: center; border-radius: 40px; font-size: 27px; color: var(--muted); }
+.menu { flex: none; display: flex; padding: 7px; border-radius: 60px; background: rgba(var(--surface-rgb), .82); border: 1px solid var(--line); }
+.tab { height: calc(58px * var(--tab-scale, 1)); padding: 0 calc(34px * var(--tab-scale, 1)); display: flex; align-items: center; border-radius: 60px; font-size: calc(27px * var(--tab-scale, 1)); white-space: nowrap; color: var(--muted); }
 .tab + .tab { margin-left: 6px; }
 .tab.chosen { background: rgba(var(--tint-rgb), .16); color: var(--text); }
-.icons { display: flex; justify-content: flex-end; width: 300px; }
+.icons { display: flex; justify-content: flex-end; flex: 1 1 0; }
 .round { width: 70px; height: 70px; margin-left: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--surface-rgb), .82); border: 1px solid var(--line); }
 .round.chosen { background: rgba(var(--tint-rgb), .22); }
 .tab:focus, .round:focus, .btn:focus, .chip:focus, .category:focus, .key:focus {

@@ -1,5 +1,6 @@
 /** Carries out what the phone asks for, using the app's own screens and saved data. */
 import { t } from '../i18n';
+import { closeYoutube, youtubeIsOpen, youtubeKey } from '../platform/device';
 import type { Key } from '../platform/keys';
 import { openItem, type Route, type Router } from '../router';
 import { searchItems } from '../search';
@@ -65,15 +66,19 @@ export function remoteTv(router: Router, link: TvLink): RemoteTv {
     // The same events the TV's own remote sends.
     press: (key) => {
       const keyCode = KEY_CODES[key];
+      if (youtubeIsOpen()) return keyCode && youtubeKey(keyCode);
       window.dispatchEvent(new KeyboardEvent('keydown', { keyCode } as KeyboardEventInit));
       window.dispatchEvent(new KeyboardEvent('keyup', { keyCode } as KeyboardEventInit));
     },
     section: (section) => {
       needPlaylist();
+      closeYoutube();
       router.tab(SECTION_ROUTES[section]);
     },
     volume: (change) => link.volume(change),
     pointer: (action, dx, dy) => {
+      // The pointer belongs to the page underneath.
+      if (youtubeIsOpen()) return;
       if (action === 'move') movePointer(dx, dy);
       else if (action === 'click') clickPointer();
       else if (action === 'hold') holdPointer();
@@ -104,6 +109,7 @@ export function remoteTv(router: Router, link: TvLink): RemoteTv {
       const catalog = await library.catalog(kind);
       const item = catalog.items.find((i) => i.id === id);
       if (!item) throw new Error(t('streamFailed'));
+      closeYoutube();
       if (kind === 'live') {
         router.tab(SECTION_ROUTES.live);
         openItem(router, item, catalog.items);

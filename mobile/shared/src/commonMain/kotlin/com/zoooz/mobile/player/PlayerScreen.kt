@@ -77,6 +77,8 @@ import com.zoooz.mobile.data.resumePosition
 import com.zoooz.mobile.data.saveProgress
 import com.zoooz.mobile.data.toggleFavorite
 import com.zoooz.mobile.text.Word
+import com.zoooz.mobile.text.episodeTitle
+import com.zoooz.mobile.ui.LocalLanguage
 import com.zoooz.mobile.ui.AppState
 import com.zoooz.mobile.ui.BackButton
 import com.zoooz.mobile.ui.Chip
@@ -283,7 +285,7 @@ fun PlayerScreen(app: AppState, start: Screen.Playing) {
                             Text(item.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             episode?.let {
                                 Text(
-                                    "${t(Word.EPISODE_LINE, "season" to it.season, "episode" to it.number)} · ${it.title}",
+                                    "${t(Word.EPISODE_LINE, "season" to it.season, "episode" to it.number)} · ${episodeTitle(it.title, LocalLanguage.current)}",
                                     color = Color.White.copy(alpha = .7f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
@@ -532,7 +534,7 @@ private fun BoxScope.EpisodePanel(app: AppState, episodes: List<Episode>, curren
         }
         LazyColumn(contentPadding = PaddingValues(bottom = 12.dp)) {
             items(episodes.filter { it.season == season }, key = { it.id }) { episode ->
-                EpisodeRow(episode, app.saved, current = episode.id == current?.id) { onChoose(episode) }
+                EpisodeRow(episode.copy(title = episodeTitle(episode.title, LocalLanguage.current)), app.saved, current = episode.id == current?.id) { onChoose(episode) }
             }
         }
     }

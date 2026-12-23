@@ -40,6 +40,7 @@ import com.zoooz.mobile.player.seekTarget
 import com.zoooz.mobile.player.slideBrightness
 import com.zoooz.mobile.text.Language
 import com.zoooz.mobile.text.Word
+import com.zoooz.mobile.text.episodeTitle
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -242,5 +243,12 @@ class LogicTest {
     fun wordsAreFilledInForBothLanguages() {
         assertEquals("Season 2", Word.SEASON.text(Language.EN, "n" to 2))
         assertEquals("الموسم 2", Word.SEASON.text(Language.AR, "n" to 2))
+    }
+
+    @Test
+    fun episodeTagsInTitlesAreArabicOnlyInArabic() {
+        assertEquals("Show S02E02 - Pilot", episodeTitle("Show S02E02 - Pilot", Language.EN))
+        assertEquals("Show ج٢ ح٢ - Pilot", episodeTitle("Show S02E02 - Pilot", Language.AR))
+        assertEquals("Apollo 13", episodeTitle("Apollo 13", Language.AR))
     }
 }

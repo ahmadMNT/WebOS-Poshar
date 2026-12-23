@@ -14,7 +14,9 @@ The phone version of JPtv, for Android (7 and newer) and iPhone and iPad (iOS 16
 
 Elsewhere, press and hold a title to favorite it, and press and hold a category to pin it. In **Recently opened** and **Latest**, press and hold takes the title out of the list.
 
-Title size, item size and whether Live TV is a grid or a list are in Settings.
+Title size, item size, tab size and whether Live TV is a grid or a list are in Settings.
+
+The **YouTube** tab is YouTube's own website with its ads taken out. The script that does it (`shared/src/commonMain/composeResources/files/youtube.js`) is shared with the TV app and will need updating when YouTube changes its pages. Hide the tab in Settings.
 
 ## TV remote
 

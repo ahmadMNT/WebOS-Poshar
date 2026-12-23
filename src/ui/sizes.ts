@@ -4,6 +4,8 @@ import type { TextSize } from '../player/subtitleStyle';
 const TITLE_SCALE: Record<TextSize, number> = { small: 0.85, normal: 1, large: 1.25, huge: 1.5 };
 /** For what sits inside a card, like a channel's logo. */
 const ITEM_SCALE: Record<TextSize, number> = { small: 0.8, normal: 1, large: 1.4, huge: 1.7 };
+/** For the top menu. Any bigger and it would run into the page below it. */
+const TAB_SCALE: Record<TextSize, number> = { small: 0.85, normal: 1, large: 1.2, huge: 1.4 };
 
 export interface Cells {
   columns: number;
@@ -46,8 +48,9 @@ export function homeCards(size: TextSize) {
   return { visible, gap, cellWidth, cellHeight: Math.round((cellWidth * 164) / 270) };
 }
 
-export function applySizes(titleSize: TextSize, itemSize: TextSize) {
+export function applySizes(titleSize: TextSize, itemSize: TextSize, tabSize: TextSize) {
   const { style } = document.documentElement;
   style.setProperty('--title-scale', String(TITLE_SCALE[titleSize]));
   style.setProperty('--item-scale', String(ITEM_SCALE[itemSize]));
+  style.setProperty('--tab-scale', String(TAB_SCALE[tabSize]));
 }

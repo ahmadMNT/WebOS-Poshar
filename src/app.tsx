@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { setLanguage, t, type Word } from './i18n';
 import { focusDefault, focusElement, moveFocus, pressOk, releaseOk } from './nav/focus';
 import { dispatchKey } from './nav/keys';
-import { exitApp, leaveFromHome } from './platform/device';
+import { exitApp, leaveFromHome, openYoutube } from './platform/device';
 import { keyName } from './platform/keys';
 import { setupRemote } from './remote/session';
 import { remoteTv } from './remote/tv';
@@ -22,7 +22,7 @@ import { GearIcon, SearchIcon } from './ui/icons';
 import { Mark } from './ui/Mark';
 import { applySizes } from './ui/sizes';
 import { applyTheme } from './ui/theme';
-import { Toast } from './ui/toast';
+import { Toast, toast } from './ui/toast';
 
 interface Entry {
   id: number;
@@ -100,7 +100,7 @@ export function App() {
   }, []);
 
   useEffect(() => applyTheme(data.theme, data.appearance), [data.theme, data.appearance]);
-  useEffect(() => applySizes(data.titleSize, data.itemSize), [data.titleSize, data.itemSize]);
+  useEffect(() => applySizes(data.titleSize, data.itemSize, data.tabSize), [data.titleSize, data.itemSize, data.tabSize]);
 
   // Listens for the phone remote, if it has been turned on.
   useEffect(() => setupRemote((link) => remoteTv(router, link)), []);
@@ -188,6 +188,11 @@ export function App() {
                 {t(tab.label)}
               </Focusable>
             ))}
+            {data.youtubeTab && (
+              <Focusable class="tab" onClick={() => openYoutube(data.language, () => toast(t('youtubeFailed')))}>
+                {t('youtube')}
+              </Focusable>
+            )}
           </nav>
           <div class="icons" data-zone="icons">
             <Focusable class={searching ? 'round chosen' : 'round'}

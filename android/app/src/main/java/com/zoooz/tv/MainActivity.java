@@ -16,6 +16,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -28,7 +29,10 @@ import java.io.IOException;
  * for the phone remote.
  */
 public class MainActivity extends Activity {
+    private FrameLayout screen;
     private WebView web;
+    /** Lies over the app while it is open. */
+    private volatile YoutubePage youtube;
     private volatile RemoteServer remote;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -72,7 +76,9 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "AndroidTv");
 
-        setContentView(web);
+        screen = new FrameLayout(this);
+        screen.addView(web);
+        setContentView(screen);
         web.loadUrl("file:///android_asset/www/index.html");
         web.requestFocus();
     }
@@ -109,12 +115,53 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void openYoutube(String url) {
+            runOnUiThread(() -> MainActivity.this.openYoutube(url));
+        }
+
+        @JavascriptInterface
+        public boolean youtubeIsOpen() {
+            return youtube != null;
+        }
+
+        @JavascriptInterface
+        public void closeYoutube() {
+            runOnUiThread(MainActivity.this::closeYoutube);
+        }
+
+        /** A button of the phone remote, for YouTube. */
+        @JavascriptInterface
+        public void youtubeKey(int webKeyCode) {
+            runOnUiThread(() -> {
+                if (youtube != null) youtube.press(webKeyCode);
+            });
+        }
+
+        @JavascriptInterface
         public void volume(String change) {
             AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
             int direction = change.equals("up") ? AudioManager.ADJUST_RAISE
                     : change.equals("down") ? AudioManager.ADJUST_LOWER : AudioManager.ADJUST_TOGGLE_MUTE;
             audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI);
         }
+    }
+
+    private void openYoutube(String url) {
+        if (youtube != null) return;
+        youtube = new YoutubePage(this, url, this::closeYoutube);
+        screen.addView(youtube.view);
+        youtube.view.requestFocus();
+        // Stops the channel preview, if one is playing underneath.
+        web.onPause();
+    }
+
+    private void closeYoutube() {
+        if (youtube == null) return;
+        screen.removeView(youtube.view);
+        youtube.close();
+        youtube = null;
+        web.onResume();
+        web.requestFocus();
     }
 
     private void fromPhone(int id, String body) {
@@ -145,6 +192,7 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (youtube != null) return super.dispatchKeyEvent(YoutubePage.translate(event));
         int code = webKeyCode(event.getKeyCode());
         if (code == 0) return super.dispatchKeyEvent(event);
         String type = event.getAction() == KeyEvent.ACTION_DOWN ? "keydown" : "keyup";
@@ -172,18 +220,21 @@ public class MainActivity extends Activity {
     protected void onPause() {
         // Stops the video when the viewer goes to the TV's home screen.
         web.onPause();
+        if (youtube != null) youtube.view.onPause();
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (youtube != null) youtube.view.onResume();
+        else web.onResume();
     }
 
     @Override
     protected void onDestroy() {
         stopRemote();
+        closeYoutube();
         web.destroy();
         super.onDestroy();
     }

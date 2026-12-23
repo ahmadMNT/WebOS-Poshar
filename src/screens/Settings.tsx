@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t, type Word } from '../i18n';
 import { focusedByPointer } from '../nav/focus';
+import { youtubeHasAds } from '../platform/device';
 import { clearImageCache, imageCacheSize } from '../platform/imageCache';
 import {
   COLOR_VALUES, CUE_PIXELS, SUBTITLE_ALIGNMENTS, SUBTITLE_COLORS, SUBTITLE_POSITIONS, TEXT_SIZES,
@@ -120,6 +121,10 @@ function General() {
       <Choices zone="new-banner" options={['on', 'off'] as const} value={data.newBanner ? 'on' : 'off'}
         label={(state) => t(state)} onPick={(state) => setData({ ...getData(), newBanner: state === 'on' })} />
 
+      <h3>{t('youtubeTab')} <small>{t(youtubeHasAds() ? 'youtubeHelpSamsung' : 'youtubeHelp')}</small></h3>
+      <Choices zone="youtube-tab" options={['on', 'off'] as const} value={data.youtubeTab ? 'on' : 'off'}
+        label={(state) => t(state)} onPick={(state) => setData({ ...getData(), youtubeTab: state === 'on' })} />
+
       <ImageCache />
     </>
   );
@@ -138,6 +143,10 @@ function Display() {
       <h3>{t('itemSize')} <small>{t('itemSizeHelp')}</small></h3>
       <Choices zone="item-size" options={TEXT_SIZES} value={data.itemSize} label={(size) => t(size)}
         onPick={(itemSize) => setData({ ...getData(), itemSize })} />
+
+      <h3>{t('tabSize')} <small>{t('tabSizeHelp')}</small></h3>
+      <Choices zone="tab-size" options={TEXT_SIZES} value={data.tabSize} label={(size) => t(size)}
+        onPick={(tabSize) => setData({ ...getData(), tabSize })} />
 
       <h3>{t('channelLayout')}</h3>
       <Choices zone="channel-layout" options={['grid', 'list'] as const} value={data.channelLayout}

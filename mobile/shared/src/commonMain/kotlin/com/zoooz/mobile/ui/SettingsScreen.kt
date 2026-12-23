@@ -150,6 +150,9 @@ fun SettingsScreen(app: AppState) {
             Section(t(Word.ITEM_SIZE)) {
                 SizeChoices(sizes, data.itemSize) { size -> app.store.update { it.copy(itemSize = size) } }
             }
+            Section(t(Word.TAB_SIZE)) {
+                SizeChoices(ViewSize.entries, data.tabSize) { size -> app.store.update { it.copy(tabSize = size) } }
+            }
             Section(t(Word.CHANNEL_LAYOUT)) {
                 Choices {
                     ChannelLayout.entries.forEach { layout ->
@@ -190,6 +193,22 @@ fun SettingsScreen(app: AppState) {
                         colors = CheckboxDefaults.colors(checkedColor = LocalPalette.current.accent, uncheckedColor = LocalPalette.current.muted, checkmarkColor = LocalPalette.current.ink),
                     )
                     Text(t(Word.NEW_BANNER_HELP), color = LocalPalette.current.muted, fontSize = 13.sp)
+                }
+            }
+            Section(t(Word.YOUTUBE_TAB)) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
+                        if (data.youtubeTab && app.tab == Tab.YOUTUBE) app.tab = Tab.HOME
+                        app.store.update { it.copy(youtubeTab = !it.youtubeTab) }
+                    },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        data.youtubeTab, null,
+                        Modifier.padding(end = 4.dp),
+                        colors = CheckboxDefaults.colors(checkedColor = LocalPalette.current.accent, uncheckedColor = LocalPalette.current.muted, checkmarkColor = LocalPalette.current.ink),
+                    )
+                    Text(t(Word.YOUTUBE_TAB_HELP), color = LocalPalette.current.muted, fontSize = 13.sp)
                 }
             }
             Section(t(Word.PLAYLISTS)) {
