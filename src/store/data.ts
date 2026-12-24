@@ -1,5 +1,6 @@
 /** Everything the app remembers, as plain data plus pure functions that change it. */
 import type { Language } from '../i18n';
+import type { Order } from '../order';
 import type { SubtitleStyle, TextSize } from '../player/subtitleStyle';
 import type { Category, Episode, Item, Kind, Source } from '../types';
 import type { Appearance } from '../ui/theme';
@@ -50,6 +51,8 @@ export interface AppData {
   tabSize: TextSize;
   /** How Live TV shows its channels. The list has a preview and the program guide beside it. */
   channelLayout: 'grid' | 'list';
+  /** The order picked in Movies and in Series. */
+  order: Partial<Record<Kind, Order>>;
   /** Whether YouTube is in the top menu. */
   youtubeTab: boolean;
   /** Edge of the screen the episode menu opens from. */
@@ -94,6 +97,7 @@ export const emptyData = (): AppData => ({
   titlePlace: 'on',
   tabSize: 'normal',
   channelLayout: 'list',
+  order: {},
   youtubeTab: true,
   menuSide: 'right',
   menuBackground: 'shadow',

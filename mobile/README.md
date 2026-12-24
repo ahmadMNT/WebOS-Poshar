@@ -14,6 +14,8 @@ The phone version of JPtv, for Android (7 and newer) and iPhone and iPad (iOS 16
 
 Elsewhere, press and hold a title to favorite it, and press and hold a category to pin it. In **Recently opened** and **Latest**, press and hold takes the title out of the list.
 
+In Movies and Series, the button at the end of the categories sets the order: A-Z, Z-A, Date ascending or Date descending. Choosing the same one again goes back to the provider's order.
+
 Tab size, item size and shape (tall or wide), title size and position (on or under the picture), and whether Live TV is a list or a grid are in Settings.
 
 The **YouTube** tab is YouTube's own website with its ads taken out. The script that does it (`shared/src/commonMain/composeResources/files/youtube.js`) is shared with the TV app and will need updating when YouTube changes its pages. Hide the tab in Settings.

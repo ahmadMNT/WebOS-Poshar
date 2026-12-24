@@ -1,16 +1,18 @@
 /** Live TV, Movies and Series: categories on the side, titles next to them. Live TV can also be a list with a preview. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t, type Word } from '../i18n';
-import { focusDefault, focusedByPointer } from '../nav/focus';
+import { focusDefault, focusElement, focusedByPointer } from '../nav/focus';
+import { useKeys } from '../nav/keys';
+import { ORDERS, hasDates, inOrder, type Order } from '../order';
 import { openItem, useRouter } from '../router';
 import { ALL, FAVORITES, LATEST, isFavorite, itemsInCategory, sidebarCategories, togglePin, type CategoryEntry } from '../store/data';
-import { removeLatest, sourceData, updateSourceData, useData } from '../store/store';
+import { getData, removeLatest, setData, sourceData, updateSourceData, useData } from '../store/store';
 import type { Item, Kind } from '../types';
 import { ChannelCard, PosterCard } from '../ui/Cards';
 import { ChannelList } from '../ui/ChannelList';
 import { Loading, Problem, activeLibrary, useAsync, useAutoFocus } from '../ui/common';
 import { Focusable } from '../ui/Focusable';
-import { ClockIcon, HeartIcon, PinIcon } from '../ui/icons';
+import { CheckIcon, ClockIcon, HeartIcon, OrderIcon, PinIcon } from '../ui/icons';
 import { cardLook, channelCells, posterCells } from '../ui/sizes';
 import { toast } from '../ui/toast';
 import { VirtualGrid } from '../ui/VirtualGrid';
@@ -29,6 +31,7 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
   const [chosen, setChosen] = useState<string>(() => saved.pinned[kind][0] ?? ALL);
   const [focusRequest, setFocusRequest] = useState<{ key: string; at: number } | null>(null);
   const [titleRequest, setTitleRequest] = useState<{ key: string; at: number } | null>(null);
+  const [ordering, setOrdering] = useState(false);
   const screen = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLDivElement>(null);
   const hover = useRef(0);
@@ -44,10 +47,31 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
     catalog.data?.items.forEach((i) => map.set(i.categoryId, (map.get(i.categoryId) ?? 0) + 1));
     return map;
   }, [catalog.data]);
+  // Channels keep their numbers' order, and Latest is about what you opened last.
+  const canOrder = kind !== 'live' && chosen !== LATEST;
+  const dated = useMemo(() => hasDates(catalog.data?.items ?? []), [catalog.data]);
+  const orders = ORDERS.filter((o) => dated || o === 'az' || o === 'za');
+  const order = canOrder ? orders.find((o) => o === app.order[kind]) : undefined;
   const items = useMemo(
-    () => itemsInCategory(saved, kind, catalog.data?.items ?? [], chosen),
-    [catalog.data, chosen, saved.favorites, saved.latest[kind]],
+    () => inOrder(itemsInCategory(saved, kind, catalog.data?.items ?? [], chosen), order),
+    [catalog.data, chosen, order, saved.favorites, saved.latest[kind]],
   );
+
+  const closeOrders = () => {
+    setOrdering(false);
+    setTimeout(() => focusElement(screen.current?.querySelector('[data-menu="order"]')), 30);
+  };
+  /** Picking the order in use again goes back to the provider's own. */
+  const pickOrder = (next: Order) => {
+    setData({ ...getData(), order: { ...getData().order, [kind]: next === order ? undefined : next } });
+    closeOrders();
+  };
+  useEffect(() => {
+    if (!ordering) return;
+    const timer = setTimeout(() => focusDefault(), 30);
+    return () => clearTimeout(timer);
+  }, [ordering]);
+  useKeys((key) => key === 'back' && (closeOrders(), true), active && ordering);
 
   if (catalog.loading) return <Loading text={t(LOADING[kind])} />;
   if (catalog.error) {
@@ -133,6 +157,12 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
               <PinIcon filled={current.pinned} />
             </Focusable>
           )}
+          {canOrder && (
+            <Focusable class={order ? 'chip order chosen' : 'chip order'} menu="order" onClick={() => setOrdering(true)}>
+              <OrderIcon />
+              {t(order ?? 'order')}
+            </Focusable>
+          )}
           {!asList && <span class="head-hint">{t(removable ? 'latestHint' : 'holdHint')}</span>}
         </div>
 
@@ -159,7 +189,8 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
           />
         ) : (
           <VirtualGrid
-            key={chosen}
+            // A new order starts from the top.
+            key={`${chosen} ${order}`}
             zone="titles"
             items={items}
             keyOf={(i) => i.id}
@@ -173,6 +204,20 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
           />
         )}
       </div>
+
+      {ordering && (
+        <div class="dialog" data-modal onClick={closeOrders}>
+          <div class="order-menu" data-zone="orders" onClick={(event: MouseEvent) => event.stopPropagation()}>
+            <h2>{t('order')}</h2>
+            {orders.map((o, index) => (
+              <Focusable key={o} class={o === order ? 'chip chosen' : 'chip'} autoFocus={order ? o === order : index === 0} onClick={() => pickOrder(o)}>
+                <span>{t(o)}</span>
+                {o === order && <CheckIcon />}
+              </Focusable>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

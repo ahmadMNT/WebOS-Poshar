@@ -10,6 +10,7 @@ import com.zoooz.mobile.data.FAVORITES
 import com.zoooz.mobile.data.Item
 import com.zoooz.mobile.data.Kind
 import com.zoooz.mobile.data.LATEST
+import com.zoooz.mobile.data.Order
 import com.zoooz.mobile.data.Source
 import com.zoooz.mobile.data.SourceData
 import com.zoooz.mobile.data.SourceType
@@ -17,6 +18,7 @@ import com.zoooz.mobile.data.addLatest
 import com.zoooz.mobile.data.addSource
 import com.zoooz.mobile.data.buildM3uLibrary
 import com.zoooz.mobile.data.categoryList
+import com.zoooz.mobile.data.inOrder
 import com.zoooz.mobile.data.latestOf
 import com.zoooz.mobile.data.loadGuide
 import com.zoooz.mobile.data.onAir
@@ -146,6 +148,22 @@ class LogicTest {
         val categories = listOf(Category("1", "Action"), Category("2", "Drama"))
         val pinned = SourceData().togglePin(Kind.MOVIE, "2").pinned.getValue(Kind.MOVIE)
         assertEquals(listOf(ALL, FAVORITES, LATEST, "2", "1"), categoryList(categories, pinned).map { it.id })
+    }
+
+    @Test
+    fun ordersByName() {
+        val items = listOf("Rocky 10", "amber", "Élan", "[Harbor]", "Rocky 2").map { movie(it) }
+        assertEquals(items, items.inOrder(null))
+        assertEquals(listOf("amber", "Élan", "[Harbor]", "Rocky 2", "Rocky 10"), items.inOrder(Order.AZ).map { it.name })
+        assertEquals(listOf("Rocky 10", "Rocky 2", "[Harbor]", "Élan", "amber"), items.inOrder(Order.ZA).map { it.name })
+        assertEquals(listOf("اسم", "أمل", "باب"), listOf("باب", "أمل", "اسم").map { movie(it) }.inOrder(Order.AZ).map { it.name })
+    }
+
+    @Test
+    fun ordersByDateWithUndatedTitlesLast() {
+        val items = listOf(movie("9").copy(added = 50), movie("1"), movie("10").copy(added = 50), movie("5").copy(added = 90))
+        assertEquals(listOf("9", "10", "5", "1"), items.inOrder(Order.OLDEST).map { it.id })
+        assertEquals(listOf("5", "10", "9", "1"), items.inOrder(Order.NEWEST).map { it.id })
     }
 
     @Test

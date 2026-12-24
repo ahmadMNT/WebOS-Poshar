@@ -63,6 +63,11 @@ const en = {
   emptyCategory: 'This category is empty.',
   holdHint: 'Hold OK to add a favorite or to pin a category',
   countSaved: '{n} saved',
+  order: 'Order',
+  az: 'A-Z',
+  za: 'Z-A',
+  oldest: 'Date ascending',
+  newest: 'Date descending',
 
   resumeAt: '▶ Resume at {time}',
   playEpisode: '▶ Play season {season}, episode {episode}',
@@ -290,6 +295,11 @@ const ar: Record<Word, string> = {
   noLatest: 'لم تفتح شيئاً بعد. ستظهر هنا آخر 20 فتحتها.',
   emptyCategory: 'هذا التصنيف فارغ.',
   holdHint: 'اضغط مطولاً على OK للإضافة إلى المفضلة أو لتثبيت تصنيف',
+  order: 'الترتيب',
+  az: 'أبجدي A-Z',
+  za: 'أبجدي Z-A',
+  oldest: 'التاريخ تصاعدي',
+  newest: 'التاريخ تنازلي',
   countSaved: 'المحفوظة: {n}',
 
   resumeAt: '▶ متابعة من {time}',

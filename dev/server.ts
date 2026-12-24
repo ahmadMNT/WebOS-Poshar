@@ -72,7 +72,8 @@ function api(params: URLSearchParams, base: string): unknown {
     case 'get_vod_streams':
       return MOVIES.map((name, i) => ({
         stream_id: 100 + i, name, category_id: String((i % GENRES.length) + 1), stream_icon: art(i),
-        rating: info(name).rating, added: String(1760000000 - i * 5000), container_extension: 'm3u8',
+        rating: info(name).rating, // Not in list order, so sorting by date shows.
+        added: String(1760000000 - ((i * 7) % 20) * 5000), container_extension: 'm3u8',
       }));
     case 'get_vod_info': {
       const i = Number(params.get('vod_id')) - 100;
@@ -82,7 +83,7 @@ function api(params: URLSearchParams, base: string): unknown {
     case 'get_series':
       return SHOWS.map((name, i) => ({
         series_id: 500 + i, name, category_id: String((i % 2) + 1), cover: art(i + 30), ...info(name),
-        releaseDate: '2025-09-01', last_modified: String(1759999000 - i * 7000),
+        releaseDate: '2025-09-01', last_modified: String(1759999000 - ((i * 5) % 6) * 7000),
       }));
     case 'get_series_info': {
       const i = Number(params.get('series_id')) - 500;

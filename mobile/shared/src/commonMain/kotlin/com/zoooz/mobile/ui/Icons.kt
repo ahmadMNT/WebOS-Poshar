@@ -37,6 +37,8 @@ object Icons {
     val pause = icon(solid = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z")
     val back = icon("M15 5l-7 7 7 7")
     val close = icon("M6 6l12 12M18 6L6 18")
+    val order = icon("M7 4v16M3.5 16.5L7 20l3.5-3.5M13 6h8M13 12h6M13 18h4")
+    val check = icon("M5 12.5l5 5L19.5 7")
     val pin = icon("M9 4h6l-1 6 3 3H7l3-3zM12 13v7")
     val episodes = icon("M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5")
     val restart = icon("M5 5v5h5M5.5 10a7 7 0 1 1 1 6")

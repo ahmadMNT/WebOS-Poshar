@@ -12,6 +12,8 @@ export const HeartIcon = ({ filled = true }: { filled?: boolean }) => (
   <Icon filled={filled}><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.800A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z" /></Icon>
 );
 export const ClockIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>;
+export const OrderIcon = () => <Icon><path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M13 6h8M13 12h6M13 18h4" /></Icon>;
+export const CheckIcon = () => <Icon><path d="M5 12.500l5 5L19.500 7" /></Icon>;
 export const PinIcon = ({ filled }: { filled?: boolean }) => <Icon filled={filled}><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8" /></Icon>;
 export const SearchIcon = () => <Icon><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></Icon>;
 export const GearIcon = () => (

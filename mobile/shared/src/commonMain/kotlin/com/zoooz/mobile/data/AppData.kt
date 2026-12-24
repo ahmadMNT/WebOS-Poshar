@@ -73,6 +73,8 @@ data class AppData(
     val channelLayout: ChannelLayout = ChannelLayout.LIST,
     /** A NEW corner on favorite series whose newest episode has not been watched. */
     val newBanner: Boolean = true,
+    /** The order picked in Movies and in Series. */
+    val order: Map<Kind, Order> = emptyMap(),
     /** Whether YouTube has a tab. */
     val youtubeTab: Boolean = true,
     /** The kinds Home's "Recently opened" row holds, as ticked in Settings. */

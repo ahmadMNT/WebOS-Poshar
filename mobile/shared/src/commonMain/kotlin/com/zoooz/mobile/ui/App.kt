@@ -97,9 +97,9 @@ private val Tab.icon: ImageVector
         Tab.YOUTUBE -> Icons.youtube
     }
 
-class MenuChoice(val label: String, val icon: ImageVector, val action: () -> Unit)
+class MenuChoice(val label: String, val icon: ImageVector?, val action: () -> Unit)
 
-/** The choices that appear after pressing and holding something. */
+/** The choices that appear after pressing and holding something, or pressing a button that has several. */
 class Menu(val title: String, val choices: List<MenuChoice>)
 
 class AppState(val platform: Platform) {
@@ -387,7 +387,8 @@ private fun MenuDialog(menu: Menu, onClose: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(choice.icon, null, Modifier.size(22.dp), tint = colors.text)
+                    // Without an icon the label still lines up with the others.
+                    if (choice.icon == null) Spacer(Modifier.size(22.dp)) else Icon(choice.icon, null, Modifier.size(22.dp), tint = colors.text)
                     Text(choice.label, color = colors.text)
                 }
             }

@@ -36,6 +36,8 @@ An IPTV player for TVs. It plays your own M3U link or Xtream login and ships wit
 
 The category list in Live TV, Movies and Series starts with **All**, **Favorites**, **Latest** (the last 20 you opened), then your pinned categories. Each playlist keeps its own.
 
+Movies and Series have an **Order** button beside the title: A-Z, Z-A, Date ascending or Date descending (when the provider added them). Each section remembers its order. Choosing the same one again goes back to the provider's order. M3U playlists have no dates, so there it only offers A-Z and Z-A.
+
 Live TV can only be rewound as far as the stream and the TV have kept it. Some channels don't allow it at all.
 
 ## Phones

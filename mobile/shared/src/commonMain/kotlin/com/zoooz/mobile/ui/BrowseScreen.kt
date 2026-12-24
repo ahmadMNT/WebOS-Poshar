@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,7 +48,10 @@ import com.zoooz.mobile.data.FAVORITES
 import com.zoooz.mobile.data.Item
 import com.zoooz.mobile.data.Kind
 import com.zoooz.mobile.data.LATEST
+import com.zoooz.mobile.data.Order
 import com.zoooz.mobile.data.categoryList
+import com.zoooz.mobile.data.hasDates
+import com.zoooz.mobile.data.inOrder
 import com.zoooz.mobile.data.isFavorite
 import com.zoooz.mobile.data.itemsInCategory
 import com.zoooz.mobile.data.pinnedOf
@@ -77,6 +81,13 @@ private fun wordFor(kind: Kind) = when (kind) {
     Kind.SERIES -> Word.SERIES
 }
 
+private fun wordFor(order: Order) = when (order) {
+    Order.AZ -> Word.ORDER_AZ
+    Order.ZA -> Word.ORDER_ZA
+    Order.OLDEST -> Word.ORDER_OLDEST
+    Order.NEWEST -> Word.ORDER_NEWEST
+}
+
 @Composable
 fun BrowseScreen(app: AppState, kind: Kind) {
     val loader = rememberLoad(app.data.active?.id, app.generation, kind) { app.library().catalog(kind) }
@@ -90,8 +101,16 @@ fun BrowseScreen(app: AppState, kind: Kind) {
                 val catalog = state.value
                 val saved = app.saved
                 val categories = remember(catalog, saved.pinned) { categoryList(catalog.categories, saved.pinnedOf(kind)) }
-                val items = remember(catalog, selected, saved.favorites, saved.latest) {
-                    saved.itemsInCategory(kind, catalog.items, selected)
+                // Channels keep their numbers' order, and Latest is about what you opened last.
+                val canOrder = kind != Kind.LIVE && selected != LATEST
+                val dated = remember(catalog) { hasDates(catalog.items) }
+                val orders = if (dated) Order.entries else listOf(Order.AZ, Order.ZA)
+                val order = app.data.order[kind]?.takeIf { canOrder && it in orders }
+                val items = remember(catalog, selected, order, saved.favorites, saved.latest) {
+                    saved.itemsInCategory(kind, catalog.items, selected).inOrder(order)
+                }
+                val orderButton: @Composable (Modifier) -> Unit = { modifier ->
+                    if (canOrder) OrderButton(app, kind, orders, order, modifier)
                 }
                 val menu = itemMenu(app, inLatest = selected == LATEST)
                 val wide = LocalWide.current
@@ -138,17 +157,23 @@ fun BrowseScreen(app: AppState, kind: Kind) {
                                 }
                             }
                         }
-                        else -> Posters(app, items, menu, onRemove = if (selected == LATEST) ({ item -> app.store.updateSaved { removeLatest(item) } }) else null) { app.open(it) }
+                        // A new order starts from the top.
+                        else -> key(order) {
+                            Posters(app, items, menu, onRemove = if (selected == LATEST) ({ item -> app.store.updateSaved { removeLatest(item) } }) else null) { app.open(it) }
+                        }
                     }
                 }
                 if (LocalRail.current) {
                     // A tablet held sideways: the categories are a list on the left.
                     Row(Modifier.fillMaxSize()) {
                         CategoryList(app, kind, categories, selected) { selected = it }
-                        Box(Modifier.weight(1f).fillMaxHeight()) { body() }
+                        Column(Modifier.weight(1f).fillMaxHeight()) {
+                            orderButton(Modifier.align(Alignment.End).padding(end = 18.dp, bottom = 10.dp))
+                            Box(Modifier.weight(1f).fillMaxWidth()) { body() }
+                        }
                     }
                 } else {
-                    Categories(app, kind, categories, selected) { selected = it }
+                    Categories(app, kind, categories, selected, orderButton) { selected = it }
                     body()
                 }
             }
@@ -157,7 +182,10 @@ fun BrowseScreen(app: AppState, kind: Kind) {
 }
 
 @Composable
-private fun Categories(app: AppState, kind: Kind, categories: List<CategoryEntry>, selected: String, onSelect: (String) -> Unit) {
+private fun Categories(
+    app: AppState, kind: Kind, categories: List<CategoryEntry>, selected: String,
+    orderButton: @Composable (Modifier) -> Unit, onSelect: (String) -> Unit,
+) {
     val chosen = categories.firstOrNull { it.id == selected && !it.builtIn }
     Row(Modifier.padding(top = 2.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
@@ -169,9 +197,33 @@ private fun Categories(app: AppState, kind: Kind, categories: List<CategoryEntry
         }
         // Pinning is one tap on the category you are looking at, no long press needed.
         if (chosen != null) {
-            PinButton(app, kind, chosen, Modifier.padding(end = 18.dp))
+            PinButton(app, kind, chosen, Modifier.padding(end = if (kind == Kind.LIVE) 18.dp else 8.dp))
         }
+        orderButton(Modifier.padding(end = 18.dp))
     }
+}
+
+/** Opens the list of orders. Picking the one in use again goes back to the provider's own. */
+@Composable
+private fun OrderButton(app: AppState, kind: Kind, orders: List<Order>, current: Order?, modifier: Modifier = Modifier) {
+    val language = LocalLanguage.current
+    RoundButton(
+        Icons.order,
+        t(Word.ORDER),
+        {
+            app.menu = Menu(
+                Word.ORDER.text(language),
+                orders.map { order ->
+                    MenuChoice(wordFor(order).text(language), Icons.check.takeIf { order == current }) {
+                        app.store.update { it.copy(order = if (order == current) it.order - kind else it.order + (kind to order)) }
+                    }
+                },
+            )
+        },
+        modifier,
+        size = 38.dp,
+        highlighted = current != null,
+    )
 }
 
 /** Pins a category to the top of the list, or takes it off again. */
