@@ -1,5 +1,6 @@
 // Draws the app icon for every platform: swift scripts/icon.swift
 // The TV in the icon fills the whole tile: its gold frame runs along the edges, with nothing around it.
+// Its corners are round. iPhones and new Androids cut the corners themselves, so those files stay square.
 import AppKit
 
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -74,8 +75,10 @@ func stemEnd(_ path: CGPath, at y: CGFloat) -> CGFloat {
     return x
 }
 
-func draw(_ file: String, _ w: Int, _ h: Int, part: Part = .whole, radius: CGFloat = 0.13) {
-    let clear = part == .letters
+/// `corner` rounds the outside, leaving the corners see-through; the screen inside follows it.
+func draw(_ file: String, _ w: Int, _ h: Int, part: Part = .whole, corner: CGFloat = 0.22, square: Bool = false) {
+    let clear = part == .letters || (part == .whole && !square)
+    let radius = corner - 0.062
     let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: space,
                       bitmapInfo: (clear ? CGImageAlphaInfo.premultipliedLast : .noneSkipLast).rawValue)!
     let box = CGRect(x: 0, y: 0, width: w, height: h), side = CGFloat(min(w, h))
@@ -84,6 +87,9 @@ func draw(_ file: String, _ w: Int, _ h: Int, part: Part = .whole, radius: CGFlo
     // Android cuts its icons to any shape; only the middle 61% is sure to be seen.
     case .letters: letters(c, box, width: side * 0.5)
     case .whole:
+        if !square {
+            c.addPath(CGPath(roundedRect: box, cornerWidth: side * corner, cornerHeight: side * corner, transform: nil)); c.clip()
+        }
         c.drawLinearGradient(gradient([(0, color(0xfff0bf)), (0.35, color(0xf4cf74)), (0.65, color(0xc89a3f)), (1, color(0x7d5518))]),
                              start: CGPoint(x: 0, y: box.maxY), end: CGPoint(x: box.maxX, y: 0), options: [])
         let edge = side * 0.062
@@ -105,13 +111,12 @@ func draw(_ file: String, _ w: Int, _ h: Int, part: Part = .whole, radius: CGFlo
 }
 
 draw("design/jptv-icon-1024.png", 1024, 1024)
-// iPhones round the corners themselves, so the screen inside is rounder too.
-draw("mobile/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/icon.png", 1024, 1024, radius: 0.175)
+draw("mobile/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/icon.png", 1024, 1024, corner: 0.237, square: true)
 draw("webos/icon.png", 80, 80)
 draw("webos/largeIcon.png", 130, 130)
 draw("tizen/icon.png", 512, 423)
 draw("store-listing/icon-400.png", 400, 400)
-draw("android/app/src/main/res/drawable-xhdpi/banner.png", 320, 180)
+draw("android/app/src/main/res/drawable-xhdpi/banner.png", 320, 180, corner: 0.17)
 for app in ["android/app", "mobile/androidApp"] {
     let res = "\(app)/src/main/res"
     draw("\(res)/mipmap-xxxhdpi/ic_launcher.png", 192, 192)

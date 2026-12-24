@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,7 +49,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.zoooz.mobile.data.CardShape
 import com.zoooz.mobile.data.Item
+import com.zoooz.mobile.data.Kind
+import com.zoooz.mobile.data.TitlePlace
 import com.zoooz.mobile.data.LoadError
 import com.zoooz.mobile.data.SourceData
 import com.zoooz.mobile.data.isFavorite
@@ -164,51 +168,58 @@ fun BoxScope.WatchedBar(saved: SourceData, id: String) {
     }
 }
 
-/** A title card: picture, name, a heart when it's a favorite. */
+/** A title card: picture, name, a heart when it's a favorite. The [modifier] gives its width; its shape comes from Settings. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Card(item: Item, saved: SourceData, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier, wide: Boolean = false, onRemove: (() -> Unit)? = null, isNew: Boolean = false) {
-    val colors = LocalPalette.current
-    Box(modifier.clip(RoundedCornerShape(14.dp)).combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
-        Picture(
-            url = if (wide) item.backdrop ?: item.image else item.image,
-            name = item.name,
-            modifier = Modifier.fillMaxSize(),
-            contain = item.kind == com.zoooz.mobile.data.Kind.LIVE,
-        )
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.45f to Color.Transparent, 1f to Color.Black.copy(alpha = .88f))))
-        Text(
-            item.name,
-            Modifier.align(Alignment.BottomStart).padding(horizontal = 9.dp, vertical = 8.dp),
-            color = Color.White,
-            fontSize = 12.5.sp * LocalTitleScale.current,
-            lineHeight = 15.sp * LocalTitleScale.current,
-            fontWeight = FontWeight.Bold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (saved.isFavorite(item)) {
-            Icon(Icons.heartFull, null, Modifier.align(Alignment.TopEnd).padding(7.dp).size(17.dp), tint = colors.light)
-        }
-        WatchedBar(saved, item.id)
-        if (isNew) {
-            // A red band across the top-left corner.
-            Box(
-                Modifier.align(Alignment.TopStart).offset(x = (-26).dp, y = 19.dp).width(112.dp).rotate(-45f)
-                    .background(Color(0xFFE5424F)).padding(vertical = 2.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(t(Word.NEW_LABEL), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+fun Card(item: Item, saved: SourceData, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier, onRemove: (() -> Unit)? = null, isNew: Boolean = false) {
+    val tall = LocalCardShape.current == CardShape.TALL
+    val under = LocalTitlePlace.current == TitlePlace.UNDER
+    Column(modifier.clip(RoundedCornerShape(14.dp)).combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(if (tall) 2f / 3f else 1.53f).clip(RoundedCornerShape(14.dp))) {
+            Picture(
+                url = if (tall) item.image ?: item.backdrop else item.backdrop ?: item.image,
+                name = item.name,
+                modifier = Modifier.fillMaxSize(),
+                contain = item.kind == Kind.LIVE,
+            )
+            if (!under) {
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.45f to Color.Transparent, 1f to Color.Black.copy(alpha = .88f))))
+                CardTitle(item.name, Color.White, Modifier.align(Alignment.BottomStart).padding(horizontal = 9.dp, vertical = 8.dp))
+            }
+            if (saved.isFavorite(item)) {
+                Icon(Icons.heartFull, null, Modifier.align(Alignment.TopEnd).padding(7.dp).size(17.dp), tint = LocalPalette.current.light)
+            }
+            WatchedBar(saved, item.id)
+            if (isNew) {
+                // A red band across the top-left corner.
+                Box(
+                    Modifier.align(Alignment.TopStart).offset(x = (-26).dp, y = 19.dp).width(112.dp).rotate(-45f)
+                        .background(Color(0xFFE5424F)).padding(vertical = 2.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(t(Word.NEW_LABEL), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                }
+            }
+            if (onRemove != null) {
+                Box(
+                    Modifier.align(Alignment.TopStart).padding(6.dp).size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = .6f))
+                        .clickable(onClickLabel = t(Word.REMOVE_LATEST), onClick = onRemove),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.close, t(Word.REMOVE_LATEST), Modifier.size(14.dp), tint = Color.White) }
             }
         }
-        if (onRemove != null) {
-            Box(
-                Modifier.align(Alignment.TopStart).padding(6.dp).size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = .6f))
-                    .clickable(onClickLabel = t(Word.REMOVE_LATEST), onClick = onRemove),
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.close, t(Word.REMOVE_LATEST), Modifier.size(14.dp), tint = Color.White) }
-        }
+        // Always two lines tall, so the cards line up.
+        if (under) CardTitle(item.name, LocalPalette.current.text, Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp), minLines = 2)
     }
+}
+
+@Composable
+private fun CardTitle(name: String, color: Color, modifier: Modifier, minLines: Int = 1) {
+    val scale = LocalTitleScale.current
+    Text(
+        name, modifier, color = color, fontSize = 12.5.sp * scale, lineHeight = 15.sp * scale, fontWeight = FontWeight.Bold,
+        minLines = minLines, maxLines = 2, overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable

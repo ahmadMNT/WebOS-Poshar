@@ -34,10 +34,12 @@ import androidx.compose.ui.unit.sp
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.zoooz.mobile.data.Appearance
+import com.zoooz.mobile.data.CardShape
 import com.zoooz.mobile.data.ChannelLayout
 import com.zoooz.mobile.data.SKIP_CHOICES
 import com.zoooz.mobile.data.SourceType
 import com.zoooz.mobile.data.SubtitleSize
+import com.zoooz.mobile.data.TitlePlace
 import com.zoooz.mobile.data.ViewSize
 import com.zoooz.mobile.data.Kind
 import com.zoooz.mobile.data.removeSource
@@ -142,16 +144,30 @@ fun SettingsScreen(app: AppState) {
                     }
                 }
             }
+            Section(t(Word.TAB_SIZE)) {
+                SizeChoices(ViewSize.entries, data.tabSize) { size -> app.store.update { it.copy(tabSize = size) } }
+            }
             // A phone has no room for the biggest cards: they would be one to a row.
             val sizes = if (LocalWide.current) ViewSize.entries else ViewSize.entries - ViewSize.HUGE
-            Section(t(Word.TITLE_SIZE)) {
-                SizeChoices(ViewSize.entries, data.titleSize) { size -> app.store.update { it.copy(titleSize = size) } }
-            }
             Section(t(Word.ITEM_SIZE)) {
                 SizeChoices(sizes, data.itemSize) { size -> app.store.update { it.copy(itemSize = size) } }
             }
-            Section(t(Word.TAB_SIZE)) {
-                SizeChoices(ViewSize.entries, data.tabSize) { size -> app.store.update { it.copy(tabSize = size) } }
+            Section(t(Word.ITEM_SHAPE)) {
+                Choices {
+                    CardShape.entries.forEach { shape ->
+                        Chip(t(if (shape == CardShape.TALL) Word.TALL else Word.WIDE), data.cardShape == shape, { app.store.update { it.copy(cardShape = shape) } })
+                    }
+                }
+            }
+            Section(t(Word.TITLE_SIZE)) {
+                SizeChoices(ViewSize.entries, data.titleSize) { size -> app.store.update { it.copy(titleSize = size) } }
+            }
+            Section(t(Word.TITLE_PLACE)) {
+                Choices {
+                    TitlePlace.entries.forEach { place ->
+                        Chip(t(if (place == TitlePlace.ON) Word.ON_IMAGE else Word.UNDER_IMAGE), data.titlePlace == place, { app.store.update { it.copy(titlePlace = place) } })
+                    }
+                }
             }
             Section(t(Word.CHANNEL_LAYOUT)) {
                 Choices {

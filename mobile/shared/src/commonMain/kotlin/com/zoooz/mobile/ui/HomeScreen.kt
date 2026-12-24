@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zoooz.mobile.data.CardShape
 import com.zoooz.mobile.data.Catalog
 import com.zoooz.mobile.res.Res
 import com.zoooz.mobile.res.logo
@@ -62,11 +63,13 @@ fun TopBar(app: AppState, searchKind: Kind?, title: @Composable () -> Unit) {
         Box(Modifier.weight(1f)) { title() }
         // On a wide screen the side bar already has these.
         if (!LocalRail.current) {
-            RoundButton(Icons.remote, t(Word.TV_REMOTE), { app.push(Screen.Remote) })
+            // They grow with the tabs.
+            val size = 42.dp * LocalTabScale.current
+            RoundButton(Icons.remote, t(Word.TV_REMOTE), { app.push(Screen.Remote) }, size = size)
             Spacer(Modifier.width(10.dp))
-            RoundButton(Icons.search, t(Word.SEARCH), { app.push(Screen.Search(searchKind)) })
+            RoundButton(Icons.search, t(Word.SEARCH), { app.push(Screen.Search(searchKind)) }, size = size)
             Spacer(Modifier.width(10.dp))
-            RoundButton(Icons.settings, t(Word.SETTINGS), { app.push(Screen.Settings) })
+            RoundButton(Icons.settings, t(Word.SETTINGS), { app.push(Screen.Settings) }, size = size)
         }
     }
 }
@@ -137,6 +140,7 @@ fun HomeScreen(app: AppState) {
             val wide = LocalWide.current
             val rail = LocalRail.current
             val scale = LocalItemScale.current
+            val cardWidth = if (LocalCardShape.current == CardShape.TALL) (if (wide) 150.dp else 112.dp) else (if (wide) 210.dp else 150.dp)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp, top = if (rail) 14.dp else 0.dp)) {
                 if (!rail) item { TopBar(app, null) { Logo() } }
                 item { Hero(app, hero, rows.first().items) }
@@ -149,7 +153,7 @@ fun HomeScreen(app: AppState) {
                                 val recent = row.category == null
                                 Card(
                                     item, app.saved, { app.open(item, row.items) }, { if (recent) recentMenu(item) else menu(item) },
-                                    Modifier.size((if (wide) 210.dp else 150.dp) * scale, (if (wide) 138.dp else 98.dp) * scale), wide = true,
+                                    Modifier.width(cardWidth * scale),
                                     isNew = !recent && app.data.newBanner && item.kind == Kind.SERIES && saved.isFavorite(item) &&
                                         lasts[item.id].orEmpty().isNotEmpty() && !saved.episodeOpened(item.id, lasts.getValue(item.id)),
                                 )

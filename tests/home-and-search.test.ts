@@ -95,12 +95,12 @@ describe('Arabic interface', () => {
   });
 
   it('writes season and episode tags in Arabic, and leaves English ones alone', () => {
-    expect(episodeTag(2, 2)).toBe('(S2) (E2)');
+    expect(episodeTag(2, 2)).toBe('(Season 2) (Episode 2)');
     expect(episodeTitle('Show S02E02 - Pilot')).toBe('Show S02E02 - Pilot');
     setLanguage('ar');
-    expect(episodeTag(2, 12)).toBe('ج٢ ح١٢');
-    expect(episodeTitle('Show S02E02 - Pilot')).toBe('Show ج٢ ح٢ - Pilot');
-    expect(episodeTitle('s1 e10')).toBe('ج١ ح١٠');
+    expect(episodeTag(2, 12)).toBe('(الموسم ٢) (الحلقة ١٢)');
+    expect(episodeTitle('Show S02E02 - Pilot')).toBe('Show (الموسم ٢) (الحلقة ٢) - Pilot');
+    expect(episodeTitle('s1 e10')).toBe('(الموسم ١) (الحلقة ١٠)');
     expect(episodeTitle('Apollo 13')).toBe('Apollo 13');
   });
 });

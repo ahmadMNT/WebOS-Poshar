@@ -36,11 +36,13 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .logo { display: flex; align-items: center; flex: 1 1 0; font-size: 40px; font-weight: 800; letter-spacing: 6px; }
 .logo .mark { display: block; height: 64px; width: auto; }
 .menu { flex: none; display: flex; padding: 7px; border-radius: 60px; background: rgba(var(--surface-rgb), .82); border: 1px solid var(--line); }
-.tab { height: calc(58px * var(--tab-scale, 1)); padding: 0 calc(34px * var(--tab-scale, 1)); display: flex; align-items: center; border-radius: 60px; font-size: calc(27px * var(--tab-scale, 1)); white-space: nowrap; color: var(--muted); }
+.tab { height: calc(58px * var(--tab-scale, 1)); padding: 0 calc(16px + 18px * var(--tab-scale, 1)); display: flex; align-items: center; border-radius: 60px; font-size: calc(27px * var(--tab-scale, 1)); white-space: nowrap; color: var(--muted); }
 .tab + .tab { margin-left: 6px; }
 .tab.chosen { background: rgba(var(--tint-rgb), .16); color: var(--text); }
 .icons { display: flex; justify-content: flex-end; flex: 1 1 0; }
-.round { width: 70px; height: 70px; margin-left: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--surface-rgb), .82); border: 1px solid var(--line); }
+/* As tall as the menu beside them, whatever the tab size. */
+.round { width: calc(16px + 58px * var(--tab-scale, 1)); height: calc(16px + 58px * var(--tab-scale, 1)); margin-left: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--surface-rgb), .82); border: 1px solid var(--line); }
+.round .icon { width: calc(32px * var(--tab-scale, 1)); height: calc(32px * var(--tab-scale, 1)); flex-basis: calc(32px * var(--tab-scale, 1)); }
 .round.chosen { background: rgba(var(--tint-rgb), .22); }
 .tab:focus, .round:focus, .btn:focus, .chip:focus, .category:focus, .key:focus {
   background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--ink); box-shadow: 0 0 36px rgba(var(--glow), .5);
@@ -91,11 +93,19 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .picture { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .picture.contain { object-fit: contain; padding: 10px; }
 .picture.blank { display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; }
-.card-name { unicode-bidi: plaintext; position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; font-size: calc(22px * var(--title-scale, 1)); font-weight: 700; background: linear-gradient(0deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, 0)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-image { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.card-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; font-size: calc(22px * var(--title-scale, 1)); line-height: 1.25; font-weight: 700; background: linear-gradient(0deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, .7) 55%, rgba(0, 0, 0, 0)); }
+/* Up to two lines. The inner box does the cutting, so no third line shows in the padding. */
+.card-name > span, .channel > span:not(.heart), .channel-text span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; unicode-bidi: plaintext; }
+/* Titles below the picture: the frame and the glow belong to the picture alone. */
+.titles-under .card.item, .titles-under .card.item:focus { background: none; border-color: transparent; border-radius: 0; overflow: visible; box-shadow: none; }
+.titles-under .item .card-image { bottom: var(--label-height); border: 4px solid transparent; border-radius: 18px; overflow: hidden; background: var(--panel); }
+.titles-under .item:focus .card-image { border-color: var(--g1); box-shadow: 0 16px 40px rgba(0, 0, 0, .7), 0 0 30px rgba(var(--glow), .45); }
+.titles-under .item .card-name { height: var(--label-height); padding: 10px 6px 0; background: none; color: var(--text); }
 .channel { display: flex; flex-direction: column; align-items: center; justify-content: center; border-color: var(--line); background: linear-gradient(160deg, var(--panel-hi), var(--bg)); }
 .channel em { position: absolute; top: 10px; left: 16px; font-style: normal; font-size: 20px; color: var(--muted); }
 .channel-logo { width: calc(150px * var(--item-scale, 1)); height: calc(108px * var(--item-scale, 1)); border-radius: 20px; overflow: hidden; }
-.channel > span:not(.heart) { max-width: 88%; margin-top: 16px; font-size: calc(24px * var(--title-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.channel > span:not(.heart) { max-width: 88%; margin-top: 10px; font-size: calc(24px * var(--title-scale, 1)); line-height: 1.15; font-weight: 600; text-align: center; }
 .heart { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .66); font-size: 26px; color: rgba(255, 255, 255, .45); opacity: 0; }
 .f:focus .heart, .heart.on { opacity: 1; }
 .heart.on { color: var(--g2); }
@@ -138,7 +148,8 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .channel-round .picture.contain { padding: 6px; }
 .channel-round .picture.blank { font-size: 20px; }
 .channel-text { flex: 1; min-width: 0; margin: 0 20px; line-height: 1.2; }
-.channel-text span, .channel-text small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: left; }
+.channel-text small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+.channel-text span, .channel-text small { text-align: left; }
 .channel-text span { font-size: calc(24px * var(--title-scale, 1)); font-weight: 600; }
 .channel-text small { margin-top: 3px; font-size: 19px; font-family: "Playfair Display", "Tajawal", Georgia, serif; font-style: italic; color: var(--muted); }
 .channel-row .heart { position: static; flex: 0 0 44px; height: 44px; background: none; color: var(--muted); }
@@ -212,11 +223,13 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 .page.settings { left: 80px; width: 1760px; height: 900px; }
 .settings-menu { position: absolute; left: 0; top: 8px; width: 340px; }
 .settings-menu .category { height: 76px; margin-bottom: 12px; }
-.settings-panel { position: absolute; left: 430px; top: 0; width: 1300px; }
+/* Scrolls when a section is longer than the screen. The padding keeps the glow of a selected button whole. */
+.settings-panel { position: absolute; left: 400px; top: 0; width: 1360px; height: 920px; padding: 0 30px 40px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.settings-panel::-webkit-scrollbar { display: none; }
 .key-sample { display: inline-block; min-width: 76px; height: 76px; margin: 0 12px 14px 0; border-radius: 14px; background: var(--soft); text-align: center; line-height: 76px; font-weight: 700; }
 .subtitle-preview { position: relative; width: 760px; height: 230px; margin-top: 6px; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #3b4252, #10131a); border: 2px solid var(--line); }
 .subtitle-preview span { position: absolute; left: 20px; right: 20px; text-align: center; font-weight: 600; text-shadow: 0 2px 4px #000, 0 0 2px #000; }
-.size-sample { margin-top: 22px; }
+.size-sample { position: absolute; left: 1300px; top: 20px; }
 .settings h3 { margin: 12px 0 12px; font-size: 29px; }
 .settings h3 small { margin-left: 14px; font-size: 22px; font-weight: 400; color: var(--muted); }
 .options { display: flex; }
@@ -330,7 +343,8 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 #stage[dir="rtl"] .episode-row b { margin: 0 20px 0 4px; }
 #stage[dir="rtl"] .page.settings { right: 80px; }
 #stage[dir="rtl"] .settings-menu { left: auto; right: 0; }
-#stage[dir="rtl"] .settings-panel { left: auto; right: 430px; }
+#stage[dir="rtl"] .settings-panel { left: auto; right: 400px; }
+#stage[dir="rtl"] .size-sample { left: auto; right: 1300px; }
 #stage[dir="rtl"] .key-sample { margin: 0 0 14px 12px; }
 #stage[dir="rtl"] .main { left: auto; right: 460px; }
 #stage[dir="rtl"] .preview { left: auto; right: 620px; }

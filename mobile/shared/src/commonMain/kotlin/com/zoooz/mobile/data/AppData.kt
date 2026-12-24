@@ -44,7 +44,15 @@ enum class ViewSize(val titleScale: Float, val itemScale: Float, val tabScale: F
 }
 
 @Serializable
-enum class ChannelLayout { GRID, LIST }
+enum class ChannelLayout { LIST, GRID }
+
+/** Cards like posters, or like a picture from the film. */
+@Serializable
+enum class CardShape { TALL, WIDE }
+
+/** Whether a card's title lies on its picture or below it. */
+@Serializable
+enum class TitlePlace { ON, UNDER }
 
 @Serializable
 data class AppData(
@@ -57,10 +65,12 @@ data class AppData(
     val subtitleSize: SubtitleSize = SubtitleSize.MEDIUM,
     val titleSize: ViewSize = ViewSize.NORMAL,
     val itemSize: ViewSize = ViewSize.NORMAL,
-    /** The tabs, icon and text together. */
+    val cardShape: CardShape = CardShape.WIDE,
+    val titlePlace: TitlePlace = TitlePlace.ON,
+    /** The tabs, icon and text together, and the buttons in the top bar. */
     val tabSize: ViewSize = ViewSize.NORMAL,
     /** How Live TV shows its channels. The list also says what is on now. */
-    val channelLayout: ChannelLayout = ChannelLayout.GRID,
+    val channelLayout: ChannelLayout = ChannelLayout.LIST,
     /** A NEW corner on favorite series whose newest episode has not been watched. */
     val newBanner: Boolean = true,
     /** Whether YouTube has a tab. */

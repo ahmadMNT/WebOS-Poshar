@@ -1,6 +1,5 @@
 /** Keeps AppData on the TV (localStorage) and tells the screens when it changes. */
 import { useEffect, useState } from 'preact/hooks';
-import { firstChannelLayout } from '../platform/device';
 import type { Item, Source } from '../types';
 import * as d from './data';
 
@@ -12,11 +11,12 @@ function load(): d.AppData {
   const fresh: d.AppData = {
     ...d.emptyData(),
     language: /^ar/i.test(navigator.language) ? 'ar' : 'en',
-    channelLayout: firstChannelLayout(),
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (saved && Array.isArray(saved.sources)) {
+      // Older versions started with the grid and saved that as if it had been picked. The list is the start now.
+      if (!('cardShape' in saved)) delete saved.channelLayout;
       return { ...fresh, ...saved, homeRecent: d.recentKinds(saved.homeRecent), subtitleStyle: { ...fresh.subtitleStyle, ...saved.subtitleStyle } };
     }
   } catch {

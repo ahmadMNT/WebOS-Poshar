@@ -63,6 +63,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
+import com.zoooz.mobile.data.CardShape
 import com.zoooz.mobile.data.ChannelLayout
 import com.zoooz.mobile.data.Program
 import com.zoooz.mobile.data.onAir
@@ -113,7 +114,8 @@ fun BrowseScreen(app: AppState, kind: Kind) {
                             val names = remember(catalog) { catalog.categories.associate { it.id to it.name } }
                             if (app.data.channelLayout == ChannelLayout.GRID) {
                                 LazyVerticalGrid(
-                                    posterColumns(),
+                                    // Channel logos are the same in both shapes.
+                                    posterColumns(CardShape.TALL),
                                     contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -238,9 +240,10 @@ private fun CategoryChip(app: AppState, kind: Kind, category: CategoryEntry, sel
     )
 }
 
-/** Three across on a phone, more on a bigger screen, or as many as the chosen item size allows. */
+/** Three across on a phone, or two when the cards are wide; more on a bigger screen or with smaller items. */
 @Composable
-private fun posterColumns() = GridCells.Adaptive((if (LocalWide.current) 150.dp else 104.dp) * LocalItemScale.current)
+private fun posterColumns(shape: CardShape = LocalCardShape.current) =
+    GridCells.Adaptive((if (shape == CardShape.TALL) (if (LocalWide.current) 150.dp else 104.dp) else (if (LocalWide.current) 210.dp else 150.dp)) * LocalItemScale.current)
 
 /** Titles as posters. */
 @Composable
@@ -256,7 +259,7 @@ fun Posters(app: AppState, items: List<Item>, onHold: (Item) -> Unit, header: St
             item(span = { GridItemSpan(maxLineSpan) }) { Text(header, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
         }
         items(items, key = { it.key }) { item ->
-            Card(item, app.saved, { onOpen(item) }, { onHold(item) }, Modifier.fillMaxWidth().aspectRatio(2f / 3f), onRemove = onRemove?.let { remove -> { remove(item) } })
+            Card(item, app.saved, { onOpen(item) }, { onHold(item) }, Modifier.fillMaxWidth(), onRemove = onRemove?.let { remove -> { remove(item) } })
         }
     }
 }
@@ -325,7 +328,7 @@ private fun Channel(app: AppState, item: Item, category: String, now: Long, onCl
         Row(Modifier.padding(start = 6.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Picture(item.image, item.name, Modifier.size(46.dp * LocalItemScale.current).clip(CircleShape), contain = true)
             Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
-                Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp * LocalTitleScale.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp * LocalTitleScale.current, lineHeight = 19.sp * LocalTitleScale.current, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val below = program?.title ?: category
                 if (below.isNotEmpty()) {
                     Text(
@@ -383,7 +386,7 @@ fun FavoritesScreen(app: AppState) {
                 items(items, key = { it.key }) { item ->
                     Card(
                         item, app.saved, { app.open(item, items) }, { menu(item) },
-                        Modifier.fillMaxWidth().aspectRatio(if (kind == Kind.LIVE) 4f / 3f else 2f / 3f),
+                        Modifier.fillMaxWidth(),
                     )
                 }
             }

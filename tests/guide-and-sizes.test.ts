@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { guideKeeper, onAir } from '../src/sources/guide';
 import { loadGuide } from '../src/sources/xtream';
 import { emptyData } from '../src/store/data';
-import { channelCells, channelRows, favoriteCells, homeCards, posterCells, resultCells } from '../src/ui/sizes';
+import { cardLook, channelCells, channelRows, favoriteCells, homeCards, posterCells, resultCells } from '../src/ui/sizes';
 import type { Item } from '../src/types';
 
 const account = { server: 'http://host', username: 'u', password: 'p' };
@@ -53,46 +53,70 @@ describe('program guide', () => {
 });
 
 describe('sizes', () => {
-  it('starts with the grid and normal sizes', () => {
-    expect(emptyData()).toMatchObject({ channelLayout: 'grid', titleSize: 'normal', itemSize: 'normal', tabSize: 'normal' });
+  const steps = ['small', 'normal', 'large', 'huge'] as const;
+  const looks = (['tall', 'wide'] as const).flatMap((cardShape) =>
+    (['on', 'under'] as const).flatMap((titlePlace) => steps.map((titleSize) => ({ look: cardLook({ cardShape, titlePlace, titleSize }), titlePlace }))));
+
+  it('starts with the list, wide cards, titles on the picture and normal sizes', () => {
+    expect(emptyData()).toMatchObject({
+      channelLayout: 'list', cardShape: 'wide', titlePlace: 'on', titleSize: 'normal', itemSize: 'normal', tabSize: 'normal',
+    });
   });
 
-  it('gets bigger with every step and always fits its space', () => {
-    const steps = ['small', 'normal', 'large', 'huge'] as const;
-    for (const cells of [posterCells, channelCells, resultCells, favoriteCells]) {
-      const widths = steps.map((size) => cells(size).cellWidth);
-      expect([...widths].sort((a, b) => a - b)).toEqual(widths);
-      for (const size of steps) {
-        const { rows, cellHeight, gapY } = cells(size);
-        expect(rows * (cellHeight + gapY)).toBeLessThanOrEqual(845);
+  it('gets bigger with every step, keeps its shape and fits its space', () => {
+    // The height of each window, and the rows that must be whole in it.
+    for (const [cells, height] of [[posterCells, 824], [resultCells, 840], [favoriteCells, 760]] as const) {
+      for (const { look } of looks) {
+        const widths = steps.map((size) => cells(size, look).cellWidth);
+        expect([...widths].sort((a, b) => a - b)).toEqual(widths);
+        for (const size of steps) {
+          const { rows, cellWidth, cellHeight, gapY } = cells(size, look);
+          expect(rows * (cellHeight + gapY) - gapY).toBeLessThanOrEqual(height);
+          const ratio = cellWidth / (cellHeight - look.label);
+          if (look.shape === 'tall') expect(ratio).toBeLessThan(0.8);
+          else expect(ratio).toBeGreaterThan(1.5);
+        }
       }
     }
-    expect(steps.map((size) => homeCards(size).visible)).toEqual([7, 6, 5, 4]);
-    expect(steps.map((size) => channelRows(size).rows)).toEqual([10, 8, 7, 6]);
+  });
+
+  it('makes room for the title only when it is below the picture', () => {
+    for (const { look, titlePlace } of looks) expect(look.label > 0).toBe(titlePlace === 'under');
+  });
+
+  it('keeps a row on Home inside the space under the title on top', () => {
+    for (const { look } of looks) for (const size of steps) expect(homeCards(size, look).cellHeight).toBeLessThanOrEqual(490);
+    expect(steps.map((size) => homeCards(size, { shape: 'wide', label: 0 }).visible)).toEqual([7, 6, 5, 4]);
+  });
+
+  it('gives every channel in the list room for two lines of name', () => {
+    expect(steps.map((size) => channelRows(size, 'normal').rows)).toEqual([8, 8, 7, 6]);
+    expect(channelRows('small', 'huge').cellHeight).toBeGreaterThan(110);
+    for (const size of steps) expect(channelCells(size).rows * (channelCells(size).cellHeight + 20)).toBeLessThanOrEqual(845);
   });
 });
 
-describe('Live TV layout on first start', () => {
+describe('Live TV layout', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.resetModules();
   });
 
-  const start = async (tv: object, saved?: object) => {
-    vi.stubGlobal('window', tv);
+  const start = async (saved?: object) => {
+    vi.stubGlobal('window', {});
     vi.stubGlobal('navigator', { language: 'en' });
     vi.stubGlobal('localStorage', { getItem: () => (saved ? JSON.stringify({ sources: [], ...saved }) : null) });
     vi.resetModules();
     return (await import('../src/store/store')).getData().channelLayout;
   };
 
-  it('is the list on Samsung and the grid elsewhere', async () => {
-    expect(await start({ tizen: {} })).toBe('list');
-    expect(await start({})).toBe('grid');
+  it('starts as the list, also for someone who had the old default saved', async () => {
+    expect(await start()).toBe('list');
+    expect(await start({ channelLayout: 'grid' })).toBe('list');
   });
 
-  it('keeps what the viewer picked', async () => {
-    expect(await start({ tizen: {} }, { channelLayout: 'grid' })).toBe('grid');
-    expect(await start({}, { channelLayout: 'list' })).toBe('list');
+  it('keeps what the viewer picked since', async () => {
+    expect(await start({ channelLayout: 'grid', cardShape: 'wide' })).toBe('grid');
+    expect(await start({ channelLayout: 'list', cardShape: 'tall' })).toBe('list');
   });
 });

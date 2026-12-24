@@ -186,7 +186,13 @@ fun App(platform: Platform) {
     val data = app.data
     AppTheme(data.theme, data.appearance, data.language) {
         SizeProvider {
-        CompositionLocalProvider(LocalTitleScale provides data.titleSize.titleScale, LocalItemScale provides data.itemSize.itemScale) {
+        CompositionLocalProvider(
+            LocalTitleScale provides data.titleSize.titleScale,
+            LocalItemScale provides data.itemSize.itemScale,
+            LocalTabScale provides data.tabSize.tabScale,
+            LocalCardShape provides data.cardShape,
+            LocalTitlePlace provides data.titlePlace,
+        ) {
         val top = app.stack.lastOrNull()
         SystemBack(enabled = top != null || app.tab != Tab.HOME) {
             if (app.stack.isNotEmpty()) app.pop() else app.tab = Tab.HOME
@@ -312,11 +318,11 @@ private fun SideBar(app: AppState) {
             }
         }
         Spacer(Modifier.height(10.dp))
-        RoundButton(Icons.search, t(Word.SEARCH), { app.push(Screen.Search(searchKind)) })
+        RoundButton(Icons.search, t(Word.SEARCH), { app.push(Screen.Search(searchKind)) }, size = 42.dp * scale)
         Spacer(Modifier.height(10.dp))
-        RoundButton(Icons.remote, t(Word.TV_REMOTE), { app.push(Screen.Remote) })
+        RoundButton(Icons.remote, t(Word.TV_REMOTE), { app.push(Screen.Remote) }, size = 42.dp * scale)
         Spacer(Modifier.height(10.dp))
-        RoundButton(Icons.settings, t(Word.SETTINGS), { app.push(Screen.Settings) })
+        RoundButton(Icons.settings, t(Word.SETTINGS), { app.push(Screen.Settings) }, size = 42.dp * scale)
     }
 }
 

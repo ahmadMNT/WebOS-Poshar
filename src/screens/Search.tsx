@@ -13,7 +13,7 @@ import { PosterCard } from '../ui/Cards';
 import { activeLibrary, useAsync, useAutoFocus } from '../ui/common';
 import { Focusable } from '../ui/Focusable';
 import { TvInput } from '../ui/TvInput';
-import { resultCells } from '../ui/sizes';
+import { cardLook, resultCells } from '../ui/sizes';
 import { VirtualGrid } from '../ui/VirtualGrid';
 
 const KINDS: Kind[] = ['live', 'movie', 'series'];
@@ -81,7 +81,7 @@ export function Search({ kind, active }: { kind?: Kind; active: boolean }) {
             zone="results"
             items={results}
             keyOf={(i) => `${i.kind}:${i.id}`}
-            {...resultCells(data.itemSize)}
+            {...resultCells(data.itemSize, cardLook(data))}
             height={840}
             render={(item) => (
               <PosterCard item={item} isFavorite={isFavorite(saved, item)} onOpen={() => open(item)} />

@@ -100,7 +100,7 @@ export function App() {
   }, []);
 
   useEffect(() => applyTheme(data.theme, data.appearance), [data.theme, data.appearance]);
-  useEffect(() => applySizes(data.titleSize, data.itemSize, data.tabSize), [data.titleSize, data.itemSize, data.tabSize]);
+  useEffect(() => applySizes(data), [data.titleSize, data.itemSize, data.tabSize, data.titlePlace]);
 
   // Listens for the phone remote, if it has been turned on.
   useEffect(() => setupRemote((link) => remoteTv(router, link)), []);

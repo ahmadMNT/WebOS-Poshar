@@ -85,7 +85,7 @@ export function Details({ item, active }: { item: Item; active: boolean }) {
                   return (
                     <Focusable class="card wide" onClick={() => playEpisode(episode)}>
                       <Picture src={episode.image ?? item.image} name={item.name} />
-                      <span class="card-name">{episode.number}. {episode.title}</span>
+                      <span class="card-name"><span>{episode.number}. {episode.title}</span></span>
                       {p && p.duration > 0 && (
                         <div class="progress"><i style={{ width: `${Math.min(100, (p.position / p.duration) * 100)}%` }} /></div>
                       )}

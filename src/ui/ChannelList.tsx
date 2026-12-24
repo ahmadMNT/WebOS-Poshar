@@ -134,9 +134,10 @@ function Preview({ item, group, now, starred, playing, onOpen, removable }: {
   );
 }
 
-export function ChannelList({ items, itemSize, saved, active, categoryName, focusRequest, onOpen, onRemove }: {
+export function ChannelList({ items, itemSize, titleSize, saved, active, categoryName, focusRequest, onOpen, onRemove }: {
   items: Item[];
   itemSize: TextSize;
+  titleSize: TextSize;
   saved: SourceData;
   /** False while another screen covers this one: the preview must not keep the stream. */
   active: boolean;
@@ -162,7 +163,7 @@ export function ChannelList({ items, itemSize, saved, active, categoryName, focu
         zone="titles"
         items={items}
         keyOf={(i) => i.id}
-        {...channelRows(itemSize)}
+        {...channelRows(itemSize, titleSize)}
         height={824}
         focusRequest={focusRequest}
         render={(item, index) => (

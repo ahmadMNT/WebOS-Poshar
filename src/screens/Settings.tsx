@@ -1,4 +1,4 @@
-/** Sections on the side: General, Titles and items, Player, Subtitles and Playlists. */
+/** Sections on the side: General, Tabs and items, Player, Subtitles and Playlists. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t, type Word } from '../i18n';
 import { focusedByPointer } from '../nav/focus';
@@ -13,11 +13,11 @@ import { useRouter } from '../router';
 import { forgetLibrary } from '../sources/library';
 import { SKIP_CHOICES } from '../store/data';
 import { getData, removeSource, setData, useData } from '../store/store';
-import { Picture } from '../ui/Cards';
+import { CardFace } from '../ui/Cards';
 import { useAutoFocus } from '../ui/common';
 import { Focusable } from '../ui/Focusable';
 import { LanguageChips } from '../ui/LanguageChips';
-import { homeCards } from '../ui/sizes';
+import { cardLook, homeCards } from '../ui/sizes';
 import { APPEARANCES, THEMES } from '../ui/theme';
 import { PhoneRemote } from './PhoneRemote';
 import { toast } from '../ui/toast';
@@ -130,34 +130,47 @@ function General() {
   );
 }
 
-/** How big titles and cards are, and how Live TV lists its channels. */
+/** The tabs, then the cards, then their titles, and how Live TV lists its channels. */
 function Display() {
   const data = useData();
-  const { cellWidth, cellHeight } = homeCards(data.itemSize);
   return (
     <>
-      <h3>{t('titleSize')} <small>{t('titleSizeHelp')}</small></h3>
-      <Choices zone="title-size" options={TEXT_SIZES} value={data.titleSize} label={(size) => t(size)}
-        onPick={(titleSize) => setData({ ...getData(), titleSize })} />
+      <h3>{t('tabSize')} <small>{t('tabSizeHelp')}</small></h3>
+      <Choices zone="tab-size" options={TEXT_SIZES} value={data.tabSize} label={(size) => t(size)}
+        onPick={(tabSize) => setData({ ...getData(), tabSize })} />
 
       <h3>{t('itemSize')} <small>{t('itemSizeHelp')}</small></h3>
       <Choices zone="item-size" options={TEXT_SIZES} value={data.itemSize} label={(size) => t(size)}
         onPick={(itemSize) => setData({ ...getData(), itemSize })} />
 
-      <h3>{t('tabSize')} <small>{t('tabSizeHelp')}</small></h3>
-      <Choices zone="tab-size" options={TEXT_SIZES} value={data.tabSize} label={(size) => t(size)}
-        onPick={(tabSize) => setData({ ...getData(), tabSize })} />
+      <h3>{t('cardShape')} <small>{t('cardShapeHelp')}</small></h3>
+      <Choices zone="card-shape" options={['tall', 'wide'] as const} value={data.cardShape} label={(shape) => t(shape)}
+        onPick={(cardShape) => setData({ ...getData(), cardShape })} />
+
+      <h3>{t('titleSize')} <small>{t('titleSizeHelp')}</small></h3>
+      <Choices zone="title-size" options={TEXT_SIZES} value={data.titleSize} label={(size) => t(size)}
+        onPick={(titleSize) => setData({ ...getData(), titleSize })} />
+
+      <h3>{t('titlePlace')}</h3>
+      <Choices zone="title-place" options={['on', 'under'] as const} value={data.titlePlace}
+        label={(place) => t(place === 'on' ? 'titleOnImage' : 'titleUnderImage')}
+        onPick={(titlePlace) => setData({ ...getData(), titlePlace })} />
 
       <h3>{t('channelLayout')}</h3>
-      <Choices zone="channel-layout" options={['grid', 'list'] as const} value={data.channelLayout}
+      <Choices zone="channel-layout" options={['list', 'grid'] as const} value={data.channelLayout}
         label={(layout) => t(layout)} onPick={(channelLayout) => setData({ ...getData(), channelLayout })} />
-
-      {/* The size of a card on Home, with a title in it. */}
-      <div class="card size-sample" style={{ width: `${cellWidth}px`, height: `${cellHeight}px` }}>
-        <Picture name="JPtv" />
-        <span class="card-name">{t('sampleTitle')}</span>
-      </div>
     </>
+  );
+}
+
+/** A card as it will look on Home. It stays in view while the choices scroll. */
+function SampleCard() {
+  const data = useData();
+  const { cellWidth, cellHeight } = homeCards(data.itemSize, cardLook(data));
+  return (
+    <div class="size-sample" style={{ width: `${cellWidth}px`, height: `${cellHeight}px` }}>
+      <div class="card item"><CardFace name={t('sampleTitle')} /></div>
+    </div>
   );
 }
 
@@ -278,6 +291,17 @@ function Playlists() {
   );
 }
 
+/** Scrolls a section that is longer than the screen, so what the remote moved onto is in the middle. */
+function keepInView(event: FocusEvent) {
+  if (focusedByPointer()) return;
+  const panel = event.currentTarget as HTMLElement;
+  const box = panel.getBoundingClientRect();
+  const row = (event.target as HTMLElement).getBoundingClientRect();
+  // The app is drawn at 1920 wide and scaled to the screen.
+  const scale = box.height / panel.offsetHeight || 1;
+  panel.scrollTop += ((row.top + row.bottom) / 2 - (box.top + box.bottom) / 2) / scale;
+}
+
 export function Settings({ active }: { active: boolean }) {
   useData();
   const [section, setSection] = useState<Section>('general');
@@ -297,7 +321,8 @@ export function Settings({ active }: { active: boolean }) {
           </Focusable>
         ))}
       </div>
-      <div class="settings-panel" data-column>
+      {/* A new one for every section, so each starts at its top. */}
+      <div key={section} class="settings-panel" data-column onFocusCapture={keepInView}>
         {section === 'general' ? <General />
         : section === 'display' ? <Display />
         : section === 'player' ? <PlayerSettings />
@@ -305,6 +330,7 @@ export function Settings({ active }: { active: boolean }) {
         : section === 'phone' ? <PhoneRemote />
         : <Playlists />}
       </div>
+      {section === 'display' && <SampleCard />}
     </div>
   );
 }

@@ -248,7 +248,7 @@ class LogicTest {
     @Test
     fun episodeTagsInTitlesAreArabicOnlyInArabic() {
         assertEquals("Show S02E02 - Pilot", episodeTitle("Show S02E02 - Pilot", Language.EN))
-        assertEquals("Show ج٢ ح٢ - Pilot", episodeTitle("Show S02E02 - Pilot", Language.AR))
+        assertEquals("Show (الموسم ٢) (الحلقة ٢) - Pilot", episodeTitle("Show S02E02 - Pilot", Language.AR))
         assertEquals("Apollo 13", episodeTitle("Apollo 13", Language.AR))
     }
 }

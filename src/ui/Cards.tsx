@@ -1,8 +1,10 @@
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { useImage } from '../platform/imageCache';
 import type { Item } from '../types';
-import { toggleFavorite } from '../store/store';
+import type { AppData } from '../store/data';
+import { toggleFavorite, useData } from '../store/store';
 import { Focusable } from './Focusable';
 import { HeartIcon } from './icons';
 import { toast } from './toast';
@@ -26,6 +28,23 @@ export function Picture({ src, name, contain }: { src?: string; name: string; co
     </div>
   );
 }
+
+/** What every card shows: its picture, with anything in the corners, and its title on the picture or below it. */
+export function CardFace({ src, name, contain, children }: { src?: string; name: string; contain?: boolean; children?: ComponentChildren }) {
+  return (
+    <>
+      <div class="card-image">
+        <Picture src={src} name={name} contain={contain} />
+        {children}
+      </div>
+      <span class="card-name"><span>{name}</span></span>
+    </>
+  );
+}
+
+/** The provider's poster for tall cards, a frame of the film for wide ones when there is one. */
+export const cardImage = (item: Item, shape: AppData['cardShape']) =>
+  shape === 'wide' ? (item.backdrop ?? item.image) : (item.image ?? item.backdrop);
 
 export function favorite(item: Item, isFavorite: boolean) {
   toggleFavorite(item);
@@ -59,11 +78,12 @@ export function Corner({ item, isFavorite, onRemove }: { item: Item; isFavorite:
 }
 
 export function PosterCard({ item, isFavorite, onOpen, onFocus, autoFocus, onRemove }: CardProps) {
+  const { cardShape } = useData();
   return (
-    <Focusable class="card" onClick={onOpen} onHold={onRemove ?? (() => favorite(item, isFavorite))} onFocus={onFocus} autoFocus={autoFocus}>
-      <Picture src={item.image} name={item.name} contain={item.kind === 'live'} />
-      <span class="card-name">{item.name}</span>
-      <Corner item={item} isFavorite={isFavorite} onRemove={onRemove} />
+    <Focusable class="card item" onClick={onOpen} onHold={onRemove ?? (() => favorite(item, isFavorite))} onFocus={onFocus} autoFocus={autoFocus}>
+      <CardFace src={cardImage(item, cardShape)} name={item.name} contain={item.kind === 'live'}>
+        <Corner item={item} isFavorite={isFavorite} onRemove={onRemove} />
+      </CardFace>
     </Focusable>
   );
 }

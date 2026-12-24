@@ -28,8 +28,8 @@ An IPTV player for TVs. It plays your own M3U link or Xtream login and ships wit
 | Change subtitle size, color, position or alignment | Settings, then **Subtitles** |
 | Come back from YouTube | Press **Back** three times quickly, hold it, or click the JPtv button at the top right |
 | Hide the YouTube tab | Settings, then **General** |
-| Change how big titles, items or the tabs are | Settings, then **Titles and items** |
-| Show Live TV channels as a list with a preview and program guide | Settings, then **Titles and items**, then **Live TV channels**. The guide needs an Xtream login whose provider has one |
+| Change the size of tabs, items or titles, make items tall or wide, or put titles under the pictures | Settings, then **Tabs, items, titles** |
+| Show Live TV as a grid instead of the list with a preview | Settings, then **Tabs, items, titles**, then **Live TV channels**. The program guide in the list needs an Xtream login whose provider has one |
 | Open the episode menu from the left instead | Settings, then **Player** |
 | Blur behind the episode menu instead of a shadow | Settings, then **Player** |
 | Delete saved pictures | Settings, then **General**, then **Clear image cache**. Otherwise pictures are downloaded once and kept |
@@ -126,7 +126,6 @@ That certificate only works on your own TVs. Giving the app to other people mean
 
 - Subtitles stored inside a movie or episode file are only available on LG. Subtitles that come with an HLS stream work on all three.
 - The YouTube tab shows YouTube's TV site inside JPtv on LG and Android TV, with its ads taken out by `mobile/shared/src/commonMain/composeResources/files/youtube.js`. Samsung doesn't let an app change another site's page, so there the tab opens the TV's own YouTube app, which can show ads.
-- Live TV starts as a list with a preview on Samsung, and as a grid on LG and Android TV. Settings, **Titles and items** changes it.
 - Some video and audio formats play on one TV and not on another.
 
 ## For development

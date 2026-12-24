@@ -112,11 +112,18 @@ const en = {
   dark: 'Dark',
   light: 'Light',
   general: 'General',
-  display: 'Titles and items',
+  display: 'Tabs, items, titles',
   titleSize: 'Title text size',
   titleSizeHelp: 'names of movies, series and channels',
   itemSize: 'Item size',
   itemSizeHelp: 'bigger items, fewer on screen',
+  cardShape: 'Item shape',
+  cardShapeHelp: 'movies and series everywhere',
+  tall: 'Tall',
+  wide: 'Wide',
+  titlePlace: 'Title position',
+  titleOnImage: 'On the image',
+  titleUnderImage: 'Under the image',
   tabSize: 'Tab size',
   tabSizeHelp: 'the menu at the top and its text',
   channelLayout: 'Live TV channels',
@@ -333,11 +340,18 @@ const ar: Record<Word, string> = {
   dark: 'داكن',
   light: 'فاتح',
   general: 'عام',
-  display: 'العناوين والعناصر',
+  display: 'التبويبات والعناصر',
   titleSize: 'حجم نص العناوين',
   titleSizeHelp: 'أسماء الأفلام والمسلسلات والقنوات',
   itemSize: 'حجم العناصر',
   itemSizeHelp: 'عناصر أكبر يعني عدداً أقل على الشاشة',
+  cardShape: 'شكل العناصر',
+  cardShapeHelp: 'الأفلام والمسلسلات في كل مكان',
+  tall: 'طويل',
+  wide: 'عريض',
+  titlePlace: 'مكان العنوان',
+  titleOnImage: 'على الصورة',
+  titleUnderImage: 'تحت الصورة',
   tabSize: 'حجم التبويبات',
   tabSizeHelp: 'القائمة في الأعلى ونصها',
   channelLayout: 'قنوات البث المباشر',
@@ -460,11 +474,11 @@ export function t(word: Word, values: Record<string, string | number> = {}): str
 
 const arabicDigits = (n: number) => String(n).replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 
-/** The short tag beside a series name in the player: (S2) (E2), or ج٢ ح٢. */
+/** The tag beside a series name in the player: (Season 2) (Episode 2), or (الموسم ٢) (الحلقة ٢). */
 export const episodeTag = (season: number, episode: number) =>
-  current === 'ar' ? `ج${arabicDigits(season)} ح${arabicDigits(episode)}` : `(S${season}) (E${episode})`;
+  current === 'ar' ? `(الموسم ${arabicDigits(season)}) (الحلقة ${arabicDigits(episode)})` : `(Season ${season}) (Episode ${episode})`;
 
-/** Providers often write S02E02 inside an episode's title. In Arabic that gets the Arabic tag too. */
+/** Providers often write S02E02 inside an episode's title. In Arabic that is written out in Arabic. */
 export const episodeTitle = (title: string) =>
   current === 'ar'
     ? title.replace(/\bS(\d{1,3})[\s.:-]*E(\d{1,4})\b/gi, (_, season, episode) => episodeTag(Number(season), Number(episode)))

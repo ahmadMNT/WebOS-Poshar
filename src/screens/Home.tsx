@@ -7,13 +7,13 @@ import { episodeOpened, isFavorite, resumePosition, seriesResume } from '../stor
 import { buildHomeRows, type HomeCatalogs, type HomeRow } from '../store/home';
 import { addLatest, removeLatest, sourceData, useData } from '../store/store';
 import type { Item } from '../types';
-import { Picture, favorite } from '../ui/Cards';
+import { CardFace, cardImage, favorite } from '../ui/Cards';
 import { Backdrop, Info, Loading, Problem, activeLibrary, useAsync, useAutoFocus, useDetails } from '../ui/common';
 import { toast } from '../ui/toast';
 import { Focusable } from '../ui/Focusable';
 import { HeartIcon } from '../ui/icons';
 import { Shelf } from '../ui/Shelf';
-import { homeCards } from '../ui/sizes';
+import { cardLook, homeCards } from '../ui/sizes';
 
 /** The row's name above the cards, and the space below them. */
 const ROW_EXTRA = 84;
@@ -125,7 +125,7 @@ export function Home({ active }: { active: boolean }) {
     router.push({ name: 'player', item: shown, queue: shown.kind === 'live' ? channelsOf(rows[current].items) : undefined });
   };
 
-  const cards = homeCards(app.itemSize);
+  const cards = homeCards(app.itemSize, cardLook(app));
   const rowHeight = cards.cellHeight + ROW_EXTRA;
 
   const removeRecent = (item: Item, row: HomeRow) => {
@@ -177,13 +177,13 @@ export function Home({ active }: { active: boolean }) {
                   keyOf={keyOf}
                   {...cards}
                   render={(item) => (
-                    <Focusable class="card wide" onFocus={() => setHighlighted(item)}
+                    <Focusable class="card item" onFocus={() => setHighlighted(item)}
                       onClick={() => openItem(router, item, channelsOf(row.items))}
                       onHold={() => (row.type === 'recent' ? removeRecent(item, row) : favorite(item, isFavorite(saved, item)))}>
-                      <Picture src={item.backdrop ?? item.image} name={item.name} contain={item.kind === 'live'} />
-                      <span class="card-name">{item.name}</span>
-                      {isFavorite(saved, item) && <span class="heart on"><HeartIcon /></span>}
-                      {row.type === 'category' && isNew(item) && <span class="ribbon">{t('newLabel')}</span>}
+                      <CardFace src={cardImage(item, app.cardShape)} name={item.name} contain={item.kind === 'live'}>
+                        {isFavorite(saved, item) && <span class="heart on"><HeartIcon /></span>}
+                        {row.type === 'category' && isNew(item) && <span class="ribbon">{t('newLabel')}</span>}
+                      </CardFace>
                     </Focusable>
                   )}
                 />

@@ -487,7 +487,7 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
               {episode ? item.name : (item.number ? `${item.number}  ${item.name}` : item.name)}
               {episode && <span class="se-tag"> {episodeTag(episode.season, episode.number)}</span>}
             </h2>
-            {episode && <small>{t('episodeLine', { season: episode.season, episode: episode.number })} · {episodeTitle(episode.title)}</small>}
+            {episode && <small>{episodeTitle(episode.title)}</small>}
           </div>
           <div class="osd-bottom">
             {menu === 'skip' && (

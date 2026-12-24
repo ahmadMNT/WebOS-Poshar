@@ -11,7 +11,7 @@ import { ChannelList } from '../ui/ChannelList';
 import { Loading, Problem, activeLibrary, useAsync, useAutoFocus } from '../ui/common';
 import { Focusable } from '../ui/Focusable';
 import { ClockIcon, HeartIcon, PinIcon } from '../ui/icons';
-import { channelCells, posterCells } from '../ui/sizes';
+import { cardLook, channelCells, posterCells } from '../ui/sizes';
 import { toast } from '../ui/toast';
 import { VirtualGrid } from '../ui/VirtualGrid';
 
@@ -141,7 +141,7 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
             {t(chosen === FAVORITES ? 'noFavorites' : chosen === LATEST ? 'noLatest' : 'emptyCategory')}
           </p>
         ) : asList ? (
-          <ChannelList key={chosen} items={items} itemSize={app.itemSize} saved={saved} active={active} categoryName={categoryName}
+          <ChannelList key={chosen} items={items} itemSize={app.itemSize} titleSize={app.titleSize} saved={saved} active={active} categoryName={categoryName}
             focusRequest={titleRequest} onOpen={(item) => openItem(router, item, items)} onRemove={removable ? remove : undefined} />
         ) : kind === 'live' ? (
           <VirtualGrid
@@ -163,7 +163,7 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
             zone="titles"
             items={items}
             keyOf={(i) => i.id}
-            {...posterCells(app.itemSize)}
+            {...posterCells(app.itemSize, cardLook(app))}
             height={824}
             focusRequest={titleRequest}
             render={(item, index) => (

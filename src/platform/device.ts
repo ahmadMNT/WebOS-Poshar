@@ -21,9 +21,6 @@ export function exitApp() {
   else window.close();
 }
 
-/** How Live TV looks until the viewer picks in Settings: Samsung TVs start with the list and its preview. */
-export const firstChannelLayout = (): 'grid' | 'list' => (device().tizen ? 'list' : 'grid');
-
 /** Samsung doesn't let an app change another site's page, so there YouTube opens in the TV's own app, ads included. */
 export const youtubeHasAds = () => !!device().tizen;
 

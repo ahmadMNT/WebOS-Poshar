@@ -32,8 +32,8 @@ enum class Word(private val en: String, private val ar: String) {
 
     WATCH_NOW("Watch now", "شاهد الآن"),
     RESUME("Resume", "متابعة المشاهدة"),
-    RESUME_EPISODE("Resume S{season} · E{episode}", "متابعة الموسم {season} · الحلقة {episode}"),
-    PLAY_EPISODE("Play S{season} · E{episode}", "تشغيل الموسم {season} · الحلقة {episode}"),
+    RESUME_EPISODE("Resume season {season} · episode {episode}", "متابعة الموسم {season} · الحلقة {episode}"),
+    PLAY_EPISODE("Play season {season} · episode {episode}", "تشغيل الموسم {season} · الحلقة {episode}"),
     NEXT_EPISODE("Next episode", "الحلقة التالية"),
     RECENTLY_OPENED("Recently opened", "فتحتها مؤخراً"),
     LATEST_IN("Latest in {name}", "أحدث {name}"),
@@ -76,6 +76,12 @@ enum class Word(private val en: String, private val ar: String) {
     TITLE_SIZE("Title text size", "حجم نص العناوين"),
     ITEM_SIZE("Item size", "حجم العناصر"),
     TAB_SIZE("Tab size", "حجم التبويبات"),
+    ITEM_SHAPE("Item shape", "شكل العناصر"),
+    TALL("Tall", "طويل"),
+    WIDE("Wide", "عريض"),
+    TITLE_PLACE("Title position", "مكان العنوان"),
+    ON_IMAGE("On the image", "على الصورة"),
+    UNDER_IMAGE("Under the image", "تحت الصورة"),
     EXTRA_LARGE("Extra large", "كبير جداً"),
     CHANNEL_LAYOUT("Live TV channels", "قنوات البث المباشر"),
     GRID("Grid", "شبكة"),
@@ -205,9 +211,9 @@ enum class Word(private val en: String, private val ar: String) {
 
 private val EPISODE_TAG = Regex("""\bS(\d{1,3})[\s.:-]*E(\d{1,4})\b""", RegexOption.IGNORE_CASE)
 
-/** Providers often write S02E02 inside an episode's title. In Arabic that becomes ج٢ ح٢. */
+/** Providers often write S02E02 inside an episode's title. In Arabic that is written out in Arabic. */
 fun episodeTitle(title: String, language: Language): String {
     if (language != Language.AR) return title
     fun digits(text: String) = text.toInt().toString().map { "٠١٢٣٤٥٦٧٨٩"[it - '0'] }.joinToString("")
-    return EPISODE_TAG.replace(title) { "ج${digits(it.groupValues[1])} ح${digits(it.groupValues[2])}" }
+    return EPISODE_TAG.replace(title) { "(الموسم ${digits(it.groupValues[1])}) (الحلقة ${digits(it.groupValues[2])})" }
 }
