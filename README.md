@@ -63,6 +63,8 @@ To try it without a subscription, add an Xtream login with server `localhost:517
 
 ## Install on an LG TV
 
+On a Mac, do step 1 and then double-click **Install on LG TV.command**. It does the rest, and installs updates too. By hand:
+
 1. On the TV, install **Developer Mode** from the LG Content Store, sign in with a free [LG developer account](https://webostv.developer.lge.com), and turn on **Dev Mode** and **Key Server**.
 2. Register the TV once (name it `tv`; port `9922`, user `prisoner`, the IP shown on the TV):
    ```bash
@@ -103,6 +105,8 @@ You can also copy the APK to a USB stick and open it with a file manager app on 
 This is a test build. Publishing on Google Play needs a signed release build.
 
 ## Install on a Samsung TV
+
+On a Mac, do steps 1 to 3 and then double-click **Install on Samsung TV.command**. It does the rest, and installs updates too. By hand:
 
 1. Install [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html) with the **TV Extensions** and **Samsung Certificate Extension**.
 2. On the TV, open **Apps**, type `12345` on the remote, turn **Developer mode** on, enter your computer's IP address, and restart the TV.
