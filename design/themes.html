@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JPtv themes</title>
+<!-- Tries the app in every theme and color, with demo data. Open http://[::1]:5173/design/themes.html while `npm run dev` is running. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; background: #d9d9d9; color: #111; font: 14px/1.3 system-ui, sans-serif; }
+  form { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 10px 14px; background: #fff; border-bottom: 1px solid #bbb; }
+  fieldset { display: flex; border: 0; padding: 0; }
+  label { cursor: pointer; }
+  input { position: absolute; opacity: 0; }
+  label span { display: block; padding: 6px 12px; border: 1px solid #999; margin-left: -1px; }
+  input:checked + span { background: #111; color: #fff; border-color: #111; }
+  input:focus-visible + span { outline: 3px solid #2b6fff; outline-offset: 1px; }
+  main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; }
+  iframe { border: 0; background: #000; width: min(100%, calc((100vh - 120px) * 16 / 9)); aspect-ratio: 16 / 9; }
+</style>
+</head>
+<body>
+<form></form>
+<main><iframe title="JPtv"></iframe></main>
+<script>
+  const KEY = 'lumo.v1';
+  const CHOICES = {
+    theme: [['classic', 'Classic'], ['press', 'Press'], ['cinema', 'Cinema'], ['royal', 'Royal'], ['aurora', 'Aurora']],
+    color: [['gold', 'Gold'], ['red', 'Red'], ['blue', 'Blue'], ['green', 'Green']],
+    appearance: [['dark', 'Dark'], ['light', 'Light']],
+    language: [['en', 'English'], ['ar', 'العربية']],
+    page: [['0', 'Home'], ['1', 'Movies'], ['2', 'Series'], ['3', 'Live TV'], ['settings', 'Settings']],
+    cardShape: [['wide', 'Wide'], ['tall', 'Tall']],
+    titlePlace: [['on', 'Title on image'], ['under', 'Title under']],
+  };
+  /** The color each theme was designed in, as in src/ui/theme.ts. */
+  const DESIGNED_IN = { classic: 'gold', press: 'red', cinema: 'red', royal: 'gold', aurora: 'green' };
+  const picked = Object.assign({ theme: 'cinema', appearance: 'dark', language: 'en', page: '0', cardShape: 'wide', titlePlace: 'on' }, Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+  picked.color = picked.color || DESIGNED_IN[picked.theme];
+  const frame = document.querySelector('iframe');
+
+  function save() {
+    const old = JSON.parse(localStorage.getItem(KEY) || 'null') || {};
+    const { page, ...settings } = picked;
+    localStorage.setItem(KEY, JSON.stringify(Object.assign({ homeRecent: ['series'], perSource: {} }, old, {
+      sources: [{ id: 'x', type: 'xtream', name: 'Demo', server: location.origin + '/mock', username: 'demo', password: 'demo' }],
+      activeId: 'x',
+    }, settings)));
+  }
+  function go() {
+    const doc = frame.contentDocument;
+    const target = picked.page === 'settings' ? doc.querySelectorAll('.icons .round')[1] : doc.querySelectorAll('.tab')[Number(picked.page)];
+    if (target) target.click();
+  }
+  function load() {
+    save();
+    frame.onload = () => {
+      const wait = setInterval(() => { if (frame.contentDocument.querySelector('.tab')) { clearInterval(wait); go(); } }, 50);
+    };
+    frame.src = '/index.html?' + Date.now();
+  }
+  for (const [name, options] of Object.entries(CHOICES)) {
+    const group = document.createElement('fieldset');
+    for (const [value, text] of options) {
+      const label = document.createElement('label');
+      label.innerHTML = '<input type="radio"><span></span>';
+      const input = label.firstChild;
+      Object.assign(input, { name, value, checked: picked[name] === value });
+      label.lastChild.textContent = text;
+      input.onclick = () => {
+        picked[name] = value;
+        if (name === 'theme') {
+          picked.color = DESIGNED_IN[value];
+          document.querySelector(`input[value="${picked.color}"]`).checked = true;
+        }
+        history.replaceState(null, '', '#' + new URLSearchParams(picked));
+        if (name === 'page') go(); else load();
+      };
+      group.append(label);
+    }
+    document.querySelector('form').append(group);
+  }
+  load();
+</script>
+</body>
+</html>

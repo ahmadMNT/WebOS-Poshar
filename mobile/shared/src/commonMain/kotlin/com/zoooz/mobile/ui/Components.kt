@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -75,9 +74,9 @@ fun RoundButton(
         modifier
             .size(size)
             .alpha(if (enabled) 1f else .35f)
-            .clip(CircleShape)
+            .clip(LocalTheme.current.round)
             .then(if (highlighted) Modifier.background(colors.highlight) else Modifier.background(colors.panel.copy(alpha = .78f)))
-            .border(1.dp, colors.line, CircleShape)
+            .border(1.dp, colors.line, LocalTheme.current.round)
             .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -99,7 +98,7 @@ fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
         modifier
             .height(48.dp)
             .alpha(if (enabled) 1f else .5f)
-            .clip(CircleShape)
+            .clip(LocalTheme.current.button)
             .background(colors.highlight)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 22.dp),
@@ -118,12 +117,13 @@ fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 @Composable
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit, icon: ImageVector? = null, onLongClick: (() -> Unit)? = null, modifier: Modifier = Modifier) {
     val colors = LocalPalette.current
-    val color = if (selected) colors.ink else colors.text
+    val shape = LocalTheme.current.chip
+    val color = if (selected) colors.onChosen else colors.text
     Row(
         modifier
             .height(38.dp)
-            .clip(CircleShape)
-            .then(if (selected) Modifier.background(colors.highlight) else Modifier.background(colors.soft).border(1.dp, colors.line, CircleShape))
+            .clip(shape)
+            .then(if (selected) Modifier.background(colors.chosen) else Modifier.background(colors.soft).border(1.dp, colors.line, shape))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -174,8 +174,8 @@ fun BoxScope.WatchedBar(saved: SourceData, id: String) {
 fun Card(item: Item, saved: SourceData, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier, onRemove: (() -> Unit)? = null, isNew: Boolean = false) {
     val tall = LocalCardShape.current == CardShape.TALL
     val under = LocalTitlePlace.current == TitlePlace.UNDER
-    Column(modifier.clip(RoundedCornerShape(14.dp)).combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(if (tall) 2f / 3f else 1.53f).clip(RoundedCornerShape(14.dp))) {
+    Column(modifier.clip(corners(14.dp)).combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(if (tall) 2f / 3f else 1.53f).clip(corners(14.dp))) {
             Picture(
                 url = if (tall) item.image ?: item.backdrop else item.backdrop ?: item.image,
                 name = item.name,

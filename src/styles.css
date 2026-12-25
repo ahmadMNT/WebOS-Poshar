@@ -222,24 +222,31 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 
 /* ---------- settings and forms ---------- */
 .page.settings { left: 80px; width: 1760px; height: 900px; }
-.settings-menu { position: absolute; left: 0; top: 8px; width: 340px; }
-.settings-menu .category { height: 76px; margin-bottom: 12px; }
+/* The text here follows the title size, and the menu on the side widens with it. */
+.settings-menu { position: absolute; left: 0; top: 8px; width: calc(130px + 210px * var(--title-scale, 1)); }
+.settings-menu .category { height: calc(24px + 52px * var(--title-scale, 1)); margin-bottom: 12px; font-size: calc(26px * var(--title-scale, 1)); }
 /* Scrolls when a section is longer than the screen. The padding keeps the glow of a selected button whole. */
-.settings-panel { position: absolute; left: 400px; top: 0; width: 1360px; height: 920px; padding: 0 30px 40px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.settings-panel { position: absolute; left: calc(190px + 210px * var(--title-scale, 1)); top: 0; width: calc(1570px - 210px * var(--title-scale, 1)); height: 920px; padding: 0 30px 40px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .settings-panel::-webkit-scrollbar { display: none; }
 .key-sample { display: inline-block; min-width: 76px; height: 76px; margin: 0 12px 14px 0; border-radius: 14px; background: var(--soft); text-align: center; line-height: 76px; font-weight: 700; }
 .subtitle-preview { position: relative; width: 760px; height: 230px; margin-top: 6px; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #3b4252, #10131a); border: 2px solid var(--line); }
 .subtitle-preview span { position: absolute; left: 20px; right: 20px; text-align: center; font-weight: 600; text-shadow: 0 2px 4px #000, 0 0 2px #000; }
 .size-sample { position: absolute; left: 1300px; top: 20px; }
-.settings h3 { margin: 12px 0 12px; font-size: 29px; }
-.settings h3 small { margin-left: 14px; font-size: 22px; font-weight: 400; color: var(--muted); }
+/* Leaves room for the sample card. */
+.settings-panel.display h3, .settings-panel.display .chips { max-width: calc(1060px - 210px * var(--title-scale, 1)); }
+.settings h3 { margin: 12px 0 12px; font-size: calc(29px * var(--title-scale, 1)); line-height: 1.35; }
+.settings-panel .chip { height: calc(16px + 44px * var(--title-scale, 1)); font-size: calc(25px * var(--title-scale, 1)); }
+.settings h3 small { margin-left: 14px; font-size: calc(22px * var(--title-scale, 1)); font-weight: 400; color: var(--muted); }
 .options { display: flex; }
 .option { display: flex; flex-direction: column; justify-content: flex-end; width: 276px; height: 150px; padding: 24px; border-radius: 24px; border: 4px solid var(--line); background: var(--panel); font-size: 28px; font-weight: 600; }
 .option small { margin-top: 8px; font-size: 20px; font-weight: 400; color: var(--muted); }
 .option.chosen { background: var(--panel-hi); }
 .option:focus { border-color: var(--g1); transform: scale(1.05); box-shadow: 0 0 36px rgba(var(--glow), .4); }
 .source { margin-right: 28px; }
-.source .chip { margin: 14px 10px 14px 0; height: 48px; font-size: 20px; }
+.settings .options { flex-wrap: wrap; }
+.settings .option { width: calc(80px + 196px * var(--title-scale, 1)); height: calc(60px + 90px * var(--title-scale, 1)); font-size: calc(28px * var(--title-scale, 1)); }
+.settings .option small { font-size: calc(20px * var(--title-scale, 1)); }
+.settings .source .chip { margin: 14px 10px 14px 0; height: calc(12px + 36px * var(--title-scale, 1)); font-size: calc(20px * var(--title-scale, 1)); }
 .swatch { width: 28px; height: 28px; margin-right: 12px; border-radius: 50%; }
 .form { position: absolute; left: 510px; top: 90px; width: 900px; }
 .form .title { margin-bottom: 20px; font-size: 62px; }
@@ -348,7 +355,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 #stage[dir="rtl"] .episode-row b { margin: 0 20px 0 4px; }
 #stage[dir="rtl"] .page.settings { right: 80px; }
 #stage[dir="rtl"] .settings-menu { left: auto; right: 0; }
-#stage[dir="rtl"] .settings-panel { left: auto; right: 400px; }
+#stage[dir="rtl"] .settings-panel { left: auto; right: calc(190px + 210px * var(--title-scale, 1)); }
 #stage[dir="rtl"] .size-sample { left: auto; right: 1300px; }
 #stage[dir="rtl"] .key-sample { margin: 0 0 14px 12px; }
 #stage[dir="rtl"] .main { left: auto; right: 460px; }
@@ -429,14 +436,14 @@ body { color: var(--text); font-family: "LG Smart UI", "Avenir Next", "Segoe UI"
 }
 
 /* ---------- phone remote ---------- */
-.remote-note { max-width: 900px; margin-bottom: 26px; font-size: 26px; line-height: 1.6; color: var(--muted); }
+.remote-note { max-width: 900px; margin-bottom: 26px; font-size: calc(26px * var(--title-scale, 1)); line-height: 1.6; color: var(--muted); }
 .remote-pair { display: flex; align-items: center; margin: 14px 0 34px; }
 .qr { flex: 0 0 360px; width: 360px; height: 360px; margin-right: 50px; border-radius: 22px; background: #fff; fill: #111; shape-rendering: crispEdges; }
 .remote-pair ol { list-style: none; }
-.remote-pair li { display: flex; align-items: center; margin-bottom: 18px; font-size: 27px; }
+.remote-pair li { display: flex; align-items: center; margin-bottom: 18px; font-size: calc(27px * var(--title-scale, 1)); }
 .remote-pair li b { flex: 0 0 44px; height: 44px; margin-right: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--ink); background: linear-gradient(135deg, var(--g1), var(--g2)); }
-.remote-manual { margin-top: 28px; padding: 16px 28px; border: 2px solid var(--line); border-radius: 18px; font-size: 22px; line-height: 2; color: var(--muted); }
-.remote-manual strong { display: inline-block; margin: 0 28px 0 10px; font-size: 30px; letter-spacing: 2px; color: var(--text); unicode-bidi: plaintext; }
+.remote-manual { margin-top: 28px; padding: 16px 28px; border: 2px solid var(--line); border-radius: 18px; font-size: calc(22px * var(--title-scale, 1)); line-height: 2; color: var(--muted); }
+.remote-manual strong { display: inline-block; margin: 0 28px 0 10px; font-size: calc(30px * var(--title-scale, 1)); letter-spacing: 2px; color: var(--text); unicode-bidi: plaintext; }
 #stage[dir="rtl"] .qr { margin: 0 0 0 50px; }
 #stage[dir="rtl"] .remote-pair li b { margin: 0 0 0 18px; }
 #stage[dir="rtl"] .remote-manual strong { margin: 0 10px 0 28px; }

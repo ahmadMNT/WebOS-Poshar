@@ -3,10 +3,12 @@ import '@fontsource/playfair-display/500.css';
 import '@fontsource/playfair-display/500-italic.css';
 import '@fontsource/tajawal/500.css';
 import '@fontsource/tajawal/700.css';
+import './fonts.css';
 import { render } from 'preact';
 import { App } from './app';
 import { prepareRemote } from './platform/device';
 import './styles.css';
+import './themes.css';
 
 const stage = document.getElementById('stage')!;
 

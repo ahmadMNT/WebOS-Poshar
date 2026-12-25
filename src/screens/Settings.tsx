@@ -11,14 +11,14 @@ import {
 import { formatStep } from '../player/time';
 import { useRouter } from '../router';
 import { forgetLibrary } from '../sources/library';
-import { SKIP_CHOICES } from '../store/data';
+import { EXTRA_TABS, SKIP_CHOICES } from '../store/data';
 import { getData, removeSource, setData, useData } from '../store/store';
 import { CardFace } from '../ui/Cards';
 import { useAutoFocus } from '../ui/common';
 import { Focusable } from '../ui/Focusable';
 import { LanguageChips } from '../ui/LanguageChips';
 import { cardLook, homeCards } from '../ui/sizes';
-import { APPEARANCES, THEMES } from '../ui/theme';
+import { APPEARANCES, COLORS, SWATCHES, THEMES, themeOf } from '../ui/theme';
 import { PhoneRemote } from './PhoneRemote';
 import { toast } from '../ui/toast';
 
@@ -48,6 +48,29 @@ function Choices<T extends string | number>({ zone, options, value, label, onPic
           {label(option)}
         </Focusable>
       ))}
+    </div>
+  );
+}
+
+/** A row of choices where any number can be ticked. */
+function Ticks<T extends string>({ zone, options, ticked, label, onChange }: {
+  zone: string;
+  options: readonly T[];
+  ticked: T[];
+  label: (option: T) => string;
+  onChange: (ticked: T[]) => void;
+}) {
+  return (
+    <div class="chips" data-zone={zone}>
+      {options.map((option) => {
+        const on = ticked.indexOf(option) >= 0;
+        return (
+          <Focusable key={option} class={on ? 'chip chosen' : 'chip'} current={on}
+            onClick={() => onChange(options.filter((o) => (o === option ? !on : ticked.indexOf(o) >= 0)))}>
+            {on ? '✓ ' : ''}{label(option)}
+          </Focusable>
+        );
+      })}
     </div>
   );
 }
@@ -88,14 +111,13 @@ function General() {
       <Choices zone="appearance" options={APPEARANCES} value={data.appearance} label={(appearance) => t(appearance)}
         onPick={(appearance) => setData({ ...getData(), appearance })} />
 
-      <h3>{t('color')}</h3>
-      <Choices zone="theme" options={THEMES.map((theme) => theme.id)} value={data.theme as (typeof THEMES)[number]['id']}
-        label={(id) => t(id)}
-        swatch={(id) => {
-          const theme = THEMES.find((x) => x.id === id)!;
-          return `linear-gradient(135deg, ${theme.colors[0]}, ${theme.colors[2]})`;
-        }}
-        onPick={(theme) => setData({ ...getData(), theme })} />
+      <h3>{t('theme')}</h3>
+      <Choices zone="theme" options={THEMES.map((theme) => theme.id)} value={data.theme} label={(id) => t(id)}
+        onPick={(theme) => setData({ ...getData(), theme, color: themeOf(theme).color })} />
+
+      <h3>{t('color')} <small>{t('colorHelp')}</small></h3>
+      <Choices zone="color" options={COLORS} value={data.color} label={(color) => t(color)} swatch={(color) => SWATCHES[color]}
+        onPick={(color) => setData({ ...getData(), color })} />
 
       <h3>{t('keyboardSize')}</h3>
       <Choices zone="keyboard-size" options={TEXT_SIZES} value={data.keyboardSize} label={(size) => t(size)}
@@ -105,25 +127,17 @@ function General() {
       </div>
 
       <h3>{t('homeRecent')}</h3>
-      <div class="chips" data-zone="home-recent">
-        {(['movie', 'series', 'live'] as const).map((kind) => {
-          const on = data.homeRecent.indexOf(kind) >= 0;
-          return (
-            <Focusable key={kind} class={on ? 'chip chosen' : 'chip'} current={on}
-              onClick={() => setData({ ...getData(), homeRecent: on ? data.homeRecent.filter((k) => k !== kind) : data.homeRecent.concat(kind) })}>
-              {on ? '✓ ' : ''}{t(kind === 'movie' ? 'movies' : kind === 'series' ? 'series' : 'liveTv')}
-            </Focusable>
-          );
-        })}
-      </div>
+      <Ticks zone="home-recent" options={['movie', 'series', 'live'] as const} ticked={data.homeRecent}
+        label={(kind) => t(kind === 'movie' ? 'movies' : kind === 'series' ? 'series' : 'liveTv')}
+        onChange={(homeRecent) => setData({ ...getData(), homeRecent })} />
 
       <h3>{t('newBanner')} <small>{t('newBannerHelp')}</small></h3>
       <Choices zone="new-banner" options={['on', 'off'] as const} value={data.newBanner ? 'on' : 'off'}
         label={(state) => t(state)} onPick={(state) => setData({ ...getData(), newBanner: state === 'on' })} />
 
-      <h3>{t('youtubeTab')} <small>{t(youtubeHasAds() ? 'youtubeHelpSamsung' : 'youtubeHelp')}</small></h3>
-      <Choices zone="youtube-tab" options={['on', 'off'] as const} value={data.youtubeTab ? 'on' : 'off'}
-        label={(state) => t(state)} onPick={(state) => setData({ ...getData(), youtubeTab: state === 'on' })} />
+      <h3>{t('extraTabs')} <small>{t(youtubeHasAds() ? 'youtubeHelpSamsung' : 'youtubeHelp')}</small></h3>
+      <Ticks zone="extra-tabs" options={EXTRA_TABS} ticked={data.extraTabs} label={(tab) => t(tab)}
+        onChange={(extraTabs) => setData({ ...getData(), extraTabs })} />
 
       <ImageCache />
     </>
@@ -166,7 +180,7 @@ function Display() {
 /** A card as it will look on Home. It stays in view while the choices scroll. */
 function SampleCard() {
   const data = useData();
-  const { cellWidth, cellHeight } = homeCards(data.itemSize, cardLook(data));
+  const { cellWidth, cellHeight } = homeCards(data.itemSize, cardLook(data), themeOf(data.theme).homeRoom);
   return (
     <div class="size-sample" style={{ width: `${cellWidth}px`, height: `${cellHeight}px` }}>
       <div class="card item"><CardFace name={t('sampleTitle')} /></div>
@@ -322,7 +336,7 @@ export function Settings({ active }: { active: boolean }) {
         ))}
       </div>
       {/* A new one for every section, so each starts at its top. */}
-      <div key={section} class="settings-panel" data-column onFocusCapture={keepInView}>
+      <div key={section} class={`settings-panel ${section}`} data-column onFocusCapture={keepInView}>
         {section === 'general' ? <General />
         : section === 'display' ? <Display />
         : section === 'player' ? <PlayerSettings />

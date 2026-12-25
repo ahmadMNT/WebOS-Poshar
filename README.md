@@ -24,10 +24,13 @@ An IPTV player for TVs. It plays your own M3U link or Xtream login and ships wit
 | Search one section | Press the search button while in Live TV, Movies or Series. From Home it searches everything |
 | Switch to Arabic or English | Settings, then **Language**. The search keyboard also has its own switch |
 | Switch between dark and light | Settings, then **General**, then **Appearance** |
-| Change the app color, keyboard letter size or playback time size | Settings, then **General** |
+| Change the look: Classic, Press, Cinema, Royal or Aurora | Settings, **General**, **Theme** |
+| Change the color of any theme: gold, red, blue or green | Settings, **General**, **Color**. Picking a theme first sets the color it was designed in |
+| Reach the tabs in Aurora, which has them down the side | Press **Left** (**Right** in Arabic) |
+| Change the keyboard letter size or playback time size | Settings, then **General** |
 | Change subtitle size, color, position or alignment | Settings, then **Subtitles** |
 | Come back from YouTube | Press **Back** three times quickly, hold it, or click the JPtv button at the top right |
-| Hide the YouTube tab | Settings, then **General** |
+| Hide the Favorites or YouTube tab | Settings, **General**, **Additional tabs** |
 | Change the size of tabs, items or titles, make items tall or wide, or put titles under the pictures | Settings, then **Tabs, items, titles** |
 | Show Live TV as a grid instead of the list with a preview | Settings, then **Tabs, items, titles**, then **Live TV channels**. The program guide in the list needs an Xtream login whose provider has one |
 | Open the episode menu from the left instead | Settings, then **Player** |
@@ -62,6 +65,14 @@ npm run dev
 
 Open http://localhost:5173. Arrows move, Enter is OK, Backspace is Back.
 To try it without a subscription, add an Xtream login with server `localhost:5173/mock`, username `demo`, password `demo`.
+
+To see every theme and color with demo data, keep that running and open the preview page, [design/themes.html](design/themes.html), at:
+
+```
+http://[::1]:5173/design/themes.html
+```
+
+The buttons at the top switch the theme, color, dark or light, language, page, item shape and title position. It uses the real app, so it always shows the current look. Open it at this address rather than `localhost`: the browser keeps the two apart, so the demo playlist doesn't replace your own.
 
 ## Install on an LG TV
 
@@ -141,6 +152,7 @@ That certificate only works on your own TVs. Giving the app to other people mean
 | Folder | What's in it |
 |---|---|
 | `src/sources` | Reading M3U playlists and talking to Xtream servers |
+| `src/ui/theme.ts`, `src/themes.css` | The themes: their colors, and their shapes and layout |
 | `src/store` | Favorites, latest, pins, resume positions, settings |
 | `src/nav` | Remote-control focus |
 | `src/player` | Choosing how to play a stream, skipping |

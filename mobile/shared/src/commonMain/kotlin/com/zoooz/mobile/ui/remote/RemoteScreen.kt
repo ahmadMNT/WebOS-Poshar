@@ -17,9 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -39,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,6 +49,7 @@ import com.zoooz.mobile.data.TvState
 import com.zoooz.mobile.data.pairWithCode
 import com.zoooz.mobile.data.parseAddress
 import com.zoooz.mobile.data.parsePairLink
+import com.zoooz.mobile.rememberQrScanner
 import com.zoooz.mobile.text.Word
 import com.zoooz.mobile.ui.AppState
 import com.zoooz.mobile.ui.BackButton
@@ -61,7 +61,7 @@ import com.zoooz.mobile.ui.LocalPalette
 import com.zoooz.mobile.ui.Menu
 import com.zoooz.mobile.ui.MenuChoice
 import com.zoooz.mobile.ui.PairLinks
-import com.zoooz.mobile.rememberQrScanner
+import com.zoooz.mobile.ui.corners
 import com.zoooz.mobile.ui.t
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -140,12 +140,12 @@ private fun ConnectScreen(app: AppState) {
         Text(t(Word.OR_TYPE), Modifier.padding(top = 12.dp), color = colors.muted, fontSize = 13.sp)
         OutlinedTextField(
             address, { address = it }, Modifier.fillMaxWidth(),
-            label = { Text(t(Word.TV_ADDRESS)) }, singleLine = true, shape = RoundedCornerShape(16.dp),
+            label = { Text(t(Word.TV_ADDRESS)) }, singleLine = true, shape = corners(16.dp),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
         )
         OutlinedTextField(
             code, { code = it }, Modifier.fillMaxWidth(),
-            label = { Text(t(Word.TV_CODE)) }, singleLine = true, shape = RoundedCornerShape(16.dp),
+            label = { Text(t(Word.TV_CODE)) }, singleLine = true, shape = corners(16.dp),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
         problem?.let { Text(t(it), color = colors.accent) }
@@ -246,7 +246,7 @@ data class Segment(val label: String, val icon: ImageVector? = null)
 @Composable
 fun Segments(segments: List<Segment>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, strong: Boolean = false) {
     val colors = LocalPalette.current
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(colors.panel).padding(4.dp)) {
+    Row(modifier.fillMaxWidth().clip(corners(15.dp)).background(colors.panel).padding(4.dp)) {
         segments.forEachIndexed { i, segment ->
             val chosen = i == selected
             val color = when {
@@ -255,7 +255,7 @@ fun Segments(segments: List<Segment>, selected: Int, onSelect: (Int) -> Unit, mo
                 else -> colors.muted
             }
             Row(
-                Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(12.dp))
+                Modifier.weight(1f).height(38.dp).clip(corners(12.dp))
                     .then(
                         when {
                             chosen && strong -> Modifier.background(colors.highlight)

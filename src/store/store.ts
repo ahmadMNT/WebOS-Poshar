@@ -1,6 +1,7 @@
 /** Keeps AppData on the TV (localStorage) and tells the screens when it changes. */
 import { useEffect, useState } from 'preact/hooks';
 import type { Item, Source } from '../types';
+import { savedLook } from '../ui/theme';
 import * as d from './data';
 
 // Still the app's first name: changing it would erase everyone's saved playlists.
@@ -17,7 +18,7 @@ function load(): d.AppData {
     if (saved && Array.isArray(saved.sources)) {
       // Older versions started with the grid and saved that as if it had been picked. The list is the start now.
       if (!('cardShape' in saved)) delete saved.channelLayout;
-      return { ...fresh, ...saved, homeRecent: d.recentKinds(saved.homeRecent), subtitleStyle: { ...fresh.subtitleStyle, ...saved.subtitleStyle } };
+      return { ...fresh, ...saved, ...savedLook(saved), homeRecent: d.recentKinds(saved.homeRecent), extraTabs: d.extraTabs(saved), subtitleStyle: { ...fresh.subtitleStyle, ...saved.subtitleStyle } };
     }
   } catch {
     // Unreadable data: start fresh rather than crash on launch.

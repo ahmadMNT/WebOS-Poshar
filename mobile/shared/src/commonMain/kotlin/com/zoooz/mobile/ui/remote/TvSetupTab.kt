@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
@@ -39,12 +38,13 @@ import com.zoooz.mobile.data.TvPlaylist
 import com.zoooz.mobile.data.exactly
 import com.zoooz.mobile.data.parseLogin
 import com.zoooz.mobile.rememberQrScanner
-import com.zoooz.mobile.ui.Field
-import com.zoooz.mobile.ui.Icons
 import com.zoooz.mobile.text.Word
+import com.zoooz.mobile.ui.Field
 import com.zoooz.mobile.ui.GoldButton
 import com.zoooz.mobile.ui.Heading
+import com.zoooz.mobile.ui.Icons
 import com.zoooz.mobile.ui.LocalPalette
+import com.zoooz.mobile.ui.corners
 import com.zoooz.mobile.ui.t
 import kotlinx.coroutines.launch
 
@@ -132,7 +132,7 @@ fun TvSetupTab(tv: Tv) {
         if (playlists.isNotEmpty()) Text(t(Word.ON_TV_NOW), Modifier.padding(top = 6.dp), color = colors.muted, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
         playlists.forEach { playlist ->
             Row(
-                Modifier.fillMaxWidth().border(1.dp, colors.line, RoundedCornerShape(13.dp)).padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                Modifier.fillMaxWidth().border(1.dp, colors.line, corners(13.dp)).padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {

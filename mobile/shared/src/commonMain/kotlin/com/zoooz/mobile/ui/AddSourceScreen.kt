@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.verticalScroll
@@ -70,8 +69,8 @@ private fun WelcomeContent(app: AppState) {
             Triple(SourceType.XTREAM, Word.XTREAM_LOGIN, Word.THREE_FIELDS),
         ).forEach { (type, title, text) ->
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(colors.panel)
-                    .border(1.dp, colors.line, RoundedCornerShape(18.dp))
+                Modifier.fillMaxWidth().clip(corners(18.dp)).background(colors.panel)
+                    .border(1.dp, colors.line, corners(18.dp))
                     .clickable { app.push(Screen.AddSource(type)) }.padding(20.dp),
             ) {
                 Text(t(title), fontSize = 18.sp, color = colors.accent)
@@ -99,7 +98,7 @@ internal fun Field(
         Modifier.fillMaxWidth(),
         label = { Text(label) },
         singleLine = true,
-        shape = RoundedCornerShape(16.dp),
+        shape = corners(16.dp),
         // Servers tell upper and lower case apart, so a keyboard that capitalizes the first letter would break a login.
         keyboardOptions = KeyboardOptions(
             capitalization = if (exact) KeyboardCapitalization.None else KeyboardCapitalization.Words,

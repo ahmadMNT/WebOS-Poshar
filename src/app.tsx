@@ -1,4 +1,5 @@
 /** Screen stack, top menu and remote keys. */
+import type { ComponentType } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { setLanguage, t, type Word } from './i18n';
 import { focusDefault, focusElement, moveFocus, pressOk, releaseOk } from './nav/focus';
@@ -18,10 +19,10 @@ import { Search } from './screens/Search';
 import { Settings } from './screens/Settings';
 import { activeSource, getData, useData } from './store/store';
 import { Focusable } from './ui/Focusable';
-import { GearIcon, SearchIcon } from './ui/icons';
+import { GearIcon, HeartIcon, HomeIcon, LiveIcon, MoviesIcon, SearchIcon, SeriesIcon, YoutubeIcon } from './ui/icons';
 import { Mark } from './ui/Mark';
 import { applySizes } from './ui/sizes';
-import { applyTheme } from './ui/theme';
+import { applyTheme, themeOf } from './ui/theme';
 import { Toast, toast } from './ui/toast';
 
 interface Entry {
@@ -33,13 +34,19 @@ let lastId = 0;
 const entry = (route: Route): Entry => ({ id: ++lastId, route });
 const startRoute = (): Route => (activeSource(getData()) ? { name: 'home' } : { name: 'welcome' });
 
-const TABS: { label: Word; route: Route }[] = [
-  { label: 'home', route: { name: 'home' } },
-  { label: 'movies', route: { name: 'browse', kind: 'movie' } },
-  { label: 'series', route: { name: 'browse', kind: 'series' } },
-  { label: 'liveTv', route: { name: 'browse', kind: 'live' } },
-  { label: 'favorites', route: { name: 'favorites' } },
+interface Tab {
+  label: Word;
+  route: Route;
+  icon: ComponentType<{ filled?: boolean }>;
+}
+
+const TABS: Tab[] = [
+  { label: 'home', route: { name: 'home' }, icon: HomeIcon },
+  { label: 'movies', route: { name: 'browse', kind: 'movie' }, icon: MoviesIcon },
+  { label: 'series', route: { name: 'browse', kind: 'series' }, icon: SeriesIcon },
+  { label: 'liveTv', route: { name: 'browse', kind: 'live' }, icon: LiveIcon },
 ];
+const FAVORITES_TAB: Tab = { label: 'favorites', route: { name: 'favorites' }, icon: HeartIcon };
 
 const tabKey = (route: Route) => (route.name === 'browse' ? route.kind : route.name);
 
@@ -99,7 +106,7 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => applyTheme(data.theme, data.appearance), [data.theme, data.appearance]);
+  useEffect(() => applyTheme(data.theme, data.color, data.appearance), [data.theme, data.color, data.appearance]);
   useEffect(() => applySizes(data), [data.titleSize, data.itemSize, data.tabSize, data.titlePlace]);
 
   // Listens for the phone remote, if it has been turned on.
@@ -111,11 +118,11 @@ export function App() {
     document.documentElement.lang = data.language;
   }, [data.language]);
 
+  // At once, before the screen looks for something to focus itself: passing over another card
+  // or category on the way would scroll the list or open that category.
   useEffect(() => {
     const saved = memory.current.get(top.id);
-    if (!saved) return;
-    const timer = setTimeout(() => saved.isConnected && focusElement(saved), 40);
-    return () => clearTimeout(timer);
+    if (saved?.isConnected) focusElement(saved);
   }, [top.id]);
 
   useEffect(() => {
@@ -160,6 +167,7 @@ export function App() {
     };
   }, []);
 
+  const { sideTabs } = themeOf(data.theme);
   const showMenu = !['player', 'welcome', 'add'].includes(top.route.name);
   const section = [...stack].reverse().find((e) => e.route.name !== 'details' && e.route.name !== 'player');
   // Searching keeps the tab it was opened from highlighted.
@@ -179,27 +187,32 @@ export function App() {
       ))}
 
       {showMenu && (
-        <header class="top">
+        <header class="top" data-side={sideTabs ? '' : undefined}>
           <div class="logo"><Mark /></div>
           <nav class="menu" data-zone="menu">
-            {TABS.map((tab) => (
-              <Focusable key={tab.label} class={tabKey(tab.route) === currentTab ? 'tab chosen' : 'tab'}
-                current={tabKey(tab.route) === currentTab} onClick={() => router.tab(tab.route)}>
-                {t(tab.label)}
-              </Focusable>
-            ))}
-            {data.youtubeTab && (
-              <Focusable class="tab" onClick={() => openYoutube(data.language, () => toast(t('youtubeFailed')))}>
-                {t('youtube')}
+            {(data.extraTabs.indexOf('favorites') >= 0 ? TABS.concat(FAVORITES_TAB) : TABS).map((tab) => {
+              // Side by side, the search icon and a tab both lit would look like one block.
+              const chosen = tabKey(tab.route) === currentTab && !(sideTabs && searching);
+              return (
+                <Focusable key={tab.label} class={chosen ? 'tab chosen' : 'tab'} current={chosen} name={t(tab.label)}
+                  onClick={() => router.tab(tab.route)}>
+                  {sideTabs ? <tab.icon filled={chosen} /> : t(tab.label)}
+                </Focusable>
+              );
+            })}
+            {data.extraTabs.indexOf('youtube') >= 0 && (
+              <Focusable class="tab" name={t('youtube')} onClick={() => openYoutube(data.language, () => toast(t('youtubeFailed')))}>
+                {sideTabs ? <YoutubeIcon /> : t('youtube')}
               </Focusable>
             )}
           </nav>
           <div class="icons" data-zone="icons">
-            <Focusable class={searching ? 'round chosen' : 'round'}
+            <Focusable class={searching ? 'round chosen' : 'round'} current={searching} name={t('search')}
               onClick={() => router.tab({ name: 'search', kind: searchKind, from: currentTab })}>
               <SearchIcon />
             </Focusable>
-            <Focusable class={currentTab === 'settings' ? 'round chosen' : 'round'} onClick={() => router.tab({ name: 'settings' })}>
+            <Focusable class={currentTab === 'settings' ? 'round chosen' : 'round'} current={currentTab === 'settings'} name={t('settings')}
+              onClick={() => router.tab({ name: 'settings' })}>
               <GearIcon />
             </Focusable>
           </div>

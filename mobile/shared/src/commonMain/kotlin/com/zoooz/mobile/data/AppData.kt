@@ -58,7 +58,9 @@ enum class TitlePlace { ON, UNDER }
 data class AppData(
     val sources: List<Source> = emptyList(),
     val activeId: String? = null,
-    val theme: String = "gold",
+    /** The ids of a Theme and a ThemeColor, see ui/Theme.kt. No color: the one the theme was designed in. */
+    val theme: String = "classic",
+    val color: String = "",
     val appearance: Appearance = Appearance.DARK,
     val skipSeconds: Int = 10,
     val language: Language = Language.EN,
@@ -75,7 +77,8 @@ data class AppData(
     val newBanner: Boolean = true,
     /** The order picked in Movies and in Series. */
     val order: Map<Kind, Order> = emptyMap(),
-    /** Whether YouTube has a tab. */
+    /** Whether Favorites and YouTube have a tab. */
+    val favoritesTab: Boolean = true,
     val youtubeTab: Boolean = true,
     /** The kinds Home's "Recently opened" row holds, as ticked in Settings. */
     val recentKinds: Set<Kind> = setOf(Kind.SERIES),

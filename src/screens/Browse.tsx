@@ -35,8 +35,17 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
   const screen = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLDivElement>(null);
   const hover = useRef(0);
+  /** The title that was opened, to come back to. */
+  const opened = useRef<string | null>(null);
   useAutoFocus(screen, active, !!catalog.data);
   useEffect(() => () => clearTimeout(hover.current), []);
+
+  // Latest moves what was played to its front, so the title may no longer be where it was left.
+  useEffect(() => {
+    if (!active || !opened.current) return;
+    setTitleRequest({ key: opened.current, at: Date.now() });
+    opened.current = null;
+  }, [active]);
 
   const categories = useMemo(
     () => sidebarCategories(catalog.data?.categories ?? [], saved.pinned[kind]),
@@ -96,6 +105,12 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
   };
 
   const current = categories.find((c) => c.id === chosen) ?? categories[0];
+
+  const open = (item: Item) => {
+    clearTimeout(hover.current);
+    opened.current = item.id;
+    openItem(router, item, kind === 'live' ? items : undefined);
+  };
 
   const remove = (item: Item) => {
     const index = items.findIndex((i) => i.id === item.id);
@@ -172,7 +187,7 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
           </p>
         ) : asList ? (
           <ChannelList key={chosen} items={items} itemSize={app.itemSize} titleSize={app.titleSize} saved={saved} active={active} categoryName={categoryName}
-            focusRequest={titleRequest} onOpen={(item) => openItem(router, item, items)} onRemove={removable ? remove : undefined} />
+            focusRequest={titleRequest} onOpen={open} onRemove={removable ? remove : undefined} />
         ) : kind === 'live' ? (
           <VirtualGrid
             key={chosen}
@@ -184,7 +199,7 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
             focusRequest={titleRequest}
             render={(item, index) => (
               <ChannelCard item={item} isFavorite={isFavorite(saved, item)} autoFocus={index === 0}
-                onRemove={removable ? () => remove(item) : undefined} onOpen={() => openItem(router, item, items)} />
+                onRemove={removable ? () => remove(item) : undefined} onOpen={() => open(item)} />
             )}
           />
         ) : (
@@ -199,7 +214,7 @@ export function Browse({ kind, active }: { kind: Kind; active: boolean }) {
             focusRequest={titleRequest}
             render={(item, index) => (
               <PosterCard item={item} isFavorite={isFavorite(saved, item)} autoFocus={index === 0}
-                onRemove={removable ? () => remove(item) : undefined} onOpen={() => openItem(router, item)} />
+                onRemove={removable ? () => remove(item) : undefined} onOpen={() => open(item)} />
             )}
           />
         )}

@@ -84,13 +84,12 @@ export function channelRows(size: TextSize, titleSize: TextSize) {
   return fill(560, 816, 0, 8, 1, Math.min(ROWS[size], Math.floor(824 / (needed + 8))));
 }
 
-/** Home's row of cards. `visible` is how many fit side by side. */
-export function homeCards(size: TextSize, look: CardLook) {
+/** Home's row of cards. `visible` is how many fit side by side, `room` the height left under the title on top. */
+export function homeCards(size: TextSize, look: CardLook, room = 490) {
   const visible = HOME[look.shape][size];
   const gap = 26;
   const cellWidth = Math.floor((1750 - (visible - 1) * gap) / visible);
-  // Never taller than the space under the title on top.
-  return { visible, gap, cellWidth, cellHeight: Math.min(490, Math.round(cellWidth / RATIO[look.shape]) + look.label) };
+  return { visible, gap, cellWidth, cellHeight: Math.min(room, Math.round(cellWidth / RATIO[look.shape]) + look.label) };
 }
 
 export function applySizes(data: LookSettings & Pick<AppData, 'itemSize' | 'tabSize'>) {

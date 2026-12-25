@@ -38,3 +38,15 @@ export const SubtitlesIcon = () => (
 export const AudioIcon = () => (
   <Icon><path d="M4 9h4l5-4v14l-5-4H4zM16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" /></Icon>
 );
+
+/* The tabs, for themes that show them as icons. */
+export const HomeIcon = ({ filled }: { filled?: boolean }) => <Icon filled={filled}><path d="M4 10.5L12 4l8 6.5V20H4z" /></Icon>;
+export const MoviesIcon = () => <Icon><path d="M3 10h18v10H3zM3 10l1-4.5 16-1.5 1 4zM8 5l2 4.500M13.500 4.600l2 4.500" /></Icon>;
+export const SeriesIcon = () => <Icon><path d="M7 9h14v11H7zM4.500 16V6.500H18M2 13V4h13" /><path d="M12.500 12l4 2.500-4 2.500z" fill="currentColor" /></Icon>;
+export const LiveIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="1.800" fill="currentColor" />
+    <path d="M8.500 8.500a5 5 0 0 0 0 7M15.500 8.500a5 5 0 0 1 0 7M5.500 5.500a9.200 9.200 0 0 0 0 13M18.500 5.500a9.200 9.200 0 0 1 0 13" />
+  </Icon>
+);
+export const YoutubeIcon = () => <Icon><rect x="2.500" y="5" width="19" height="14" rx="3.500" /><path d="M10 9l5.500 3-5.500 3z" fill="currentColor" /></Icon>;

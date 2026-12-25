@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -57,9 +56,10 @@ import com.zoooz.mobile.data.TvTrack
 import com.zoooz.mobile.text.Word
 import com.zoooz.mobile.ui.Icons
 import com.zoooz.mobile.ui.LocalPalette
+import com.zoooz.mobile.ui.corners
 import com.zoooz.mobile.ui.t
-import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 
 /** How far the TV pointer travels for each step of the finger. */
 private const val POINTER_SPEED = 3.5f
@@ -120,7 +120,7 @@ private fun Buttons(tv: Tv, playing: TvPlaying?) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Rocker(t(Word.VOLUME), "+", "−", { tv.send { volume("up") } }, { tv.send { volume("down") } })
             Column(
-                Modifier.weight(1f).height(72.dp).clip(RoundedCornerShape(18.dp)).background(colors.panel).clickable { tv.send { volume("mute") } },
+                Modifier.weight(1f).height(72.dp).clip(corners(18.dp)).background(colors.panel).clickable { tv.send { volume("mute") } },
                 Arrangement.Center,
                 Alignment.CenterHorizontally,
             ) {
@@ -135,7 +135,7 @@ private fun Buttons(tv: Tv, playing: TvPlaying?) {
 @Composable
 private fun NowPlaying(tv: Tv, playing: TvPlaying?) {
     val colors = LocalPalette.current
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.panel).padding(12.dp)) {
+    Column(Modifier.fillMaxWidth().clip(corners(16.dp)).background(colors.panel).padding(12.dp)) {
         if (playing == null) {
             Text(t(Word.NOTHING_PLAYING), color = colors.muted, fontSize = 14.sp)
             return@Column
@@ -144,7 +144,7 @@ private fun NowPlaying(tv: Tv, playing: TvPlaying?) {
             if (playing.live) {
                 Text(
                     t(Word.LIVE_TAG),
-                    Modifier.padding(end = 8.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFD6293C)).padding(horizontal = 7.dp, vertical = 2.dp),
+                    Modifier.padding(end = 8.dp).clip(corners(6.dp)).background(Color(0xFFD6293C)).padding(horizontal = 7.dp, vertical = 2.dp),
                     color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                 )
             }
@@ -166,7 +166,7 @@ private fun RowScope.TrackPicker(label: String, tracks: List<TvTrack>, off: Bool
     val usable = if (off) tracks.isNotEmpty() else tracks.size > 1
     Box(Modifier.weight(1f)) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(colors.bg)
+            Modifier.fillMaxWidth().clip(corners(11.dp)).background(colors.bg)
                 .clickable(enabled = usable) { open = true }.padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -193,7 +193,7 @@ private fun RowScope.Key(label: String, onClick: () -> Unit, icon: ImageVector? 
     val colors = LocalPalette.current
     val haptic = LocalHapticFeedback.current
     Row(
-        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(14.dp)).background(colors.panel)
+        Modifier.weight(1f).height(48.dp).clip(corners(14.dp)).background(colors.panel)
             .clickable {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onClick()
@@ -225,7 +225,7 @@ private fun Arrow(tv: Tv, key: String, icon: ImageVector, modifier: Modifier) {
 private fun RowScope.Rocker(name: String, up: String, down: String, onUp: () -> Unit, onDown: () -> Unit) {
     val colors = LocalPalette.current
     Column(
-        Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).border(1.dp, colors.line, RoundedCornerShape(18.dp)),
+        Modifier.weight(1f).clip(corners(18.dp)).border(1.dp, colors.line, corners(18.dp)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         @Composable
@@ -279,7 +279,7 @@ private fun MousePad(tv: Tv, playing: TvPlaying?) {
     }
 
     Column(Modifier.fillMaxSize().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-        Row(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.panel)) {
+        Row(Modifier.weight(1f).fillMaxWidth().clip(corners(22.dp)).background(colors.panel)) {
             Box(
                 Modifier.weight(1f).fillMaxHeight()
                     .pointerInput(Unit) {
@@ -326,7 +326,7 @@ private fun MousePad(tv: Tv, playing: TvPlaying?) {
 private fun ScrollStrip(movement: Movement) {
     val colors = LocalPalette.current
     Column(
-        Modifier.padding(10.dp).width(48.dp).fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(colors.bg)
+        Modifier.padding(10.dp).width(48.dp).fillMaxHeight().clip(corners(16.dp)).background(colors.bg)
             .pointerInput(Unit) {
                 detectDragGestures { change, drag ->
                     change.consume()

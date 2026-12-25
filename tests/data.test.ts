@@ -4,7 +4,7 @@ import {
   replaceSource, resumePosition, sidebarCategories, toggleFavorite, togglePin,
 } from '../src/store/data';
 import type { Item, Kind } from '../src/types';
-import { themeVariables } from '../src/ui/theme';
+import { COLORS, THEMES, savedLook, themeVariables } from '../src/ui/theme';
 
 const item = (id: string, kind: Kind = 'live', categoryId = '1'): Item => ({ id, kind, name: id, categoryId });
 
@@ -84,11 +84,45 @@ describe('appearance', () => {
   });
 
   it('keeps the chosen highlight color in light, on white pages', () => {
-    const dark = themeVariables('ruby', 'dark');
-    const light = themeVariables('ruby', 'light');
+    const dark = themeVariables('classic', 'red', 'dark');
+    const light = themeVariables('classic', 'red', 'light');
     expect(light['--bg-rgb']).toBe('255,255,255');
     expect(dark['--bg-rgb']).not.toBe(light['--bg-rgb']);
-    expect(light['--g2']).not.toBe(themeVariables('gold', 'light')['--g2']);
+    expect(light['--g2']).not.toBe(themeVariables('classic', 'gold', 'light')['--g2']);
+  });
+
+  it('gives every theme its own look in each color', () => {
+    for (const { id } of THEMES) for (const appearance of ['dark', 'light'] as const) {
+      const looks = COLORS.map((color) => JSON.stringify(themeVariables(id, color, appearance)));
+      expect(new Set(looks).size).toBe(COLORS.length);
+      expect(looks.join()).not.toContain('undefined');
+    }
+  });
+
+  it('keeps text readable on buttons, pages and the color itself', () => {
+    const rgb = (c: string) => (c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c.split(',').map(Number));
+    const light = (c: string) => rgb(c).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+    for (const { id } of THEMES) for (const color of COLORS) for (const appearance of ['dark', 'light'] as const) {
+      const v = themeVariables(id, color, appearance);
+      const name = `${id} ${color} ${appearance}`;
+      expect(contrast(v['--text'], v['--bg-rgb']), name).toBeGreaterThan(7);
+      expect(contrast(v['--muted'], v['--bg-rgb']), name).toBeGreaterThan(4.5);
+      // Classic writes on its highlight in its own way.
+      if (id === 'classic') continue;
+      expect(contrast(v['--accent'], v['--bg-rgb']), name).toBeGreaterThan(4.5);
+      expect(contrast(v['--on-accent'], v['--accent']), name).toBeGreaterThan(3);
+      for (const stop of v['--fill'].match(/#[0-9a-f]{6}/g)!) expect(contrast(v['--on-fill'], stop), name).toBeGreaterThan(3);
+    }
+  });
+
+  it('reads what older versions saved, when the theme was only a color', () => {
+    expect(savedLook({ theme: 'ruby' })).toEqual({ theme: 'classic', color: 'red' });
+    expect(savedLook({ theme: 'sapphire' })).toEqual({ theme: 'classic', color: 'blue' });
+    expect(savedLook({ theme: 'emerald' })).toEqual({ theme: 'classic', color: 'green' });
+    expect(savedLook({})).toEqual({ theme: 'classic', color: 'gold' });
+    expect(savedLook({ theme: 'cinema', color: 'green' })).toEqual({ theme: 'cinema', color: 'green' });
   });
 });
 

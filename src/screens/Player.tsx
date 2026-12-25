@@ -434,7 +434,7 @@ export function Player({ item: first, queue, episode: firstEpisode, episodes, ac
 
   return (
     // Always dark, whatever the rest of the app is: nothing bright should surround the video.
-    <div class={`player times-${data.timeSize}`} style={themeVariables(data.theme, 'dark')} ref={root} onClick={() => mode !== 'controls' && status !== 'error' && openControls()}>
+    <div class={`player times-${data.timeSize}`} style={themeVariables(data.theme, data.color, 'dark')} ref={root} onClick={() => mode !== 'controls' && status !== 'error' && openControls()}>
       <style>{cueCss(data.subtitleStyle)}</style>
       <video
         ref={video}

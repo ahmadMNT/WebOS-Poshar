@@ -14,6 +14,7 @@ import { Focusable } from '../ui/Focusable';
 import { HeartIcon } from '../ui/icons';
 import { Shelf } from '../ui/Shelf';
 import { cardLook, homeCards } from '../ui/sizes';
+import { themeOf } from '../ui/theme';
 
 /** The row's name above the cards, and the space below them. */
 const ROW_EXTRA = 84;
@@ -125,7 +126,7 @@ export function Home({ active }: { active: boolean }) {
     router.push({ name: 'player', item: shown, queue: shown.kind === 'live' ? channelsOf(rows[current].items) : undefined });
   };
 
-  const cards = homeCards(app.itemSize, cardLook(app));
+  const cards = homeCards(app.itemSize, cardLook(app), themeOf(app.theme).homeRoom);
   const rowHeight = cards.cellHeight + ROW_EXTRA;
 
   const removeRecent = (item: Item, row: HomeRow) => {

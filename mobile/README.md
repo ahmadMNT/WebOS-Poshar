@@ -16,9 +16,11 @@ Elsewhere, press and hold a title to favorite it, and press and hold a category 
 
 In Movies and Series, the button at the end of the categories sets the order: A-Z, Z-A, Date ascending or Date descending. Choosing the same one again goes back to the provider's order.
 
+The theme (Classic, Press, Cinema, Royal or Aurora) and its color (gold, red, blue or green) are in Settings, the same as on the TV. They live in `shared/src/commonMain/kotlin/com/zoooz/mobile/ui/Theme.kt`.
+
 Tab size, item size and shape (tall or wide), title size and position (on or under the picture), and whether Live TV is a list or a grid are in Settings.
 
-The **YouTube** tab is YouTube's own website with its ads taken out. The script that does it (`shared/src/commonMain/composeResources/files/youtube.js`) is shared with the TV app and will need updating when YouTube changes its pages. Hide the tab in Settings.
+The **YouTube** tab is YouTube's own website with its ads taken out. The script that does it (`shared/src/commonMain/composeResources/files/youtube.js`) is shared with the TV app and will need updating when YouTube changes its pages. Hide the tab in Settings, **Additional tabs**, where Favorites can be hidden too.
 
 ## TV remote
 

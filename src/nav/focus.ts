@@ -2,6 +2,7 @@
  * Remote-control focus. Anything with class "f" can be focused. Arrows move by screen position.
  * data-zone groups elements; entering a zone lands on its data-current element when it has one.
  * data-column marks side-by-side areas: up and down never jump from one into the other.
+ * data-side marks tabs down the side: only left and right go in and out, landing on the open tab.
  */
 import { nearest, type Direction } from './geometry';
 
@@ -39,16 +40,20 @@ export function focusedElement(): HTMLElement | null {
 export function focusDefault(root: ParentNode | null = document.querySelector('[data-modal]') ?? document.querySelector('[data-active-screen]')) {
   if (!root) return;
   const all = Array.from(root.querySelectorAll('.f')).filter((e) => visible(e) && !e.closest('[data-off]'));
-  focusElement(all.find((e) => e.hasAttribute('data-autofocus')) ?? all[0]);
+  // Without a first choice, what is already picked beats the top of a list: landing on a category opens it.
+  focusElement(all.find((e) => e.hasAttribute('data-autofocus')) ?? all.find((e) => e.hasAttribute('data-current')) ?? all[0]);
 }
 
 export function moveFocus(direction: Direction) {
   const current = focusedElement();
   if (!current) return focusDefault();
   const zone = current.closest('[data-zone]');
+  const side = current.closest('[data-side]');
+  const vertical = direction === 'up' || direction === 'down';
   const candidates = Array.from(searchRoot().querySelectorAll('.f')).filter(
     // Rows scrolled out of view can only be reached from inside their own list.
-    (e) => e !== current && visible(e) && (!e.closest('[data-off]') || e.closest('[data-zone]') === zone),
+    (e) => e !== current && visible(e) && (!e.closest('[data-off]') || e.closest('[data-zone]') === zone)
+      && (!vertical || e.closest('[data-side]') === side),
   );
   const from = current.getBoundingClientRect();
   const find = (list: Element[]): Element | undefined =>
@@ -57,10 +62,12 @@ export function moveFocus(direction: Direction) {
   // Up and down stay in their own column. Only past its end do they leave, for something
   // that isn't in any column, like the top menu.
   let target =
-    column && (direction === 'up' || direction === 'down')
+    column && vertical
       ? (find(candidates.filter((e) => column.contains(e))) ?? find(candidates.filter((e) => !e.closest('[data-column]'))))
       : find(candidates);
   if (!target) return;
+  const targetSide = target.closest('[data-side]');
+  if (targetSide && !side) return focusElement(targetSide.querySelector('.f[data-current]') ?? target);
   const targetZone = target.closest('[data-zone]');
   if (targetZone && targetZone !== zone) target = targetZone.querySelector('.f[data-current]') ?? target;
   focusElement(target);

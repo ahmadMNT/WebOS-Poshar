@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addLatest, addSearched, emptySourceData, homeRecent, recentKinds, recentlyOpened, removeLatest, seriesResume, type SourceData,
+  addLatest, addSearched, emptySourceData, extraTabs, homeRecent, recentKinds, recentlyOpened, removeLatest, seriesResume, type SourceData,
 } from '../src/store/data';
 import type { Episode, Item } from '../src/types';
 
@@ -56,6 +56,13 @@ describe('removing from Latest', () => {
     expect(recentKinds('all')).toEqual(['movie', 'series', 'live']);
     expect(recentKinds(undefined)).toEqual(['series']);
     expect(recentKinds(['live', 'bogus'])).toEqual(['live']);
+  });
+
+  it('keeps YouTube hidden for anyone who hid it before tabs could be ticked', () => {
+    expect(extraTabs({})).toEqual(['favorites', 'youtube']);
+    expect(extraTabs({ youtubeTab: false })).toEqual(['favorites']);
+    expect(extraTabs({ youtubeTab: true, extraTabs: [] })).toEqual([]);
+    expect(extraTabs({ extraTabs: ['youtube', 'bogus'] })).toEqual(['youtube']);
   });
 
   it('takes a series out of Home too', () => {

@@ -3,7 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { useRouter } from '../router';
 import { isFavorite, resumePosition, seriesResume } from '../store/data';
-import { sourceData, useData } from '../store/store';
+import { addLatest, sourceData, useData } from '../store/store';
 import type { Episode, Item } from '../types';
 import { formatTime } from '../player/time';
 import { Picture, favorite } from '../ui/Cards';
@@ -28,23 +28,27 @@ export function Details({ item, active }: { item: Item; active: boolean }) {
   const season = chosenSeason ?? next?.season ?? 1;
   const resume = resumePosition(saved, item.id);
 
-  const playEpisode = (episode: Episode) => router.push({ name: 'player', item, episode, episodes });
+  const play = (episode?: Episode) => {
+    addLatest(item);
+    router.push(episode ? { name: 'player', item, episode, episodes } : { name: 'player', item });
+  };
   const favoriteNow = isFavorite(saved, item);
 
   return (
-    <div ref={screen}>
+    // A theme can give the picture more room on a movie's page: a series has its episodes below.
+    <div ref={screen} class={series ? 'series' : 'film'}>
       <Backdrop item={item} details={details.data} />
       <div class="details-hero">
         {/* A series makes room for two rows of episodes below. */}
         <Info item={item} details={details.data} small={series} />
         <div class="actions" data-zone="actions">
           {!series && (
-            <Focusable class="btn" autoFocus onClick={() => router.push({ name: 'player', item })}>
+            <Focusable class="btn" autoFocus onClick={() => play()}>
               {resume ? t('resumeAt', { time: formatTime(resume) }) : t('watchNow')}
             </Focusable>
           )}
           {series && next && (
-            <Focusable class="btn" autoFocus onClick={() => playEpisode(next)}>
+            <Focusable class="btn" autoFocus onClick={() => play(next)}>
               {t(left ? 'resumeEpisode' : 'playEpisode', { season: next.season, episode: next.number })}
               {left && left.position ? ` · ${formatTime(left.position)}` : ''}
             </Focusable>
@@ -83,7 +87,7 @@ export function Details({ item, active }: { item: Item; active: boolean }) {
                 render={(episode) => {
                   const p = saved.progress[episode.id];
                   return (
-                    <Focusable class="card wide" onClick={() => playEpisode(episode)}>
+                    <Focusable class="card wide" onClick={() => play(episode)}>
                       <Picture src={episode.image ?? item.image} name={item.name} />
                       <span class="card-name"><span>{episode.number}. {episode.title}</span></span>
                       {p && p.duration > 0 && (

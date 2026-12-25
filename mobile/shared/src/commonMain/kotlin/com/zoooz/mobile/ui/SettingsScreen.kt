@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -42,6 +41,9 @@ import com.zoooz.mobile.data.SubtitleSize
 import com.zoooz.mobile.data.TitlePlace
 import com.zoooz.mobile.data.ViewSize
 import com.zoooz.mobile.data.Kind
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import com.zoooz.mobile.data.removeSource
 import com.zoooz.mobile.text.Language
 import com.zoooz.mobile.text.Word
@@ -49,7 +51,7 @@ import com.zoooz.mobile.text.Word
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
     val colors = LocalPalette.current
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.panel).padding(14.dp)) {
+    Column(Modifier.fillMaxWidth().clip(corners(16.dp)).background(colors.panel).padding(14.dp)) {
         Text(title, Modifier.padding(bottom = 10.dp), color = colors.muted, fontSize = 13.sp)
         content()
     }
@@ -77,6 +79,22 @@ private fun SizeChoices(sizes: List<ViewSize>, chosen: ViewSize, onChoose: (View
 }
 
 @Composable
+private fun Tick(on: Boolean, onToggle: () -> Unit, label: @Composable () -> Unit) {
+    val colors = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().clip(corners(12.dp)).clickable(onClick = onToggle),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(
+            on, null,
+            Modifier.padding(end = 4.dp),
+            colors = CheckboxDefaults.colors(checkedColor = colors.accent, uncheckedColor = colors.muted, checkmarkColor = colors.ink),
+        )
+        label()
+    }
+}
+
+@Composable
 fun LanguageChoices(app: AppState) {
     Choices {
         Chip("English", app.data.language == Language.EN, { app.store.update { it.copy(language = Language.EN) } })
@@ -84,8 +102,16 @@ fun LanguageChoices(app: AppState) {
     }
 }
 
+/** All the text in Settings follows the title size. */
 @Composable
 fun SettingsScreen(app: AppState) {
+    val density = LocalDensity.current
+    val larger = Density(density.density, density.fontScale * LocalTitleScale.current)
+    CompositionLocalProvider(LocalDensity provides larger) { SettingsList(app) }
+}
+
+@Composable
+private fun SettingsList(app: AppState) {
     val colors = LocalPalette.current
     val data = app.data
     Column(Modifier.fillMaxSize()) {
@@ -109,14 +135,21 @@ fun SettingsScreen(app: AppState) {
                     }
                 }
             }
+            Section(t(Word.THEME)) {
+                Choices {
+                    Theme.entries.forEach { theme ->
+                        Chip(t(theme.word), data.look == theme, { app.store.update { it.copy(theme = theme.id, color = theme.color.id) } })
+                    }
+                }
+            }
             Section(t(Word.COLOR)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    PALETTES.forEach { palette ->
+                    ThemeColor.entries.forEach { color ->
                         Box(
                             Modifier.size(38.dp)
-                                .border(2.dp, if (data.theme == palette.id) colors.text else colors.panel, CircleShape)
-                                .padding(4.dp).clip(CircleShape).background(paletteFor(palette.id, data.appearance).main)
-                                .clickable(onClickLabel = palette.id) { app.store.update { it.copy(theme = palette.id) } },
+                                .border(2.dp, if (data.lookColor == color) colors.text else colors.panel, CircleShape)
+                                .padding(4.dp).clip(CircleShape).background(color.swatch)
+                                .clickable(onClickLabel = t(color.word)) { app.store.update { it.copy(theme = it.look.id, color = color.id) } },
                         )
                     }
                 }
@@ -184,47 +217,20 @@ fun SettingsScreen(app: AppState) {
                 // Tick any of them; with none ticked the row is hidden.
                 listOf(Kind.MOVIE to Word.MOVIES, Kind.SERIES to Word.SERIES, Kind.LIVE to Word.LIVE_TV).forEach { (kind, word) ->
                     val on = kind in data.recentKinds
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                            .clickable { app.store.update { it.copy(recentKinds = if (on) it.recentKinds - kind else it.recentKinds + kind) } },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(
-                            on, null,
-                            Modifier.padding(end = 4.dp),
-                            colors = CheckboxDefaults.colors(checkedColor = LocalPalette.current.accent, uncheckedColor = LocalPalette.current.muted, checkmarkColor = LocalPalette.current.ink),
-                        )
-                        Text(t(word))
-                    }
+                    Tick(on, { app.store.update { it.copy(recentKinds = if (on) it.recentKinds - kind else it.recentKinds + kind) } }) { Text(t(word)) }
                 }
             }
             Section(t(Word.NEW_BANNER)) {
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.store.update { it.copy(newBanner = !it.newBanner) } },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        data.newBanner, null,
-                        Modifier.padding(end = 4.dp),
-                        colors = CheckboxDefaults.colors(checkedColor = LocalPalette.current.accent, uncheckedColor = LocalPalette.current.muted, checkmarkColor = LocalPalette.current.ink),
-                    )
-                    Text(t(Word.NEW_BANNER_HELP), color = LocalPalette.current.muted, fontSize = 13.sp)
+                Tick(data.newBanner, { app.store.update { it.copy(newBanner = !it.newBanner) } }) {
+                    Text(t(Word.NEW_BANNER_HELP), color = colors.muted, fontSize = 13.sp)
                 }
             }
-            Section(t(Word.YOUTUBE_TAB)) {
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
-                        if (data.youtubeTab && app.tab == Tab.YOUTUBE) app.tab = Tab.HOME
-                        app.store.update { it.copy(youtubeTab = !it.youtubeTab) }
-                    },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        data.youtubeTab, null,
-                        Modifier.padding(end = 4.dp),
-                        colors = CheckboxDefaults.colors(checkedColor = LocalPalette.current.accent, uncheckedColor = LocalPalette.current.muted, checkmarkColor = LocalPalette.current.ink),
-                    )
-                    Text(t(Word.YOUTUBE_TAB_HELP), color = LocalPalette.current.muted, fontSize = 13.sp)
+            Section(t(Word.EXTRA_TABS)) {
+                listOf(Tab.FAVORITES, Tab.YOUTUBE).forEach { tab ->
+                    Tick(data.shows(tab), {
+                        app.store.update { if (tab == Tab.FAVORITES) it.copy(favoritesTab = !it.favoritesTab) else it.copy(youtubeTab = !it.youtubeTab) }
+                        if (app.tab !in app.tabs) app.tab = Tab.HOME
+                    }) { Text(t(tab.word)) }
                 }
             }
             Section(t(Word.PLAYLISTS)) {

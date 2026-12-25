@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -137,7 +136,7 @@ fun DetailsScreen(app: AppState, item: Item) {
         // Poster beside the details, and the episodes down the right.
         Row(Modifier.fillMaxSize()) {
             Box(Modifier.width(330.dp).fillMaxHeight().padding(start = 24.dp, top = 24.dp, end = 8.dp)) {
-                Picture(details?.image ?: item.image, item.name, Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(22.dp)))
+                Picture(details?.image ?: item.image, item.name, Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(corners(22.dp)))
                 BackButton({ app.pop() }, Modifier.padding(10.dp))
             }
             LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(top = 24.dp, bottom = 24.dp)) {
@@ -167,7 +166,7 @@ fun EpisodeRow(episode: Episode, saved: SourceData, current: Boolean, onClick: (
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(112.dp, 66.dp).clip(RoundedCornerShape(10.dp))) {
+        Box(Modifier.size(112.dp, 66.dp).clip(corners(10.dp))) {
             Picture(episode.image, episode.number.toString(), Modifier.fillMaxSize())
             WatchedBar(saved, episode.id)
         }

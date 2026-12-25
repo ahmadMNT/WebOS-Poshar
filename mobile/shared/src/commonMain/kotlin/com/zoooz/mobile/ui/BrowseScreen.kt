@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -337,12 +336,12 @@ private fun ChannelTile(app: AppState, item: Item, onClick: () -> Unit, onHold: 
     val colors = LocalPalette.current
     val scale = LocalTitleScale.current
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.panel)
-            .border(1.dp, colors.line, RoundedCornerShape(16.dp))
+        Modifier.fillMaxWidth().clip(corners(16.dp)).background(colors.panel)
+            .border(1.dp, colors.line, corners(16.dp))
             .combinedClickable(onClick = onClick, onLongClick = onHold),
     ) {
         Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Picture(item.image, item.name, Modifier.fillMaxWidth(.8f).aspectRatio(1.4f).clip(RoundedCornerShape(12.dp)), contain = true)
+            Picture(item.image, item.name, Modifier.fillMaxWidth(.8f).aspectRatio(1.4f).clip(corners(12.dp)), contain = true)
             Text(
                 item.name, Modifier.padding(top = 7.dp),
                 fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp * scale, lineHeight = 15.sp * scale,
@@ -376,7 +375,7 @@ private fun Channel(app: AppState, item: Item, category: String, now: Long, onCl
         delay(400)
         programs = app.library().guide(item, now)
     }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).combinedClickable(onClick = onClick, onLongClick = onHold)) {
+    Column(Modifier.fillMaxWidth().clip(corners(14.dp)).combinedClickable(onClick = onClick, onLongClick = onHold)) {
         Row(Modifier.padding(start = 6.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Picture(item.image, item.name, Modifier.size(46.dp * LocalItemScale.current).clip(CircleShape), contain = true)
             Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {

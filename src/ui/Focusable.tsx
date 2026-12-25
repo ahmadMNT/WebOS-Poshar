@@ -15,9 +15,11 @@ interface Props {
   style?: Record<string, string>;
   /** Marks a button that opens a list, so focus can come back to it. */
   menu?: string;
+  /** What a button that is only an icon is called, for themes that show it while the button is selected. */
+  name?: string;
 }
 
-export function Focusable({ class: className = '', children, onClick, onHold, onFocus, autoFocus, current, style, menu }: Props) {
+export function Focusable({ class: className = '', children, onClick, onHold, onFocus, autoFocus, current, style, menu, name }: Props) {
   const holding = useRef(0);
   /** The press already did its second action, so letting go must not open it too. */
   const held = useRef(false);
@@ -30,6 +32,7 @@ export function Focusable({ class: className = '', children, onClick, onHold, on
       role="button"
       style={style}
       data-menu={menu}
+      data-name={name}
       data-autofocus={autoFocus ? '' : undefined}
       data-current={current ? '' : undefined}
       ref={(element: HTMLDivElement | null) => {

@@ -40,9 +40,16 @@ function poster(n: number) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color(hue, 45, 10)}"/><stop offset="1" stop-color="${color(hue, 70, 45)}"/></linearGradient></defs><rect width="400" height="600" fill="url(#s)"/><circle cx="260" cy="210" r="80" fill="${color((hue + 35) % 360, 90, 80)}"/><path d="M0 420L110 330L210 400L300 320L400 390V600H0Z" fill="${color(hue, 35, 18)}"/><path d="M0 500L130 420L250 490L400 430V600H0Z" fill="${color(hue, 30, 8)}"/></svg>`;
 }
 
+/** A wide frame of the same scene, for the picture behind a title. */
+function backdrop(n: number) {
+  const hue = (n * 47) % 360;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color(hue, 45, 12)}"/><stop offset="1" stop-color="${color(hue, 65, 52)}"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#s)"/><circle cx="1390" cy="400" r="150" fill="${color((hue + 35) % 360, 90, 80)}"/><path d="M0 700L380 480L700 640L1080 420L1480 640L1920 470V1080H0Z" fill="${color(hue, 40, 30)}"/><path d="M0 830L460 640L820 800L1240 600L1620 790L1920 680V1080H0Z" fill="${color(hue, 35, 18)}"/><path d="M0 960L560 820L1100 940L1500 830L1920 930V1080H0Z" fill="${color(hue, 30, 9)}"/></svg>`;
+}
+
 function api(params: URLSearchParams, base: string): unknown {
   if (params.get('username') !== 'demo') return { user_info: { auth: 0 } };
   const art = (n: number) => `${base}/poster/${n}.svg`;
+  const wide = (n: number) => [`${base}/backdrop/${n}.svg`];
   const categories = (names: string[]) => names.map((name, i) => ({ category_id: String(i + 1), category_name: name }));
   const info = (name: string) => ({
     plot: `A sample title. Descriptions, ratings and posters from your own provider appear here.`,
@@ -77,12 +84,12 @@ function api(params: URLSearchParams, base: string): unknown {
       }));
     case 'get_vod_info': {
       const i = Number(params.get('vod_id')) - 100;
-      return { info: { ...info(MOVIES[i] ?? 'This movie'), movie_image: art(i) } };
+      return { info: { ...info(MOVIES[i] ?? 'This movie'), movie_image: art(i), backdrop_path: wide(i) } };
     }
     case 'get_series_categories': return categories(['Drama', 'Mystery']);
     case 'get_series':
       return SHOWS.map((name, i) => ({
-        series_id: 500 + i, name, category_id: String((i % 2) + 1), cover: art(i + 30), ...info(name),
+        series_id: 500 + i, name, category_id: String((i % 2) + 1), cover: art(i + 30), backdrop_path: wide(i + 30), ...info(name),
         releaseDate: '2025-09-01', last_modified: String(1759999000 - ((i * 5) % 6) * 7000),
       }));
     case 'get_series_info': {
@@ -92,7 +99,7 @@ function api(params: URLSearchParams, base: string): unknown {
           id: `${500 + i}${s}${e}`, episode_num: e, season: s, title: `Chapter ${e}`, container_extension: 'm3u8',
           info: { movie_image: art(i + 30 + e) },
         }));
-      return { info: { ...info(SHOWS[i] ?? 'This series'), cover: art(i + 30) }, episodes: { '1': season(1), '2': season(2) } };
+      return { info: { ...info(SHOWS[i] ?? 'This series'), cover: art(i + 30), backdrop_path: wide(i + 30) }, episodes: { '1': season(1), '2': season(2) } };
     }
     default:
       return { user_info: { auth: 1, status: 'Active', exp_date: '1900000000' } };
@@ -138,11 +145,11 @@ export function devServer(): Plugin {
           return res.end(JSON.stringify(api(url.searchParams, base)));
         }
         if (path === '/playlist.m3u') return res.end(playlist(base));
-        const art = /^\/poster\/(\d+)\.svg$/.exec(path);
+        const art = /^\/(poster|backdrop)\/(\d+)\.svg$/.exec(path);
         if (art) {
-          const n = Number(art[1]);
+          const n = Number(art[2]);
           res.setHeader('Content-Type', 'image/svg+xml');
-          return res.end(poster(n));
+          return res.end(art[1] === 'poster' ? poster(n) : backdrop(n));
         }
         if (/^\/(live|movie|series)\/.*\.m3u8$/.test(path)) {
           res.statusCode = 302;

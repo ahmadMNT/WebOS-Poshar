@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +59,7 @@ import com.zoooz.mobile.data.Episode
 import com.zoooz.mobile.data.Item
 import com.zoooz.mobile.data.Kind
 import com.zoooz.mobile.data.Library
+import com.zoooz.mobile.data.AppData
 import com.zoooz.mobile.data.SourceType
 import com.zoooz.mobile.data.Store
 import com.zoooz.mobile.data.addLatest
@@ -87,6 +90,12 @@ sealed interface Screen {
 
 enum class Tab(val word: Word) { HOME(Word.HOME), MOVIES(Word.MOVIES), SERIES(Word.SERIES), LIVE(Word.LIVE_TV), FAVORITES(Word.FAVORITES), YOUTUBE(Word.YOUTUBE) }
 
+fun AppData.shows(tab: Tab) = when (tab) {
+    Tab.FAVORITES -> favoritesTab
+    Tab.YOUTUBE -> youtubeTab
+    else -> true
+}
+
 private val Tab.icon: ImageVector
     get() = when (this) {
         Tab.HOME -> Icons.home
@@ -116,8 +125,8 @@ class AppState(val platform: Platform) {
     val data get() = store.data
     val saved get() = store.data.saved
 
-    /** The tabs along the bottom. YouTube can be hidden in Settings. */
-    val tabs get() = Tab.entries.filter { it != Tab.YOUTUBE || data.youtubeTab }
+    /** The tabs along the bottom. Favorites and YouTube can be hidden in Settings. */
+    val tabs get() = Tab.entries.filter { data.shows(it) }
 
     fun library(): Library {
         val source = data.active ?: error("No playlist")
@@ -184,7 +193,7 @@ fun App(platform: Platform) {
     }
     val app = remember { AppState(platform) }
     val data = app.data
-    AppTheme(data.theme, data.appearance, data.language) {
+    AppTheme(data.look, data.lookColor, data.appearance, data.language) {
         SizeProvider {
         CompositionLocalProvider(
             LocalTitleScale provides data.titleSize.titleScale,
@@ -200,7 +209,7 @@ fun App(platform: Platform) {
         val states = rememberSaveableStateHolder()
         val source = data.active?.id
         when {
-            top is Screen.Playing -> AlwaysDark(data.theme) { PlayerScreen(app, top) }
+            top is Screen.Playing -> AlwaysDark(data.look, data.lookColor) { PlayerScreen(app, top) }
             top != null -> states.SaveableStateProvider("screen ${app.stack.size} ${top.hashCode()}") {
                 Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                     when (top) {
@@ -277,6 +286,33 @@ private fun PairQuestion(app: AppState) {
     ) { PairLinks.pending = null }
 }
 
+/** The bar the tabs sit on, and what is on it. Aurora's is black in light too. */
+@Composable
+private fun barColor(): Color = if (LocalTheme.current.tabs == TabStyle.BLOCK) Color(0xFF080705) else LocalPalette.current.panel
+
+@Composable
+private fun tabColor(chosen: Boolean): Color {
+    val colors = LocalPalette.current
+    return when {
+        LocalTheme.current.tabs == TabStyle.BLOCK -> if (chosen) Color.White else Color(0xFFB9B8B5)
+        chosen -> colors.accent
+        else -> colors.muted
+    }
+}
+
+/** What marks the open tab, besides its color. */
+@Composable
+private fun Modifier.tabMark(chosen: Boolean): Modifier {
+    val colors = LocalPalette.current
+    if (!chosen) return this
+    return when (LocalTheme.current.tabs) {
+        TabStyle.PLAIN -> this
+        TabStyle.LINE -> drawBehind { drawRect(colors.accent, size = Size(size.width, 3.dp.toPx())) }
+        TabStyle.PILL -> clip(CircleShape).background(colors.text.copy(alpha = .13f))
+        TabStyle.BLOCK -> background(Color(0xFF262524))
+    }
+}
+
 /** The tabs down the left edge on a wide screen, with search, remote and settings below them. */
 @Composable
 private fun SideBar(app: AppState) {
@@ -289,7 +325,7 @@ private fun SideBar(app: AppState) {
         else -> null
     }
     Column(
-        Modifier.fillMaxHeight().width(112.dp * scale.coerceAtLeast(1f)).background(colors.panel).statusBarsPadding().navigationBarsPadding().padding(vertical = 18.dp),
+        Modifier.fillMaxHeight().width(112.dp * scale.coerceAtLeast(1f)).background(barColor()).statusBarsPadding().navigationBarsPadding().padding(vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(painterResource(Res.drawable.logo), "JPtv", Modifier.height(36.dp))
@@ -298,10 +334,11 @@ private fun SideBar(app: AppState) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             app.tabs.forEach { tab ->
                 val chosen = tab == app.tab
-                val color = if (chosen) colors.accent else colors.muted
+                val color = tabColor(chosen)
+                val plain = LocalTheme.current.tabs == TabStyle.PLAIN
                 Column(
-                    Modifier.padding(vertical = 3.dp).width(88.dp * scale).clip(RoundedCornerShape(16.dp))
-                        .background(if (chosen) colors.accent.copy(alpha = .16f) else Color.Transparent)
+                    Modifier.padding(vertical = 3.dp).width(88.dp * scale).clip(corners(16.dp))
+                        .then(if (plain) Modifier.background(if (chosen) colors.accent.copy(alpha = .16f) else Color.Transparent) else Modifier.tabMark(chosen))
                         .clickable { app.tab = tab }.padding(vertical = 10.dp * scale),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -328,14 +365,13 @@ private fun SideBar(app: AppState) {
 
 @Composable
 private fun BottomBar(app: AppState) {
-    val colors = LocalPalette.current
     val scale = app.data.tabSize.tabScale
-    TabRow(Modifier.fillMaxWidth().background(colors.panel).navigationBarsPadding().padding(top = 8.dp, bottom = 6.dp)) {
+    TabRow(Modifier.fillMaxWidth().background(barColor()).navigationBarsPadding().padding(top = 8.dp, bottom = 6.dp)) {
         app.tabs.forEach { tab ->
             val chosen = tab == app.tab
-            val color = if (chosen) colors.accent else colors.muted
+            val color = tabColor(chosen)
             Column(
-                Modifier.clickable { app.tab = tab }.padding(horizontal = 3.dp, vertical = 3.dp * scale),
+                Modifier.tabMark(chosen).clickable { app.tab = tab }.padding(horizontal = 3.dp, vertical = 3.dp * scale),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(tab.icon, null, Modifier.size(23.dp * scale), tint = color)
@@ -379,7 +415,7 @@ private fun TabRow(modifier: Modifier, tabs: @Composable () -> Unit) {
 private fun MenuDialog(menu: Menu, onClose: () -> Unit) {
     val colors = LocalPalette.current
     Dialog(onDismissRequest = onClose) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.panel).padding(vertical = 12.dp)) {
+        Column(Modifier.fillMaxWidth().clip(corners(22.dp)).background(colors.panel).padding(vertical = 12.dp)) {
             Text(menu.title, Modifier.padding(horizontal = 22.dp, vertical = 8.dp), color = colors.accent, fontWeight = FontWeight.Bold, maxLines = 2)
             menu.choices.forEach { choice ->
                 Row(

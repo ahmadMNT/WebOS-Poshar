@@ -43,6 +43,10 @@ import com.zoooz.mobile.player.slideBrightness
 import com.zoooz.mobile.text.Language
 import com.zoooz.mobile.text.Word
 import com.zoooz.mobile.text.episodeTitle
+import com.zoooz.mobile.ui.Theme
+import com.zoooz.mobile.ui.ThemeColor
+import com.zoooz.mobile.ui.look
+import com.zoooz.mobile.ui.lookColor
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -242,6 +246,16 @@ class LogicTest {
         // Saved by a version that had no light theme.
         val old = Json.decodeFromString<AppData>("""{"theme":"ruby"}""")
         assertEquals(Appearance.DARK, old.appearance)
+    }
+
+    @Test
+    fun oldColorsBecomeTheClassicThemeInThatColor() {
+        fun saved(json: String) = Json.decodeFromString<AppData>(json).let { it.look to it.lookColor }
+        assertEquals(Theme.CLASSIC to ThemeColor.RED, saved("""{"theme":"ruby"}"""))
+        assertEquals(Theme.CLASSIC to ThemeColor.BLUE, saved("""{"theme":"sapphire"}"""))
+        assertEquals(Theme.CLASSIC to ThemeColor.GOLD, saved("{}"))
+        assertEquals(Theme.AURORA to ThemeColor.GREEN, saved("""{"theme":"aurora"}"""))
+        assertEquals(Theme.CINEMA to ThemeColor.BLUE, saved("""{"theme":"cinema","color":"blue"}"""))
     }
 
     @Test

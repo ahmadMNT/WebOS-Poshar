@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -222,7 +221,7 @@ private fun Hero(app: AppState, item: Item, neighbours: List<Item>) {
         }
     }
 
-    Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(if (wide) 420.dp else 320.dp).clip(RoundedCornerShape(24.dp)).clickable { app.open(item, neighbours) }) {
+    Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(if (wide) 420.dp else 320.dp).clip(corners(24.dp)).clickable { app.open(item, neighbours) }) {
         Picture(found?.backdrop ?: item.backdrop ?: found?.image ?: item.image, item.name, Modifier.fillMaxSize(), contain = item.kind == Kind.LIVE, initials = false)
         // On white pages the fade starts higher, so the dark title has something light behind it.
         val fade = if (colors.isLight) {

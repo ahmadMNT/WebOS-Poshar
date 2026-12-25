@@ -31,7 +31,8 @@ export const useRouter = () => useContext(RouterContext);
 
 /** What happens when a card is chosen: channels play at once, movies and series show their page. */
 export function openItem(router: Router, item: Item, queue?: Item[]) {
+  if (item.kind !== 'live') return router.push({ name: 'details', item });
+  // Movies and series count as opened once something plays, not when their page is only looked at.
   addLatest(item);
-  if (item.kind === 'live') router.push({ name: 'player', item, queue });
-  else router.push({ name: 'details', item });
+  router.push({ name: 'player', item, queue });
 }

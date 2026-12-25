@@ -3,7 +3,7 @@ import type { Language } from '../i18n';
 import type { Order } from '../order';
 import type { SubtitleStyle, TextSize } from '../player/subtitleStyle';
 import type { Category, Episode, Item, Kind, Source } from '../types';
-import type { Appearance } from '../ui/theme';
+import type { Appearance, ColorId, ThemeId } from '../ui/theme';
 
 export const LATEST_LIMIT = 20;
 export const SKIP_CHOICES = [5, 10, 15, 30, 60, 120, 300];
@@ -28,10 +28,16 @@ export interface SourceData {
 
 export type HomeRecent = Kind[];
 
+/** Tabs that can be left out of the top menu. */
+export const EXTRA_TABS = ['favorites', 'youtube'] as const;
+export type ExtraTab = (typeof EXTRA_TABS)[number];
+
 export interface AppData {
   sources: Source[];
   activeId: string | null;
-  theme: string;
+  /** The app's shapes, letters and layout, and the color that tints them. */
+  theme: ThemeId;
+  color: ColorId;
   appearance: Appearance;
   skipSeconds: number;
   language: Language;
@@ -53,8 +59,8 @@ export interface AppData {
   channelLayout: 'grid' | 'list';
   /** The order picked in Movies and in Series. */
   order: Partial<Record<Kind, Order>>;
-  /** Whether YouTube is in the top menu. */
-  youtubeTab: boolean;
+  /** The ones of EXTRA_TABS that are in the top menu. */
+  extraTabs: ExtraTab[];
   /** Edge of the screen the episode menu opens from. */
   menuSide: 'right' | 'left';
   /** What covers the video behind the episode menu. */
@@ -85,7 +91,8 @@ export const emptySourceData = (): SourceData => ({
 export const emptyData = (): AppData => ({
   sources: [],
   activeId: null,
-  theme: 'gold',
+  theme: 'classic',
+  color: 'gold',
   appearance: 'dark',
   skipSeconds: 10,
   language: 'en',
@@ -98,7 +105,7 @@ export const emptyData = (): AppData => ({
   tabSize: 'normal',
   channelLayout: 'list',
   order: {},
-  youtubeTab: true,
+  extraTabs: ['favorites', 'youtube'],
   menuSide: 'right',
   menuBackground: 'shadow',
   homeRecent: ['series'],
@@ -144,6 +151,13 @@ export function recentKinds(saved: unknown): HomeRecent {
   if (saved === 'all') return ['movie', 'series', 'live'];
   if (!Array.isArray(saved)) return ['series'];
   return (['movie', 'series', 'live'] as Kind[]).filter((k) => saved.indexOf(k) >= 0);
+}
+
+/** The ticked tabs as saved. Before there were checkboxes only YouTube could be turned off. */
+export function extraTabs(saved: { extraTabs?: unknown; youtubeTab?: unknown }): ExtraTab[] {
+  const { extraTabs: ticked } = saved;
+  if (!Array.isArray(ticked)) return EXTRA_TABS.filter((tab) => tab !== 'youtube' || saved.youtubeTab !== false);
+  return EXTRA_TABS.filter((tab) => ticked.indexOf(tab) >= 0);
 }
 
 /** Most recently opened first, without duplicates, at most 20 for each section. */

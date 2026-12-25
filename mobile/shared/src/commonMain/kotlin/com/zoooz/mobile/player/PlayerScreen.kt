@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -78,16 +77,17 @@ import com.zoooz.mobile.data.saveProgress
 import com.zoooz.mobile.data.toggleFavorite
 import com.zoooz.mobile.text.Word
 import com.zoooz.mobile.text.episodeTitle
-import com.zoooz.mobile.ui.LocalLanguage
 import com.zoooz.mobile.ui.AppState
 import com.zoooz.mobile.ui.BackButton
 import com.zoooz.mobile.ui.Chip
 import com.zoooz.mobile.ui.EpisodeRow
 import com.zoooz.mobile.ui.GoldButton
 import com.zoooz.mobile.ui.Icons
+import com.zoooz.mobile.ui.LocalLanguage
 import com.zoooz.mobile.ui.LocalPalette
 import com.zoooz.mobile.ui.RoundButton
 import com.zoooz.mobile.ui.Screen
+import com.zoooz.mobile.ui.corners
 import com.zoooz.mobile.ui.t
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -496,7 +496,7 @@ private fun BoxScope.SkipFlash(skipped: Skipped) {
 private fun TrackList(title: String, tracks: List<Track>, offChoice: Boolean, modifier: Modifier, onChoose: (String?) -> Unit) {
     val colors = LocalPalette.current
     Column(
-        modifier.width(240.dp).heightIn(max = 240.dp).clip(RoundedCornerShape(16.dp)).background(colors.panel)
+        modifier.width(240.dp).heightIn(max = 240.dp).clip(corners(16.dp)).background(colors.panel)
             .verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
     ) {
         Text(title, Modifier.padding(horizontal = 18.dp, vertical = 6.dp), color = colors.muted, fontSize = 13.sp)

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,6 +45,7 @@ import com.zoooz.mobile.text.Word
 import com.zoooz.mobile.ui.Icons
 import com.zoooz.mobile.ui.LocalPalette
 import com.zoooz.mobile.ui.Message
+import com.zoooz.mobile.ui.corners
 import com.zoooz.mobile.ui.t
 import kotlinx.coroutines.delay
 
@@ -141,7 +141,7 @@ private fun Header(text: String) {
 private fun TitleRow(title: TvTitle, onPlay: (TvTitle) -> Unit) {
     val colors = LocalPalette.current
     Row(Modifier.fillMaxWidth().clickable { onPlay(title) }.padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(48.dp, 36.dp).clip(RoundedCornerShape(9.dp)).background(colors.panel), Alignment.Center) {
+        Box(Modifier.size(48.dp, 36.dp).clip(corners(9.dp)).background(colors.panel), Alignment.Center) {
             val letters = title.name.split(' ').filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1) }.uppercase()
             Text(letters, color = colors.accent, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
         }
@@ -156,7 +156,7 @@ private fun TitleRow(title: TvTitle, onPlay: (TvTitle) -> Unit) {
             )
             Text(listOf(title.group, kind).filter { it.isNotEmpty() }.joinToString(" · "), color = colors.muted, fontSize = 12.sp, maxLines = 1)
         }
-        Box(Modifier.clip(RoundedCornerShape(11.dp)).background(colors.panel).padding(horizontal = 17.dp, vertical = 9.dp), Alignment.Center) {
+        Box(Modifier.clip(corners(11.dp)).background(colors.panel).padding(horizontal = 17.dp, vertical = 9.dp), Alignment.Center) {
             Text(t(Word.PLAY), color = colors.accent, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
         }
     }
